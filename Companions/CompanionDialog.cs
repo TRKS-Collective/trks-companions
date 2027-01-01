@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Cairo;
+using TrksCore.Internal.Ui;
 using Vintagestory.API.Client;
 using Vintagestory.API.Config;
 
 namespace TrksCompanions;
 
 /// <summary>The window with everything about one companion: how it feels, what it learned, its name and who may give it orders.</summary>
-public class CompanionDialog : GuiDialog
+public class CompanionDialog : UiWindow
 {
-    private const double Width = 700, Half = 335, Row = 25, Column = 140;
+    private const double Width = 720, Half = 345, Row = 25, Column = 140, TabsHeight = 44, PageHeight = 422;
 
     // What it needs now on the left, and what it learns over time on the right.
     private static readonly Trait[] Needs = [Trait.Food, Trait.Water, Trait.Energy, Trait.Stability, Trait.Nutrition];
@@ -31,9 +31,11 @@ public class CompanionDialog : GuiDialog
         this.send = send;
     }
 
-    public override string ToggleKeyCombinationCode => null!;
+    protected override string WindowId => "trkscompanions-companions";
 
-    public override bool PrefersUngrabbedMouse => true;
+    protected override string Title => Text("companion-title", Own.Count, list.MaxPerPlayer);
+
+    protected override (double Width, double Height) ContentSize => (Width, Own.Count == 0 ? 130 : Own.Count == 1 ? PageHeight : TabsHeight + PageHeight);
 
     private List<CompanionInfo> Own => list.Companions.Where(info => info.IsMine).ToList();
 
@@ -50,19 +52,16 @@ public class CompanionDialog : GuiDialog
     public void Update(CompanionList newList)
     {
         list = newList;
-        if (!IsOpened()) return;
 
         // While the player types a name, the window must not lose the cursor. The bars follow a moment later.
-        if (SingleComposer?.GetTextInput("name")?.HasFocus == true) return;
-        Compose();
+        if (IsOpened() && Page?.Get<UiTextInput>("name")?.HasFocus != true) Rebuild();
     }
 
     public void ShowReply(CompanionReply newReply)
     {
         reply = newReply;
         isSure = false;
-        SingleComposer?.UnfocusOwnElements();
-        Compose();
+        Rebuild();
     }
 
     private void Select(string id)
@@ -71,105 +70,92 @@ public class CompanionDialog : GuiDialog
         selected = own.Exists(info => info.Id == id) ? id : own.FirstOrDefault()?.Id ?? "";
         typedName = own.Find(info => info.Id == selected)?.Name ?? "";
         isSure = false;
-        Compose();
+        if (IsOpened()) Rebuild();
     }
 
-    private void Compose()
+    protected override void Build(UiPage page)
     {
         var own = Own;
         var info = own.Find(info => info.Id == selected) ?? own.FirstOrDefault();
-        if (info != null && info.Id != selected)
+        if (info == null)
+        {
+            page.Text(0, 0, Width, Text("companion-window-none"));
+            return;
+        }
+        if (info.Id != selected)
         {
             selected = info.Id;
             typedName = info.Name;
         }
 
-        var font = CairoFont.WhiteSmallText();
-        var background = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
-        background.BothSizing = ElementSizing.FitToChildren;
-        double y = GuiStyle.TitleBarHeight + 8;
-
-        SingleComposer?.Dispose();
-        var composer = capi.Gui.CreateCompo("trkscompanions-companions", ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle))
-            .AddShadedDialogBG(background)
-            .AddDialogTitleBar(Text("companion-title", own.Count, list.MaxPerPlayer), () => TryClose())
-            .BeginChildElements(background);
-        if (info == null)
-        {
-            SingleComposer = composer.AddStaticText(Text("companion-window-none"), font, ElementBounds.Fixed(0, y, Width, 110)).EndChildElements().Compose();
-            return;
-        }
-
-        // One button for each companion.
+        double y = 0;
         if (own.Count > 1)
         {
-            double width = Math.Min(150, (Width + 8) / own.Count - 8);
+            // One button for each companion.
+            double width = Math.Min(160, (Width + 8) / own.Count - 8);
             for (int i = 0; i < own.Count; i++)
             {
                 string id = own[i].Id;
-                composer.AddSmallButton(own[i].Name, () => { Select(id); return true; }, ElementBounds.Fixed(i * (width + 8), y, width, 28), id == selected ? EnumButtonStyle.Normal : EnumButtonStyle.Small, "tab" + i);
+                page.Button(i * (width + 8), 0, width, own[i].Name, () => Select(id)).IsSelected = id == selected;
             }
-            y += 38;
+            y = TabsHeight;
         }
 
         string kind = Text((info.IsYoung ? "companion-young-" : "companion-kind-") + info.Kind);
         string state = info.HurtHours > 0 ? Text("companion-window-hurt", info.HurtHours) : Text("companion-state-" + CompanionCommands.StateOf(info));
-        composer.AddStaticText(Text("companion-window-about", kind, (info.Age / 10.0).ToString("0.#", CultureOf(Lang.CurrentLocale)), state), font, ElementBounds.Fixed(0, y, Width, 22));
-        y += 30;
+        page.Text(0, y, Width, Text("companion-window-about", kind, (info.Age / 10.0).ToString("0.#", CultureOf(Lang.CurrentLocale)), state));
+        y += 32;
 
-        double top = y, left = 0;
-        void Bars(string titleKey, IEnumerable<(string Key, int Value, bool IsHealth)> bars)
-        {
-            composer.AddStaticText(Text(titleKey), CairoFont.WhiteSmallText().WithWeight(FontWeight.Bold), ElementBounds.Fixed(left, y, Half, 22));
-            y += 24;
-            foreach (var (key, value, isHealth) in bars)
-            {
-                composer
-                    .AddStaticText(Text("companion-trait-" + key), font, ElementBounds.Fixed(left, y, Column - 8, 22))
-                    .AddStaticCustomDraw(ElementBounds.Fixed(left + Column, y + 4, Half - Column - 52, 13), (context, _, bounds) => DrawBar(context, bounds, value / 100.0, isHealth))
-                    .AddStaticText($"{value} %", CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Right), ElementBounds.Fixed(left + Half - 48, y, 48, 22))
-                    .AddHoverText(Text("companion-trait-" + key + "-hint"), CairoFont.WhiteDetailText(), 300, ElementBounds.Fixed(left, y, Half, Row - 1));
-                y += Row;
-            }
-            y += 8;
-        }
-        IEnumerable<(string, int, bool)> Of(Trait[] traits, bool isHealth) => traits.Select(trait => (trait.ToString().ToLowerInvariant(), info[trait], isHealth));
-        Bars("companion-window-needs", Of(Needs, true).Prepend(("health", info.Health, true)));
-        y = top;
-        left = Width - Half;
-        Bars("companion-window-learned", Of(Learned, false));
+        IEnumerable<(string, int)> Of(Trait[] traits) => traits.Select(trait => (trait.ToString().ToLowerInvariant(), info[trait]));
+        BuildBars(page, 0, y, Text("companion-window-needs"), Of(Needs).Prepend(("health", info.Health)), areNeeds: true);
+        BuildBars(page, Width - Half, y, Text("companion-window-learned"), Of(Learned), areNeeds: false);
+        y += 38 + Learned.Length * Row + 12;
 
-        // What it looks for when it is sent to search.
-        var finds = Enum.GetValues<FindKind>();
-        composer
-            .AddStaticText(Text("companion-window-lookfor"), font, ElementBounds.Fixed(0, y + 5, Column - 8, 22))
-            .AddDropDown(finds.Select(value => ((int)value).ToString()).ToArray(), finds.Select(value => Text("companion-lookfor-" + value.ToString().ToLowerInvariant())).ToArray(), (int)info.LooksFor, OnLookFor, ElementBounds.Fixed(Column, y, Half - Column, 29), "lookfor")
-            .AddHoverText(Text("companion-window-lookfor-hint"), CairoFont.WhiteDetailText(), 300, ElementBounds.Fixed(0, y, Column - 8, 29));
-
-        // Who else may give orders.
+        // What it looks for when it is sent to search, and who else may give orders.
+        BuildChoice(page, 0, y, "lookfor", Enum.GetValues<FindKind>(), info.LooksFor, CompanionAction.LookFor, Text("companion-window-lookfor-hint"));
         var sharing = Enum.GetValues<CompanionSharing>().Where(value => value != CompanionSharing.Guild || list.CanShareWithGuild).ToArray();
-        int shared = Math.Max(0, Array.IndexOf(sharing, info.Sharing));
-        composer
-            .AddStaticText(Text("companion-window-share"), font, ElementBounds.Fixed(Width - Half, y + 5, Column - 8, 22))
-            .AddDropDown(sharing.Select(value => ((int)value).ToString()).ToArray(), sharing.Select(value => Text("companion-share-" + value.ToString().ToLowerInvariant())).ToArray(), shared, OnShare, ElementBounds.Fixed(Width - Half + Column, y, Half - Column, 29), "share")
-            .AddHoverText(Text("companion-window-share-hint", CompanionModule.TrustToShare), CairoFont.WhiteDetailText(), 300, ElementBounds.Fixed(Width - Half, y, Column - 8, 29));
-        y += 38;
-
-        // Name.
-        composer
-            .AddStaticText(Text("companion-window-name"), font, ElementBounds.Fixed(0, y + 5, Column - 8, 22))
-            .AddTextInput(ElementBounds.Fixed(Column, y, Half - Column, 29), text => typedName = text, CairoFont.TextInput(), "name")
-            .AddSmallButton(Text("companion-window-rename"), OnRename, ElementBounds.Fixed(Width - Half, y, 140, 29));
+        BuildChoice(page, Width - Half, y, "share", sharing, info.Sharing, CompanionAction.Share, Text("companion-window-share-hint", CompanionModule.TrustToShare));
         y += 40;
 
-        composer
-            .AddDynamicText(reply.Text, CairoFont.WhiteDetailText().WithColor(reply.Success ? GuiStyle.SuccessTextColor : GuiStyle.ErrorTextColor), ElementBounds.Fixed(0, y, Width, 34), "reply")
-            .AddSmallButton(Text(isSure ? "companion-window-release-sure" : "companion-window-release"), OnRelease, ElementBounds.Fixed(0, y + 38, 260, 30))
-            .AddSmallButton(Text(hud.Visible ? "companion-window-hud-hide" : "companion-window-hud-show"), OnToggleHud, ElementBounds.Fixed(290, y + 38, 240, 30))
-            .AddSmallButton(Text("companion-window-done"), TryClose, ElementBounds.Fixed(Width - 140, y + 38, 140, 30));
-        SingleComposer = composer.EndChildElements().Compose(focusFirstElement: false);
-        SingleComposer.GetTextInput("name").SetValue(typedName);
+        page.Text(0, y + 6, Column - 8, Text("companion-window-name"));
+        page.Input(Column, y, Half - Column, typedName, onTyped: text => typedName = text, key: "name");
+        page.Button(Width - Half, y - 1, 150, Text("companion-window-rename"), () => Send(CompanionAction.Rename, text: typedName));
+        y += 40;
+
+        page.ChangingText(0, y, Width, 24, "", key: "reply");
+        y += 28;
+        page.Button(0, y, 270, Text(isSure ? "companion-window-release-sure" : "companion-window-release"), OnRelease);
+        page.Button(282, y, 230, Text(hud.Visible ? "companion-window-hud-hide" : "companion-window-hud-show"), OnToggleHud);
+        page.Button(Width - 150, y, 150, Text("companion-window-done"), () => TryClose(), UiButtonKind.Primary);
     }
+
+    protected override void OnBuilt(UiPage page) => ShowMessage(reply.Text, !reply.Success, "reply");
+
+    /// <param name="areNeeds">From green to red. Otherwise in the colour of the window, because little is not bad there.</param>
+    private static void BuildBars(UiPage page, double x, double y, string title, IEnumerable<(string Key, int Value)> bars, bool areNeeds)
+    {
+        y += page.Heading(x, y, Half, title);
+        foreach (var (key, value) in bars)
+        {
+            page.Text(x, y, Column - 8, Text("companion-trait-" + key));
+            page.Bar(x + Column, y + 3, Half - Column - 54, value / 100.0, areNeeds ? HealthColor(value / 100.0) : null);
+            page.Text(x + Half - 50, y, 50, $"{value} %", align: EnumTextOrientation.Right);
+            page.Hint(x, y, Half, Row - 1, Text("companion-trait-" + key + "-hint"));
+            y += Row;
+        }
+    }
+
+    private void BuildChoice<T>(UiPage page, double x, double y, string name, T[] values, T value, CompanionAction action, string hint) where T : struct, Enum
+    {
+        page.Text(x, y + 6, Column - 8, Text("companion-window-" + name));
+        page.Hint(x, y, Column - 8, 30, hint);
+        page.DropDown(x + Column, y, Half - Column, values.Select(NumberOf).ToArray(), values.Select(one => Text($"companion-{name}-{one.ToString().ToLowerInvariant()}")).ToArray(), NumberOf(value),
+            number => Send(action, int.Parse(number)), name);
+    }
+
+    private static string NumberOf<T>(T value) where T : struct, Enum => Convert.ToInt32(value).ToString();
+
+    private static double[] HealthColor(double share) => [share > 0.5 ? 1.6 * (1 - share) : 0.8, share > 0.5 ? 0.7 : 1.4 * share, 0.2, 1];
 
     /// <summary>For the comma or the point in numbers. Not every language code of the game is known to .NET.</summary>
     private static CultureInfo CultureOf(string language)
@@ -184,42 +170,19 @@ public class CompanionDialog : GuiDialog
         }
     }
 
-    private bool OnRename()
-    {
-        send(new CompanionRequest { Action = CompanionAction.Rename, Id = selected, Text = typedName });
-        return true;
-    }
+    private void Send(CompanionAction action, int value = 0, string text = "") => send(new CompanionRequest { Action = action, Id = selected, Value = value, Text = text });
 
-    private void OnLookFor(string value, bool isSelected) => send(new CompanionRequest { Action = CompanionAction.LookFor, Id = selected, Value = int.Parse(value) });
-
-    private void OnShare(string value, bool isSelected) => send(new CompanionRequest { Action = CompanionAction.Share, Id = selected, Value = int.Parse(value) });
-
-    private bool OnToggleHud()
+    private void OnToggleHud()
     {
         hud.Visible = !hud.Visible;
-        Compose();
-        return true;
+        Rebuild();
     }
 
     /// <summary>The second click counts, because it cannot be taken back.</summary>
-    private bool OnRelease()
+    private void OnRelease()
     {
-        if (isSure) send(new CompanionRequest { Action = CompanionAction.Release, Id = selected });
+        if (isSure) Send(CompanionAction.Release);
         isSure = !isSure;
-        Compose();
-        return true;
-    }
-
-    /// <param name="isHealth">From green to red. Otherwise in the orange of TRKS, because little is not bad there.</param>
-    private static void DrawBar(Context context, ElementBounds bounds, double share, bool isHealth)
-    {
-        context.SetSourceRGBA(0, 0, 0, 0.45);
-        GuiElement.RoundRectangle(context, bounds.drawX, bounds.drawY, bounds.InnerWidth, bounds.InnerHeight, 2);
-        context.Fill();
-        if (share <= 0) return;
-        if (isHealth) context.SetSourceRGBA(share > 0.5 ? 1.6 * (1 - share) : 0.8, share > 0.5 ? 0.7 : 1.4 * share, 0.2, 0.85);
-        else context.SetSourceRGBA(0.92, 0.62, 0.2, 0.85);
-        GuiElement.RoundRectangle(context, bounds.drawX, bounds.drawY, Math.Max(4, bounds.InnerWidth * Math.Min(1, share)), bounds.InnerHeight, 2);
-        context.Fill();
+        Rebuild();
     }
 }

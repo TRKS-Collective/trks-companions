@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TrksCore.Internal.Window;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -39,6 +40,8 @@ public class CompanionClient : IDisposable
         foreach (var type in CompanionNetwork.MessageTypes) channel.RegisterMessageType(type);
         channel.SetMessageHandler<CompanionList>(OnList);
         channel.SetMessageHandler<CompanionReply>(OnReply);
+
+        TrksWindow.AddButton(api, TrksCompanionsModSystem.LangDomain, () => Text("companion-window-button"), () => Text("companion-window-button-about"), () => OpenWindow(""), () => channel.Connected && list.IsOn);
 
         // The numpad is free in the game. 0 to 3 belong to other TRKS windows.
         api.Input.RegisterHotKey(HotkeyCode, Text("companion-hotkey"), GlKeys.Keypad4, HotkeyType.GUIOrOtherControls);

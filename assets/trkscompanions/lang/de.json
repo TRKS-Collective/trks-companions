@@ -155,6 +155,8 @@
   "companion-menu-none": "Du hast noch keine Gefährten. Halte einem Wolf oder Waschbären Futter hin.",
   "companion-hud-title": "Gefährten",
   "companion-title": "Gefährten ({0} von {1})",
+  "companion-window-button": "Gefährten",
+  "companion-window-button-about": "Wie es deinen Tieren geht, was sie gelernt haben und wer ihnen Befehle geben darf",
   "companion-window-none": "Du hast keine Gefährten.\n\nLeg einem Wolf oder Waschbären Futter hin, dann wird er ruhig. Füttere ihn danach mit der rechten Maustaste aus der Hand, bis er dir vertraut.",
   "companion-window-about": "{0}, etwa {1} Jahre alt, {2}",
   "companion-window-hurt": "verletzt, noch {0} Stunden",

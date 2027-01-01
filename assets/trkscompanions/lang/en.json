@@ -155,6 +155,8 @@
   "companion-menu-none": "You have no companions yet. Hold out food to a wolf or raccoon.",
   "companion-hud-title": "Companions",
   "companion-title": "Companions ({0} of {1})",
+  "companion-window-button": "Companions",
+  "companion-window-button-about": "How your animals feel, what they have learned and who may give them orders",
   "companion-window-none": "You have no companions.\n\nPut food on the ground for a wolf or raccoon, then it gets calm. After that, feed it from your hand with the right mouse button until it trusts you.",
   "companion-window-about": "{0}, about {1} years old, {2}",
   "companion-window-hurt": "hurt, {0} more hours",

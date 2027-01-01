@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Cairo;
+using TrksCore.Internal.Ui;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -231,15 +232,16 @@ public class RadialMenu : GuiDialog
             context.ArcNegative(x, y, (InnerRadius + 5) * scale, to, from);
             context.ClosePath();
             bool isLit = i == hovered && IsPossible(Parts[i]);
-            context.SetSourceRGBA(isLit ? 0.42 : 0.16, isLit ? 0.3 : 0.12, isLit ? 0.14 : 0.09, 0.9);
+            context.SetSourceRGBA(isLit ? 0.5 : 0.16, isLit ? 0.29 : 0.09, isLit ? 0.1 : 0.045, 0.92);
             context.FillPreserve();
             context.LineWidth = (isLit ? 2.5 : 1.2) * scale;
-            context.SetSourceRGBA(1, 0.72, 0.25, isLit ? 1 : 0.35);
+            var border = UiLook.Current.AccentColor;
+            context.SetSourceRGBA(border[0], border[1], border[2], isLit ? 1 : 0.4);
             context.Stroke();
         }
         context.NewPath();
         context.Arc(x, y, (InnerRadius - 2) * scale, 0, 2 * Math.PI);
-        context.SetSourceRGBA(hovered == -1 && Choices.Count > 1 ? 0.24 : 0.12, 0.09, 0.07, 0.95);
+        context.SetSourceRGBA(hovered == -1 && Choices.Count > 1 ? 0.24 : 0.1, 0.06, 0.035, 0.95);
         context.Fill();
 
         // A ring that shows the health.
