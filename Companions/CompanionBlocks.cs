@@ -245,6 +245,73 @@ public class BlockCompanionBed : Block
 }
 
 /// <summary>
+/// The trap of the game gives the animal to the player even if there is no room for it. Then the crate falls to the ground as an
+/// item that nobody without a free backpack slot can pick up, and after a while the animal is gone. Here the trap stays closed
+/// until there is room, and a crate with an animal that lies around stands itself up again.
+/// </summary>
+public class BlockLiveTrap : BlockAnimalTrap
+{
+    /// <summary>Time for a player with room to pick it up first.</summary>
+    private const int LyingMilliseconds = 3000;
+
+    public static bool HasAnimal(ItemStack? stack) => stack?.Attributes.HasAttribute("animalSerialized") == true;
+
+    public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection selection)
+    {
+        if (GetBlockEntity<BlockEntityAnimalTrap>(selection.Position) is { TrapState: EnumTrapState.Trapped } trap
+            && trap.Inventory[0].Itemstack is { } stack && HasAnimal(stack) && !HasRoom(player, stack))
+        {
+            if (player is IServerPlayer owner) owner.SendIngameError("trkscompanions-trap-full", owner.Translate("trap-needs-backpack"));
+            return true;
+        }
+        return base.OnBlockInteractStart(world, player, selection);
+    }
+
+    private static bool HasRoom(IPlayer player, ItemStack stack)
+    {
+        var carried = new DummySlot(stack);
+        return new[] { GlobalConstants.hotBarInvClassName, GlobalConstants.backpackInvClassName }
+            .Any(name => player.InventoryManager.GetOwnInventory(name)?.Any(slot => slot.Empty && slot.CanHold(carried)) == true);
+    }
+
+    public override void OnGroundIdle(EntityItem item)
+    {
+        base.OnGroundIdle(item);
+        if (api.Side != EnumAppSide.Server || !item.Alive || !HasAnimal(item.Itemstack) || api.World.ElapsedMilliseconds - item.itemSpawnedMilliseconds < LyingMilliseconds) return;
+
+        // Not on every tick, in case there is no place for it.
+        if (api.World.Rand.NextDouble() < 0.1) StandUp(item);
+    }
+
+    private void StandUp(EntityItem item)
+    {
+        if (FindPlace(item) is not { } place) return;
+        var stack = item.Itemstack;
+        api.World.BlockAccessor.SetBlock(Id, place);
+        if (GetBlockEntity<BlockEntityAnimalTrap>(place) is not { } trap) return;
+        item.Die(EnumDespawnReason.PickedUp);
+        trap.Inventory[0].Itemstack = stack;
+        trap.TrapState = EnumTrapState.Trapped;
+        trap.MarkDirty(true);
+    }
+
+    /// <summary>Where it lies, or right next to it. Who throws it onto the land of somebody else cannot build there this way.</summary>
+    private BlockPos? FindPlace(EntityItem item)
+    {
+        var blocks = api.World.BlockAccessor;
+        var thrower = item.ByPlayerUid == null ? null : api.World.PlayerByUid(item.ByPlayerUid);
+        var middle = item.Pos.AsBlockPos;
+        foreach (var (x, y, z) in new[] { (0, 0, 0), (0, 1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (1, 1, 0), (-1, 1, 0), (0, 1, 1), (0, 1, -1) })
+        {
+            var place = middle.AddCopy(x, y, z);
+            if (blocks.GetBlock(place).Replaceable < 6000 || blocks.GetBlock(place, BlockLayersAccess.Fluid).Id != 0 || !blocks.GetBlock(place.DownCopy()).SideSolid[BlockFacing.UP.Index]) continue;
+            if (thrower == null || api.World.Claims.TestAccess(thrower, place, EnumBlockAccessFlags.BuildOrBreak) == EnumWorldAccessResponse.Granted) return place;
+        }
+        return null;
+    }
+}
+
+/// <summary>
 /// The live trap works like the traps of the game, which bring everything for catching, carrying and letting go. This adds two
 /// things: owners can pick up their companion with it, and animals stay alive longer inside.
 /// </summary>
@@ -286,7 +353,7 @@ public class LiveTrapBehavior : BlockBehavior
 
     public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSelection, EntitySelection entitySelection, bool firstEvent, ref EnumHandHandling handHandling, ref EnumHandling handling)
     {
-        if (!firstEvent || byEntity is not EntityPlayer { Player: { } player } || entitySelection?.Entity is not { Alive: true } animal || slot.Itemstack?.Attributes.HasAttribute("animalSerialized") == true) return;
+        if (!firstEvent || byEntity is not EntityPlayer { Player: { } player } || entitySelection?.Entity is not { Alive: true } animal || BlockLiveTrap.HasAnimal(slot.Itemstack)) return;
         if (animal.GetBehavior<CompanionBehavior>()?.Data is not { IsTame: true } data || data.OwnerUid != player.PlayerUID) return;
 
         // The game would say that the animal is too wild.

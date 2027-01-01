@@ -212,7 +212,7 @@
   "bed-help": "Einem Gefährten geben",
   "block-livetrap": "Lebendfalle",
   "blockdesc-livetrap": "Fängt Tiere, ohne sie zu verletzen. Leg Futter hinein, das das Tier mag. Mit der leeren Falle in der Hand nimmst du auch deinen eigenen Gefährten mit. Darin überlebt ein Tier 14 Tage.",
-  "trap-needs-backpack": "Du brauchst einen leeren Platz für Rucksäcke, um es zu tragen.",
+  "trap-needs-backpack": "Kein Platz zum Tragen. Nimm eine deiner Taschen heraus, das Tier braucht einen leeren Platz für Rucksäcke.",
   "item-petfood-meat": "Tierfutter mit Fleisch",
   "item-petfood-mixed": "Tierfutter mit Obst",
   "item-petfood-hearty": "Kraftfutter",

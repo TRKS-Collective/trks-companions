@@ -1,7 +1,7 @@
 {
 	// Works like the trap crate of the game and uses its model, but never breaks and never hurts the animal.
 	code: "livetrap",
-	class: "BlockBasketTrap",
+	class: "TrksLiveTrap",
 	entityclass: "BasketTrap",
 	behaviors: [
 		{ name: "TrksLiveTrap", properties: { survivalDays: 14 } },

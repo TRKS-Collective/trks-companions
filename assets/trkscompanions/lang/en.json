@@ -212,7 +212,7 @@
   "bed-help": "Give it to a companion",
   "block-livetrap": "Live trap",
   "blockdesc-livetrap": "Catches animals without hurting them. Put in food that the animal likes. With the empty trap in your hand you can also pick up your own companion. An animal survives in it for 14 days.",
-  "trap-needs-backpack": "You need an empty backpack slot to carry it.",
+  "trap-needs-backpack": "No room to carry it. Take out one of your bags, the animal needs an empty backpack slot.",
   "item-petfood-meat": "Pet food with meat",
   "item-petfood-mixed": "Pet food with fruit",
   "item-petfood-hearty": "Power pet food",

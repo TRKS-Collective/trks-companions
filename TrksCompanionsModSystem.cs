@@ -31,6 +31,7 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterBlockClass("TrksBowl", typeof(BlockBowl));
         api.RegisterBlockEntityClass("TrksBowl", typeof(BlockEntityBowl));
         api.RegisterBlockClass("TrksCompanionBed", typeof(BlockCompanionBed));
+        api.RegisterBlockClass("TrksLiveTrap", typeof(BlockLiveTrap));
         api.RegisterBlockBehaviorClass(LiveTrapBehavior.Code, typeof(LiveTrapBehavior));
         if (api.Side != EnumAppSide.Server) return;
 
