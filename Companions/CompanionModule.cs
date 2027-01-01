@@ -100,6 +100,10 @@ public sealed class CompanionModule : IDisposable
 
     public void Add(CompanionBehavior companion)
     {
+        // After a crash the saved world can hold the same animal in two places. The game starts both, keeps the first and drops the
+        // other without a word. That one must not take the place of the real one, or the companion would no longer listen.
+        if (loaded.TryGetValue(companion.Data.Id, out var first) && first != companion && first.entity.EntityId == companion.entity.EntityId && api.World.GetEntityById(first.entity.EntityId) == first.entity) return;
+
         loaded[companion.Data.Id] = companion;
 
         // Somebody carried it here, so the place where it waited or stood guard is somewhere else.

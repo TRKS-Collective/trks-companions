@@ -17,6 +17,9 @@ public class CompanionMind
 
     private const int FleeMs = 8000;
 
+    /// <summary>It helps its owner up to this distance from them.</summary>
+    private const float FightRadius = 24;
+
     /// <summary>How near its sleeping place or its owner food has to be that it takes without being asked, and the hours until it does that again.</summary>
     private const double TheftArea = 16, HoursBetweenThefts = 8;
     private const int TheftRadius = 9;
@@ -62,6 +65,8 @@ public class CompanionMind
 
     /// <summary>It got a place to go to and is not there yet.</summary>
     public bool IsOnTheWay { get; set; }
+
+    private bool isComingBack;
 
     public bool IsHunting => Target != null && isHunting;
 
@@ -162,11 +167,14 @@ public class CompanionMind
     {
         if (IsFollowing || Place() is not { } post) return null;
         double distance = animal.Pos.DistanceTo(post);
-        if (distance <= (IsOnTheWay ? 2.5 : StrollRadius + 4))
+        if (distance <= (IsOnTheWay ? 2.5 : isComingBack ? StrollRadius * 0.6 : StrollRadius + 4))
         {
-            IsOnTheWay = false;
+            IsOnTheWay = isComingBack = false;
             return null;
         }
+
+        // Once it turned around it goes well inside, even if something interrupts it.
+        isComingBack = true;
 
         // Far ways are too long to search. It walks out of sight and arrives a little later.
         if (distance > CatchUpFrom)
@@ -527,7 +535,7 @@ public class CompanionMind
         if (companion.Leash.Middle != null) return !IsInReach(other.Pos.XYZ);
         Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : Middle(Data.Post)) ?? animal.Pos.XYZ;
         double allowed = Data.Order == CompanionOrder.Guard ? companion.GuardRadius : AlertRadius;
-        return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : allowed + 12 + companion.Character.AlertRadius) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
+        return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : Math.Max(FightRadius + 6, allowed + 12 + companion.Character.AlertRadius)) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
     }
 
     private Entity? NearestThreat()
@@ -540,6 +548,9 @@ public class CompanionMind
         // With the perk ProtectiveBond its owner comes first, even if it was not following.
         if (companion.Has(PerkId.ProtectiveBond) && Data.Order is not (CompanionOrder.Guard or CompanionOrder.Stay) && Owner is { } friend && friend.Pos.DistanceTo(animal.Pos) < 32
             && world.GetNearestEntity(friend.Pos.XYZ, 20, 10, other => other is EntityAgent { Alive: true } and not EntityPlayer && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true && IsAfter(other, friend)) is { } enemy) return enemy;
+
+        // What its owner hits is often farther away, because of a bow or because it runs.
+        if (IsFollowing && world.GetNearestEntity(middle, FightRadius, FightRadius, other => other is EntityAgent { Alive: true } and not EntityPlayer && Module.IsFightOf(Data.OwnerUid, other) && IsThreat(other)) is { } fought) return fought;
 
         return world.GetEntitiesAround(middle, radius, radius, other => other is EntityAgent { Alive: true } and not EntityPlayer && other != animal && IsThreat(other))
             .Where(other => !isGuard || other.Pos.DistanceTo(middle) <= alert || IsOnGuardedClaim(other))
