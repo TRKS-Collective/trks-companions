@@ -4,7 +4,7 @@
 
 <h1 align="center">TRKS Companions</h1>
 
-<p align="center">Zähme Wölfe und Waschbären. Sie folgen dir, bewachen dein Zuhause,<br>suchen, graben und jagen, und wollen gefüttert, gestreichelt und umsorgt werden.</p>
+<p align="center">Zähme Wölfe und Waschbären. Sie folgen dir, bewachen dein Zuhause,<br>suchen, graben, jagen und folgen Fährten, und wollen gefüttert, gestreichelt und umsorgt werden.</p>
 
 <p align="center">
   <a href="https://github.com/TRKS-Collective/trks-companions/releases"><img src="https://img.shields.io/github/v/release/TRKS-Collective/trks-companions?include_prereleases&amp;label=Version&amp;color=f08c00&amp;style=for-the-badge&amp;labelColor=2b3040&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyBmaWxsPSJ3aGl0ZSIgdmlld0JveD0iMCAwIDI0IDI0IiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAuOTA0MiAyLjEwMDI1TDIwLjgwMzcgMy41MTQ0NkwyMi4yMTc5IDEzLjQxNEwxMy4wMjU1IDIyLjYwNjNDMTIuNjM1IDIyLjk5NjkgMTIuMDAxOSAyMi45OTY5IDExLjYxMTMgMjIuNjA2M0wxLjcxMTg0IDEyLjcwNjlDMS4zMjEzMSAxMi4zMTYzIDEuMzIxMzEgMTEuNjgzMiAxLjcxMTg0IDExLjI5MjZMMTAuOTA0MiAyLjEwMDI1Wk0xMS42MTEzIDQuMjIxNTdMMy44MzMxNiAxMS45OTk3TDEyLjMxODQgMjAuNDg1TDIwLjA5NjYgMTIuNzA2OUwxOS4wMzYgNS4yODIyM0wxMS42MTEzIDQuMjIxNTdaTTEzLjczMjcgMTAuNTg1NUMxMi45NTE2IDkuODA0NDggMTIuOTUxNiA4LjUzODE1IDEzLjczMjcgNy43NTcxQzE0LjUxMzcgNi45NzYwNiAxNS43OCA2Ljk3NjA2IDE2LjU2MTEgNy43NTcxQzE3LjM0MjEgOC41MzgxNSAxNy4zNDIxIDkuODA0NDggMTYuNTYxMSAxMC41ODU1QzE1Ljc4IDExLjM2NjYgMTQuNTEzNyAxMS4zNjY2IDEzLjczMjcgMTAuNTg1NVoiLz48L3N2Zz4%3D" alt="Version"></a>
@@ -39,7 +39,7 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/ranks.svg" width="24" height="24" align="top" alt=""> Befehle und Arbeit</h3>
-      <p>Sie folgen dir, halten Wache, suchen, sammeln, graben und jagen. Du wählst aus einem runden Menü.</p>
+      <p>Sie folgen dir, halten Wache, suchen, sammeln, graben, jagen und folgen Fährten. Du wählst aus einem runden Menü.</p>
     </td>
   </tr>
   <tr>
@@ -106,10 +106,15 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Im Gefährtenfenster unter „Einstellungen“ wählst du, wonach: alles, Nahrung, Tiere, Gefahren, Harz oder Erze. |
 | Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. |
 | Graben | Gräbt in weichem Boden und findet manchmal etwas: Knochen, Feuerstein, Ton, Samen und mehr. Der Boden bleibt, wie er ist. |
-| Jagen | Jagt kleine Wildtiere. Die Beute bleibt dort liegen, wo er sie gefangen hat. Nur Wölfe jagen. |
+| Jagen | Jagt kleine Wildtiere und bringt dir Beute bis 20 kg. Schwerere bleibt liegen, wo er sie gefangen hat. Nur Wölfe jagen. |
+| Fährte folgen | Nimmt die Spur eines wilden Tieres auf und führt dich hin, auch zu einem verletzten. Das geht ab 20 % Spürsinn. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 
 Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
+
+**Fährten.** Wilde Tiere hinterlassen eine Spur, die nur dein Gefährte riecht. Sie hält etwa 4 Stunden (Spielzeit), bei einem verletzten Tier 8 Stunden. Bleib in seiner Nähe, denn er wartet auf dich und hört auf, wenn du zu lange wegbleibst. So findest du auch ein Tier wieder, das dir angeschossen entkommen ist. Findet er keine Spur, geh ein Stück weiter oder zu frischem Dung.
+
+**Erlegte Tiere tragen.** Klick ein totes, noch nicht zerlegtes Tier mit gedrückter Umschalttaste, rechter Maustaste und leerer Hand an, dann hebst du es auf. Tiere bis 20 kg passen überall ins Inventar, schwerere nur in die Hand oder auf einen Platz für Taschen. Mehr als 150 kg kannst du nicht tragen. Zum Ablegen klickst du auf den Boden, danach kannst du es wie gewohnt zerlegen. Beim Tragen verdirbt es weiter.
 
 **Mit [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) ab 0.8.0.** Ping dieselbe Stelle zweimal an, dann geht dein Gefährte dorthin. Liegt dort etwas, holt er es. Pingst du ein wildes Tier an, greift er es an.
 
@@ -151,6 +156,8 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 |---|---|---|---|
 | Wolf | Raubtiernase | von Natur aus | Wittert Tiere, Beute und Gefahr aus anderthalbfacher Entfernung. |
 | Wolf | Rudeljagd | Sozialverhalten 40 % | Hilft deinem zweiten Gefährten beim Jagen und Kämpfen, wenn er höchstens 24 Blöcke entfernt ist. |
+| Wolf | Spurenkenner | Spürsinn 40 % | Erkennt an Dung und Fährten, von welchem Tier sie sind. |
+| Wolf | Blutfährte | Spürsinn 60 % | Wittert verletzte Tiere aus doppelter Entfernung, auch an älteren Fährten, und folgt ihnen zuerst. |
 | Wolf | Wachsame Augen | Schutzinstinkt 40 % | Sagt dir schon vor einem Angriff, wo gefährliche Tiere und Monster sind. |
 | Wolf | Beschützer | Vertrauen 80 % | Kümmert sich zuerst um alles, was dich angreift. Dabei nimmt es ein Fünftel weniger Schaden. |
 | Waschbär | Geborener Sammler | von Natur aus | Bemerkt Nahrung und Dinge zum Sammeln aus anderthalbfacher Entfernung. |
@@ -162,7 +169,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
-**Dung.** Nach dem Fressen hinterlassen Gefährten draußen Dung. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
+**Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Wolf mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
 **Mit der Mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** Der Napf nimmt auch ihr Wasser: abgekochtes, Regen-, destilliertes und Brunnenwasser. Salziges, verunreinigtes oder vergiftetes Wasser trinken die Tiere nicht.
 
@@ -174,7 +181,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 
 | Neu | Rezept | Wofür |
 |---|---|---|
-| Napf | 5 Bretter | Futter oder Wasser, auch für zwei Tiere. Füll ihn mit Futter oder einem Eimer Wasser. |
+| Napf | 4 Bretter, 1 Stock | Futter oder Wasser, auch für zwei Tiere. Füll ihn mit Futter oder einem Eimer Wasser. |
 | Schlafplatz | 12 trockenes Gras, 6 Bretter | Klick ihn mit der rechten Maustaste an, um ihn deinem Gefährten zu geben. |
 | Halsband | 1 Leder, 2 Flachsschnüre | Für jedes Tier. Das Leder gibt die Farbe: natur, schwarz, blau, rot oder grün. |
 | Kleine Tragetasche | 4 Leder, 2 Flachsschnüre | Drei Plätze für mittelgroße Tiere wie den Wolf. |
@@ -192,7 +199,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 | `/companion` | Zeigt deine Gefährten und wie es ihnen geht. |
 | `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gibt einen Befehl. Bei zwei Gefährten den Namen dahinter. |
 | `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. |
-| `/companion gather`, `dig`, `hunt`, `stop` | Beginnt eine Arbeit oder beendet sie. |
+| `/companion gather`, `dig`, `hunt`, `track`, `stop` | Beginnt eine Arbeit oder beendet sie. |
 | `/companion carry` | Setzt es in deinen Tierrucksack oder wieder ab. |
 | `/companion character {Name}` | Zeigt Temperament und Perks. |
 | `/companion name {alt} {neu}` | Benennt einen um. |
@@ -233,11 +240,13 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
 | `StealFood` | `true` | Hungrige Gefährten nehmen sich manchmal Essen aus offenen Regalen und vom Boden. |
 | `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |
-| `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben und jagen. |
+| `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben, jagen und Fährten folgen. |
 | `Play` | `true` | Gefährten bringen einen geworfenen Stock zurück. |
 | `FindAlone` | `true` | Gefährten bemerken ab und zu von selbst etwas und sagen es im Chat. |
 | `FindOres` | `true` | Gefährten wittern auch Erz, das ein paar Blöcke tief liegt. |
 | `Dung` | `true` | Gefährten hinterlassen Dung, einen Dünger. |
+| `AnimalDung` | `true` | Alle Tiere hinterlassen etwa einmal am Tag Dung, nicht nur Gefährten. |
+| `CarryWeight` | `150` | So schwer darf ein totes Tier sein, damit man es tragen kann, in kg. 0 schaltet es aus. |
 | `PingSends` | `true` | Zweimal dieselbe Stelle anpingen schickt einen Gefährten hin, braucht TRKS Essentials. |
 | `TravelAlong` | `true` | Gefährten, die folgen, kommen beim Teleportieren mit, zum Beispiel mit /home. |
 | `TravelDistance` | `15` | So nah müssen sie dafür sein, in Blöcken. |

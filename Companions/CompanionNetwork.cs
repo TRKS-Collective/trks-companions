@@ -36,6 +36,8 @@ public enum CompanionAction
     Carry = 13,
     /// <summary>Move freely around the place where it is.</summary>
     Roam = 14,
+    /// <summary>Work too: follow the trail of a wild animal.</summary>
+    Track = 15,
 
     // Only for the owner.
     /// <summary>Text is the new name.</summary>
@@ -143,6 +145,9 @@ public class CompanionList
     [ProtoMember(6)] public bool CanPlay { get; set; }
 
     [ProtoMember(7)] public bool ShowsOnMap { get; set; }
+
+    /// <summary>Whether players can carry dead animals.</summary>
+    [ProtoMember(8)] public bool CanCarryDead { get; set; }
 }
 
 /// <summary>The answer to a click, already in the language of the player.</summary>

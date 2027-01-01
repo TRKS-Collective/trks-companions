@@ -150,7 +150,10 @@ public class CompanionSenses
 
     public static bool IsAnimal(Entity other) => other is EntityAgent { Alive: true } and not EntityPlayer && (other.Properties.Attributes?["creatureDiet"].Exists == true || CompanionMind.IsHostileKind(other));
 
-    private static bool IsWild(Entity other) => other is EntityAgent { Alive: true } and not EntityPlayer && other.WatchedAttributes.GetInt("generation") == 0 && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true;
+    /// <summary>Animals of nature, no drifters and no machines.</summary>
+    public static bool IsLivingAnimal(Entity other) => other is not EntityPlayer && other.Properties.Attributes?["creatureDiet"].Exists == true;
+
+    public static bool IsWild(Entity other) => other is EntityAgent { Alive: true } and not EntityPlayer && other.WatchedAttributes.GetInt("generation") == 0 && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true;
 
     private bool IsFood(EntityItem item) => item is { Alive: true, Itemstack: { } stack } && (stack.Collectible.NutritionProps != null || companion.Species.Eats(stack));
 

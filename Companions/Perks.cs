@@ -19,7 +19,11 @@ public enum PerkId
     CuriousPaws = 6,
     HiddenTreasures = 7,
     ResourceMemory = 8,
-    FaithfulCollector = 9
+    FaithfulCollector = 9,
+
+    // Wolf, for trails.
+    ScentRecognition = 10,
+    BloodTracker = 11
 }
 
 /// <summary>What an animal has to be able to do for a perk. Which kind has which perks stands in the patch.</summary>
@@ -32,6 +36,8 @@ public sealed record Perk(PerkId Id, Trait? Trait = null, int Needed = 0)
         new(PerkId.PredatorsScent),
         new(PerkId.PackCoordination, TrksCompanions.Trait.Social, 40),
         new(PerkId.GuardiansVigil, TrksCompanions.Trait.Instinct, 40),
+        new(PerkId.ScentRecognition, TrksCompanions.Trait.Sense, 40),
+        new(PerkId.BloodTracker, TrksCompanions.Trait.Sense, 60),
         new(PerkId.ProtectiveBond, TrksCompanions.Trait.Trust, 80),
         new(PerkId.NaturalForager),
         new(PerkId.SelfPreservation),

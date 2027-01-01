@@ -1,9 +1,9 @@
 {
-	// What companions leave on the ground. A weak fertilizer: hold it and click farmland or a berry bush that was planted.
+	// What animals and companions leave on the ground. A weak fertilizer: hold it and click farmland or a berry bush that was planted.
 	// Nobody has to clean up, after ten days in the game it is gone.
 	code: "dung",
 	class: "TrksDung",
-	entityClass: "Transient",
+	entityClass: "TrksDung",
 	shape: { base: "trkscompanions:block/dung" },
 	creativeinventory: { "general": ["*"], "trks": ["*"] },
 	blockmaterial: "Soil",

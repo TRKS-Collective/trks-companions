@@ -1,7 +1,7 @@
 [
 	{
-		ingredientPattern: "P_P,_P_",
-		ingredients: { "P": { type: "item", code: "game:plank-*" } },
+		ingredientPattern: "P_P,PSP",
+		ingredients: { "P": { type: "item", code: "game:plank-*" }, "S": { type: "item", code: "game:stick" } },
 		width: 3, height: 2,
 		output: { type: "block", code: "trkscompanions:bowl-empty", quantity: 1 }
 	},

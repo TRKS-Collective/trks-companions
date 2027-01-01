@@ -8,13 +8,13 @@
 	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "wolf", taming: "demanding", size: "medium", carry: 16, foodHours: 96, waterHours: 48, portion: 25, maxYears: 13,
 		damage: 6, damageTier: 2, attackAnimation: "Attack-High", sleepAnimation: "Sleep", eatAnimation: "Eat", prey: ["hare-*", "chicken-*"],
-		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "protectiveBond"], temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
+		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "scentRecognition", "bloodTracker", "protectiveBond"], temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
 	} },
 	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "wolf", taming: "demanding", size: "medium" } },
 	{ file: "game:entities/animal/mammal/wolf-baby", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "wolf", taming: "demanding", young: true, carry: 4, foodHours: 48, waterHours: 36, portion: 35, maxYears: 13,
 		sleepAnimation: "Sleep", eatAnimation: "Eat",
-		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "protectiveBond"], temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
+		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "scentRecognition", "bloodTracker", "protectiveBond"], temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
 	} },
 	{ file: "game:entities/animal/mammal/wolf-baby", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "wolf", taming: "demanding", young: true } },
 

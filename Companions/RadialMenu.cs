@@ -45,7 +45,8 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
         new("companion-menu-dig", UiIconKind.Shovel, CompanionAction.Dig),
         new("companion-menu-back", UiIconKind.Back, null, Opens.Orders),
         new("companion-menu-stopwork", UiIconKind.Stop, CompanionAction.StopWork),
-        new("companion-menu-hunt", UiIconKind.Target, CompanionAction.Hunt)
+        new("companion-menu-hunt", UiIconKind.Target, CompanionAction.Hunt),
+        new("companion-menu-track", UiIconKind.Paws, CompanionAction.Track)
     ];
 
     private bool showsWork;

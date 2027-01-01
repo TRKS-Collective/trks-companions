@@ -40,6 +40,8 @@ public class CompanionClient : IDisposable
 
     public bool IsOn => list.IsOn;
 
+    public bool CanCarryDead => list.CanCarryDead;
+
     private CompanionHud Hud => hud ??= new CompanionHud(api);
 
     public void Start()

@@ -1,0 +1,10 @@
+{
+	// A dead animal that somebody carries. The model is the one of the animal, see Companions/Carcass.cs. This one is only a stand-in.
+	code: "carcass",
+	class: "TrksCarcass",
+	shape: { base: "game:item/food/meat/bushmeat" },
+	textures: { "meat": { base: "game:item/food/meat/raw" } },
+	storageFlags: "General, Backpack",
+	maxstacksize: 1,
+	materialDensity: 900
+}

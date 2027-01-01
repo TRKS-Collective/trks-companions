@@ -4,7 +4,7 @@
 
 <h1 align="center">TRKS Companions</h1>
 
-<p align="center">Tame wolves and raccoons. They follow you, guard your home,<br>search, dig and hunt, and want to be fed, petted and looked after.</p>
+<p align="center">Tame wolves and raccoons. They follow you, guard your home,<br>search, dig, hunt and follow trails, and want to be fed, petted and looked after.</p>
 
 <p align="center">
   <a href="https://github.com/TRKS-Collective/trks-companions/releases"><img src="https://img.shields.io/github/v/release/TRKS-Collective/trks-companions?include_prereleases&amp;label=Version&amp;color=f08c00&amp;style=for-the-badge&amp;labelColor=2b3040&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyBmaWxsPSJ3aGl0ZSIgdmlld0JveD0iMCAwIDI0IDI0IiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAuOTA0MiAyLjEwMDI1TDIwLjgwMzcgMy41MTQ0NkwyMi4yMTc5IDEzLjQxNEwxMy4wMjU1IDIyLjYwNjNDMTIuNjM1IDIyLjk5NjkgMTIuMDAxOSAyMi45OTY5IDExLjYxMTMgMjIuNjA2M0wxLjcxMTg0IDEyLjcwNjlDMS4zMjEzMSAxMi4zMTYzIDEuMzIxMzEgMTEuNjgzMiAxLjcxMTg0IDExLjI5MjZMMTAuOTA0MiAyLjEwMDI1Wk0xMS42MTEzIDQuMjIxNTdMMy44MzMxNiAxMS45OTk3TDEyLjMxODQgMjAuNDg1TDIwLjA5NjYgMTIuNzA2OUwxOS4wMzYgNS4yODIyM0wxMS42MTEzIDQuMjIxNTdaTTEzLjczMjcgMTAuNTg1NUMxMi45NTE2IDkuODA0NDggMTIuOTUxNiA4LjUzODE1IDEzLjczMjcgNy43NTcxQzE0LjUxMzcgNi45NzYwNiAxNS43OCA2Ljk3NjA2IDE2LjU2MTEgNy43NTcxQzE3LjM0MjEgOC41MzgxNSAxNy4zNDIxIDkuODA0NDggMTYuNTYxMSAxMC41ODU1QzE1Ljc4IDExLjM2NjYgMTQuNTEzNyAxMS4zNjY2IDEzLjczMjcgMTAuNTg1NVoiLz48L3N2Zz4%3D" alt="Version"></a>
@@ -39,7 +39,7 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/ranks.svg" width="24" height="24" align="top" alt=""> Orders and work</h3>
-      <p>They follow you, guard, search, gather, dig and hunt. You choose from a round menu.</p>
+      <p>They follow you, guard, search, gather, dig, hunt and follow trails. You choose from a round menu.</p>
     </td>
   </tr>
   <tr>
@@ -106,10 +106,15 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Search | Searches the surroundings, leads you to what it found and waits there. In the companions window under "Settings" you choose what for: anything, food, animals, danger, resin or ore. |
 | Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. |
 | Dig | Digs in soft ground and sometimes finds something: bones, flint, clay, seeds and more. The ground stays as it is. |
-| Hunt | Hunts small wild animals. The prey stays where it was caught. Only wolves hunt. |
+| Hunt | Hunts small wild animals and brings you prey up to 20 kg. Heavier prey stays where it was caught. Only wolves hunt. |
+| Follow a trail | Picks up the trail of a wild animal and leads you there, also to a hurt one. Needs 20 % sense. |
 | Stop working | Goes back to its last order. |
 
 A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. Now and then it also notices something on its own and tells you in the chat.
+
+**Trails.** Wild animals leave a trail that only your companion can smell. It lasts about 4 hours of the game, 8 hours if the animal is hurt. Stay near your companion: it waits for you, and stops if you stay away too long. That way you also find an animal again that got away wounded. If there is no trail, go on a little or look for fresh dung.
+
+**Carrying dead animals.** Click a dead animal that has not been butchered yet with Shift, the right mouse button and an empty hand to pick it up. Animals up to 20 kg fit anywhere in your inventory, heavier ones only in your hand or in a place for bags. You cannot carry more than 150 kg. Click the ground to put it down, then butcher it as usual. It keeps rotting while you carry it.
 
 **With [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) from 0.8.0 on.** Ping the same place twice and your companion goes there. If something lies there, it fetches it. If you ping a wild animal, it attacks it.
 
@@ -153,6 +158,8 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 |---|---|---|---|
 | Wolf | Predator's Scent | by nature | Smells animals, prey and danger from half again as far. |
 | Wolf | Pack Coordination | Social behaviour 40 % | Helps your second companion to hunt and fight if it is at most 24 blocks away. |
+| Wolf | Scent Recognition | Sense 40 % | Tells from dung and trails which animal they are from. |
+| Wolf | Blood Tracker | Sense 60 % | Smells hurt animals from twice as far, on older trails too, and follows them first. |
 | Wolf | Guardian's Vigil | Guard instinct 40 % | Tells you where dangerous animals and monsters are before they attack. |
 | Wolf | Protective Bond | Trust 80 % | Deals first with everything that attacks you, and takes a fifth less damage while it does. |
 | Raccoon | Natural Forager | by nature | Notices food and things to gather from half again as far. |
@@ -162,7 +169,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | Raccoon | Resource Memory | Sense 60 % | Remembers the last six places with food, resin or ore for 30 days. When a search finds nothing new, it leads you back there. |
 | Raccoon | Faithful Collector | Trust 80 % | Gathers twice as long and brings you its finds even when you are up to 100 blocks away. |
 
-**Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
+**Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A wolf with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
 **With the mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** The bowl also takes its water: boiled, rain, distilled and well water. Animals do not drink salty, tainted or poisoned water.
 
@@ -174,7 +181,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 
 | New thing | Recipe | What it is for |
 |---|---|---|
-| Bowl | 5 planks | Food or water, also for two animals. Fill it with food or a bucket of water. |
+| Bowl | 4 planks, 1 stick | Food or water, also for two animals. Fill it with food or a bucket of water. |
 | Sleeping place | 12 dry grass, 6 planks | Click it with the right mouse button to give it to your companion. |
 | Collar | 1 leather, 2 flax twine | For every animal. The leather gives the color: plain, black, blue, red or green. |
 | Small bag | 4 leather, 2 flax twine | Three places for medium animals such as the wolf. |
@@ -192,7 +199,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | `/companion` | Lists your companions and how they are. |
 | `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gives an order. Add a name if you have two. |
 | `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. |
-| `/companion gather`, `dig`, `hunt`, `stop` | Starts a work or ends it. |
+| `/companion gather`, `dig`, `hunt`, `track`, `stop` | Starts a work or ends it. |
 | `/companion carry` | Puts it into your pet backpack or sets it down. |
 | `/companion character {name}` | Shows temperament and perks. |
 | `/companion name {old} {new}` | Renames one. |
@@ -233,11 +240,13 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
 | `StealFood` | `true` | Hungry companions sometimes take food from open shelves and from the ground. |
 | `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |
-| `Work` | `true` | Companions can search, gather, dig and hunt on order. |
+| `Work` | `true` | Companions can search, gather, dig, hunt and follow trails on order. |
 | `Play` | `true` | Companions bring back a thrown stick. |
 | `FindAlone` | `true` | Companions sometimes notice something on their own and say so in the chat. |
 | `FindOres` | `true` | Companions also smell ore that lies a few blocks deep. |
 | `Dung` | `true` | Companions leave dung, a fertilizer. |
+| `AnimalDung` | `true` | All animals leave dung about once a day, not only companions. |
+| `CarryWeight` | `150` | How heavy a dead animal may be to be carried, in kg. 0 switches it off. |
 | `PingSends` | `true` | Two pings at the same place send a companion there, needs TRKS Essentials. |
 | `TravelAlong` | `true` | Companions that follow come along when you teleport, for example with /home. |
 | `TravelDistance` | `15` | How near they have to be for that, in blocks. |

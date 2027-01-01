@@ -15,7 +15,7 @@ public class CompanionCommands
 {
     public const string Command = "companion";
 
-    private static readonly string[] Orders = ["follow", "stay", "guard", "roam", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "stop", "carry"];
+    private static readonly string[] Orders = ["follow", "stay", "guard", "roam", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "track", "stop", "carry"];
     private static readonly string[] Words = ["list", .. Orders, "character", "name", "share", "release"];
     private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore"];
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];

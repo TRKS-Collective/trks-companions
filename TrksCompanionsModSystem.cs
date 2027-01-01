@@ -30,6 +30,9 @@ public class TrksCompanionsModSystem : ModSystem
     /// <summary>On the client: whether the server has the mod and it is switched on.</summary>
     public bool IsOnForPlayer => client?.IsOn == true;
 
+    /// <summary>On the client: whether the server lets players carry dead animals.</summary>
+    public bool CanCarryDead => client?.CanCarryDead == true;
+
     public void ShowGear(string id) => client?.ShowGear(id);
 
     /// <summary>Everything the game has to know on both sides before it reads the animals and blocks.</summary>
@@ -39,10 +42,12 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterBlockClass("TrksBowl", typeof(BlockBowl));
         api.RegisterBlockEntityClass("TrksBowl", typeof(BlockEntityBowl));
         api.RegisterBlockClass("TrksDung", typeof(BlockDung));
+        api.RegisterBlockEntityClass("TrksDung", typeof(BlockEntityDung));
         api.RegisterBlockClass("TrksCompanionBed", typeof(BlockCompanionBed));
         api.RegisterBlockClass("TrksLiveTrap", typeof(BlockLiveTrap));
         api.RegisterBlockBehaviorClass(LiveTrapBehavior.Code, typeof(LiveTrapBehavior));
         api.RegisterItemClass("TrksPetBackpack", typeof(ItemPetBackpack));
+        api.RegisterItemClass("TrksCarcass", typeof(ItemCarcass));
         api.RegisterCollectibleBehaviorClass(ThrowStickBehavior.Code, typeof(ThrowStickBehavior));
         LeashPatch.Start(Mod.Logger);
         if (api.Side != EnumAppSide.Server) return;
@@ -70,6 +75,7 @@ public class TrksCompanionsModSystem : ModSystem
     {
         client = new CompanionClient(api);
         client.Start();
+        CarcassPatch.Start(Mod.Logger);
     }
 
     public override void Dispose()
@@ -77,6 +83,8 @@ public class TrksCompanionsModSystem : ModSystem
         Companions?.Dispose();
         GrowUpPatch.Stop();
         LeashPatch.Stop();
-        client?.Dispose();
+        if (client == null) return;
+        CarcassPatch.Stop();
+        client.Dispose();
     }
 }

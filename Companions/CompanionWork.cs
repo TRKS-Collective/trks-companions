@@ -21,7 +21,9 @@ public enum WorkKind
     /// <summary>Brings one thing that its owner pointed at.</summary>
     Fetch = 5,
     /// <summary>Runs after a stick that its owner threw.</summary>
-    Play = 6
+    Play = 6,
+    /// <summary>Follows the trail of a wild animal until it is near.</summary>
+    Track = 7
 }
 
 /// <summary>
@@ -31,6 +33,12 @@ public enum WorkKind
 public class CompanionWork
 {
     public const float EnergyNeeded = 15;
+
+    /// <summary>So much sense it needs to follow a trail.</summary>
+    public const int SenseToTrack = 20;
+
+    /// <summary>It stops this far from the animal, so it does not chase it away.</summary>
+    public const double FoundDistance = 12;
 
     private const int MaxSeconds = 300, WaitAtFindMs = 60000, MaxRounds = 8, MaxStored = 40, MaxPreys = 3, Spots = 3, FlyingMs = 4000;
     private const double DigRadius = 8, HoursUntilDugAgain = 24;
@@ -114,6 +122,8 @@ public class CompanionWork
         find = new Find(FindKind.Anything, stick, null, Find.NameKeyOf(stick.Itemstack!.Collectible));
     }
 
+    public void Track() => Begin(WorkKind.Track);
+
     private void Begin(WorkKind kind)
     {
         Stop();
@@ -129,6 +139,8 @@ public class CompanionWork
         Kind = WorkKind.None;
         Prey = null;
         find = null;
+        prize = null;
+        trail = null;
         rounds = failures = stored = 0;
         unreachable.Clear();
     }
@@ -160,7 +172,8 @@ public class CompanionWork
             WorkKind.Search => SearchGoal(),
             WorkKind.Gather => GatherGoal(owner),
             WorkKind.Dig => DigGoal(),
-            WorkKind.Hunt => NextPrey(),
+            WorkKind.Hunt => prize != null ? BringGoal(prize) : NextPrey(),
+            WorkKind.Track => trail == null ? PickUpTrailGoal() : TrailGoal(trail),
             WorkKind.Fetch or WorkKind.Play => FetchGoal(),
             _ => null
         };
@@ -365,13 +378,162 @@ public class CompanionWork
         return null;
     }
 
-    /// <summary>It leaves the animal for its owner.</summary>
+    /// <summary>What it killed and can carry.</summary>
+    private Entity? prize;
+
+    /// <summary>It brings a small animal to its owner and leaves a large one where it is.</summary>
     public void OnKill(Entity victim)
     {
         if (victim != Prey) return;
+        if (Data.Carried == null && Module.CanBring(victim))
+        {
+            prize = victim;
+            companion.Learn(Trait.Agility, 2);
+            return;
+        }
+        LeaveThere(victim);
+    }
+
+    private Goal BringGoal(Entity victim)
+    {
+        bool IsThere() => world.GetEntityById(victim.EntityId) != null && Module.CanBring(victim);
+        if (!IsThere()) Stop(); // Somebody was faster.
+        return new Goal(() => IsThere() ? victim.Pos.XYZ : null, 1.8)
+        {
+            Fast = true,
+            Animation = companion.Species.EatAnimation,
+            Seconds = 1,
+            Done = () =>
+            {
+                Stop();
+                Data.Carried = IsThere() ? ItemCarcass.PickUp(victim) : null;
+                if (Data.Carried != null) Module.Report(companion, "companion-hunt-brings", language => [Vintagestory.API.Config.Lang.GetMatchingL(language, Find.NameKeyOf(victim))]);
+            },
+            Failed = () => LeaveThere(victim)
+        };
+    }
+
+    private void LeaveThere(Entity victim)
+    {
         var found = new Find(FindKind.Animals, victim, null, Find.NameKeyOf(victim));
         Stop();
         companion.Learn(Trait.Agility, 2);
         Module.ReportFind(companion, found, isQuiet: false, "companion-hunt-done");
     }
+
+    // ---- Following a trail ----
+
+    private const int PointsBetweenStops = 4, WaitOnTrailMs = 45000, HopAfterFailures = 4;
+    private const double OwnerIsFar = 18, FarthestHop = 20;
+
+    private Trail? trail;
+    private int reached;
+    private long nextTryMs;
+
+    // The animal at the end of the last trail. The next time it prefers another one.
+    private long lastTracked;
+
+    private Goal? PickUpTrailGoal()
+    {
+        if (Module.Trails.Best(companion, Module.Dung.Lying, lastTracked) is not { } start) return End("companion-track-nothing", Trait.Sense);
+        return new Goal(() => start.Point.Place, 1.8)
+        {
+            Fast = true,
+            Animation = companion.Species.EatAnimation, // Nose to the ground.
+            Seconds = 2,
+            Done = () => PickUp(start),
+            Failed = () =>
+            {
+                PickUp(start); // Perhaps the next piece of the trail is easier to reach.
+                failures = 1;
+            }
+        };
+    }
+
+    private void PickUp(TrailStart start)
+    {
+        trail = start.Trail;
+        reached = start.Point.Number;
+        double hours = Math.Ceiling(Math.Max(0.1, world.Calendar.TotalHours - start.Point.Hours));
+        bool isHurt = trail.IsHurt && companion.Has(PerkId.BloodTracker);
+        if (!companion.Has(PerkId.ScentRecognition)) Module.Report(companion, isHurt ? "companion-track-start-hurt" : "companion-track-start", _ => [hours]);
+        else
+        {
+            start.Dung?.Identify();
+            Module.Report(companion, isHurt ? "companion-track-start-kind-hurt" : "companion-track-start-kind", language => [hours, Vintagestory.API.Config.Lang.GetMatchingL(language, start.Trail.NameKey)]);
+        }
+    }
+
+    /// <summary>A piece of the trail. It walks from point to point without a stop, then it smells at the ground and waits for its owner.</summary>
+    private Goal? TrailGoal(Trail trail)
+    {
+        if (AnimalOf(trail) is { } found) return FoundGoal(found);
+        if (world.ElapsedMilliseconds < nextTryMs) return null;
+        if (trail.After(reached) == null) return End(failures > 0 ? "companion-track-lost" : "companion-track-end", Trait.Sense);
+        int stop = reached + PointsBetweenStops;
+        Vec3d? NextPlace()
+        {
+            while (trail.After(reached) is { } point)
+            {
+                if (point.Number >= stop || !IsPassing(point.Place)) return point.Place;
+                reached = point.Number;
+            }
+            return null;
+        }
+        return new Goal(NextPlace, 1.8)
+        {
+            Fast = true,
+            Animation = companion.Species.EatAnimation,
+            Seconds = 1.2,
+            Arrived = () =>
+            {
+                failures = 0;
+                shownMs = world.ElapsedMilliseconds;
+                if (trail.IsHurt) ShowBlood();
+            },
+            StopIf = () => AnimalOf(trail) != null,
+            StayWhile = () => IsOwnerFar && world.ElapsedMilliseconds < shownMs + WaitOnTrailMs,
+            Done = () =>
+            {
+                reached = Math.Max(reached, trail.After(reached)?.Number ?? reached);
+                Data[Trait.Energy] -= 0.5f;
+                if (IsOwnerFar) End("companion-track-waited");
+            },
+            Failed = () =>
+            {
+                // Right after a jump or a fall the game finds no way, a moment later it does. And hares fit through places where a wolf does not, so it also tries to go on behind them.
+                nextTryMs = world.ElapsedMilliseconds + 1000;
+                if (++failures % 2 == 0) reached++;
+                if (failures >= 8) End("companion-track-lost");
+                else if (failures == HopAfterFailures && trail.After(reached) is { } behind && behind.Place.DistanceTo(animal.Pos.XYZ) < FarthestHop) companion.JumpTo(behind.Place); // Down a cliff, as when it follows its owner.
+            }
+        };
+    }
+
+    private bool IsOwnerFar => companion.Owner?.Entity is not { } owner || owner.Pos.DistanceTo(animal.Pos) > OwnerIsFar;
+
+    private bool IsPassing(Vec3d place)
+    {
+        double x = place.X - animal.Pos.X, z = place.Z - animal.Pos.Z;
+        return x * x + z * z < 9 && Math.Abs(place.Y - animal.Pos.Y) < 3;
+    }
+
+    /// <summary>The animal that made the trail, if it is near enough to see it. It may also lie there dead.</summary>
+    private Entity? AnimalOf(Trail trail)
+        => world.GetEntityById(trail.EntityId) is { } other && other.Pos.Dimension == animal.Pos.Dimension && other.Pos.DistanceTo(animal.Pos) < FoundDistance ? other : null;
+
+    private Goal FoundGoal(Entity found)
+    {
+        string key = !found.Alive ? "companion-track-found-dead" : trail!.IsHurt ? "companion-track-found-hurt" : "companion-track-found";
+        Stop();
+        lastTracked = found.EntityId;
+        shownMs = world.ElapsedMilliseconds;
+        companion.Learn(Trait.Sense, 2);
+        companion.Learn(Trait.Endurance, 0.5);
+        Module.ReportFind(companion, new Find(FindKind.Animals, found, null, Find.NameKeyOf(found)), isQuiet: false, key);
+        var here = animal.Pos.XYZ;
+        return new Goal(() => here, 2) { Animation = "sit", Seconds = 2, StayWhile = () => !IsActive && companion.Owner?.Entity is { Alive: true } owner && owner.Pos.DistanceTo(animal.Pos) is > 4 and < 100 && world.ElapsedMilliseconds < shownMs + WaitAtFindMs };
+    }
+
+    private void ShowBlood() => world.SpawnParticles(new SimpleParticleProperties(8, 6, ColorUtil.ToRgba(220, 120, 10, 10), animal.Pos.XYZ.Add(-0.4, 0.05, -0.4), new Vec3d(0.8, 0.05, 0.8), new Vec3f(), new Vec3f(), 6, 0.5f, 0.12f, 0.25f, EnumParticleModel.Cube));
 }

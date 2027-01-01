@@ -78,6 +78,15 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public bool Dung { get; set; } = true;
 
+    /// <summary>All animals of the game leave dung now and then, not only companions.</summary>
+    [SettingGroup("nature")]
+    public bool AnimalDung { get; set; } = true;
+
+    /// <summary>Dead animals up to this weight can be carried, in kilograms. 0 switches it off.</summary>
+    [SettingRange(0, 1000)]
+    [SettingGroup("nature")]
+    public double CarryWeight { get; set; } = 150;
+
     /// <summary>Two pings at the same place send a companion there. Needs TRKS Essentials.</summary>
     [SettingGroup("work")]
     public bool PingSends { get; set; } = true;

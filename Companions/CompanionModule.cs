@@ -30,7 +30,7 @@ public sealed class CompanionModule : IDisposable
     public const int PetEveryMs = 1500;
 
     private const double SharedDistance = 30, LostDistance = 100, PetDistance = 5, HoursBetweenPettings = 1, HoursBetweenGames = 0.5;
-    private const int MaxDung = 4, MapStep = 4;
+    private const int MapStep = 4, TrailsMs = 2000, DungMs = 30000;
     private const int FightMs = 10000, WarnAgainMs = 90000;
 
     private readonly ICoreServerAPI api;
@@ -50,16 +50,22 @@ public sealed class CompanionModule : IDisposable
     public Dictionary<BlockPos, double> DugAt { get; } = new();
 
     private IServerNetworkChannel? channel;
-    private long refreshListener;
+    private readonly List<long> listeners = new();
 
     public CompanionModule(ICoreServerAPI api, CompanionsConfig config)
     {
         this.api = api;
         Config = config;
         store = new CompanionStore(api);
+        Dung = new AnimalDung(api, config);
+        Trails = new Trails(api);
     }
 
     public CompanionsConfig Config { get; }
+
+    public AnimalDung Dung { get; }
+
+    public Trails Trails { get; }
 
     private readonly PingOrders pings = new();
 
@@ -74,13 +80,17 @@ public sealed class CompanionModule : IDisposable
         channel.SetMessageHandler<CompanionRequest>(OnRequest);
 
         DebugCommand.Add(api, PlayerText.Texts, "companion-notices", "debug-companion-notices", ShowSampleNotices);
+        DebugCommand.Add(api, PlayerText.Texts, "companion-trails", "debug-companion-trails", ShowTrails);
         DebugCommand.Add(api, PlayerText.Texts, "companion-effects", "debug-companion-effects", ShowSampleEffects);
         api.Event.OnPlayerInteractEntity += OnPlayerHits;
         api.Event.PlayerNowPlaying += TellMissed;
         api.Event.PlayerDisconnect += Forget;
         api.Event.RegisterEventBusListener(OnTeleport, filterByEventName: SafeTeleport.TeleportingEvent);
         api.Event.RegisterEventBusListener(OnPing, filterByEventName: PingOrders.EventName);
-        refreshListener = api.Event.RegisterGameTickListener(_ => Refresh(), RefreshMs);
+        api.Event.OnPlayerInteractEntity += OnPlayerLifts;
+        listeners.Add(api.Event.RegisterGameTickListener(_ => Refresh(), RefreshMs));
+        listeners.Add(api.Event.RegisterGameTickListener(_ => { if (IsOn && Config.Work) Trails.Update(); }, TrailsMs));
+        listeners.Add(api.Event.RegisterGameTickListener(_ => Dung.Update(), DungMs));
     }
 
     public void Dispose()
@@ -88,7 +98,8 @@ public sealed class CompanionModule : IDisposable
         api.Event.OnPlayerInteractEntity -= OnPlayerHits;
         api.Event.PlayerNowPlaying -= TellMissed;
         api.Event.PlayerDisconnect -= Forget;
-        api.Event.UnregisterGameTickListener(refreshListener);
+        api.Event.OnPlayerInteractEntity -= OnPlayerLifts;
+        listeners.ForEach(api.Event.UnregisterGameTickListener);
     }
 
     // ---- Which animals there are ----
@@ -530,8 +541,8 @@ public sealed class CompanionModule : IDisposable
             companion.Work.Stop();
             return Say(true, "companion-order-stopwork");
         }
-        bool isWork = request.Action is CompanionAction.Search or CompanionAction.Dig or CompanionAction.Hunt or CompanionAction.Gather;
-        if (isWork && WhyNotWork(companion, request.Action) is { } reason) return Say(false, reason);
+        bool isWork = request.Action is CompanionAction.Search or CompanionAction.Dig or CompanionAction.Hunt or CompanionAction.Gather or CompanionAction.Track;
+        if (isWork && WhyNotWork(companion, request.Action) is { } reason) return (false, player.Translate(reason, data.Name, CompanionWork.SenseToTrack));
 
         // On a leash it can only wait and watch. Whoever holds the leash is followed anyway.
         if (companion.Leash.Middle != null && request.Action is not (CompanionAction.Stay or CompanionAction.Guard)) return Say(false, companion.Leash.IsTied ? "companion-leash-tied" : "companion-leash-held");
@@ -543,6 +554,7 @@ public sealed class CompanionModule : IDisposable
                 case CompanionAction.Search: companion.Work.Search(Enum.IsDefined((FindKind)request.Value) && request.Value != 0 ? (FindKind)request.Value : data.LooksFor); break;
                 case CompanionAction.Dig: companion.Work.Dig(); break;
                 case CompanionAction.Hunt: companion.Work.Hunt(null); break;
+                case CompanionAction.Track: companion.Work.Track(); break;
                 default: companion.Work.Gather(); break;
             }
             Remember(companion, CompanionPlace.Near);
@@ -570,6 +582,7 @@ public sealed class CompanionModule : IDisposable
         if (!Config.Work) return "companion-work-off";
         if (companion.Species.IsYoung) return "companion-work-young";
         if (companion.Data[Trait.Energy] < CompanionWork.EnergyNeeded) return "companion-work-tired";
+        if (action == CompanionAction.Track && companion.Data[Trait.Sense] < CompanionWork.SenseToTrack) return "companion-track-sense";
         return action == CompanionAction.Hunt && !companion.Species.CanHunt ? "companion-work-nohunter" : null;
     }
 
@@ -617,22 +630,30 @@ public sealed class CompanionModule : IDisposable
         companion.Learn(Trait.Trust, 0.3);
     }
 
-    /// <summary>A small heap of dung. Only outside on soil, never too many, and only where the owner may build.</summary>
     public bool PlaceDung(CompanionBehavior companion)
-    {
-        var place = companion.entity.Pos.AsBlockPos;
-        var blocks = api.World.BlockAccessor;
-        if (place.dimension != 0 || api.World.PlayerByUid(companion.Data.OwnerUid) is not { } owner || api.World.GetBlock(new AssetLocation("trkscompanions:dung")) is not { } dung) return false;
-        if (blocks.GetBlock(place).Id != 0 || !CompanionWork.IsSoil(blocks.GetBlock(place.DownCopy())) || blocks.GetRainMapHeightAt(place) > place.Y) return false;
-        if (companion.BedPlace is { } bed && bed.DistanceTo(companion.entity.Pos.XYZ) < 2) return false;
-        if (api.World.Claims.TestAccess(owner, place, EnumBlockAccessFlags.BuildOrBreak) != EnumWorldAccessResponse.Granted) return false;
+        => api.World.PlayerByUid(companion.Data.OwnerUid) is { } owner && !(companion.BedPlace is { } bed && bed.DistanceTo(companion.entity.Pos.XYZ) < 2) && Dung.Place(companion.entity, owner, isKnown: true);
 
-        int others = 0;
-        blocks.WalkBlocks(place.AddCopy(-12, -4, -12), place.AddCopy(12, 4, 12), (block, _, _, _) => { if (block.Id == dung.Id) others++; });
-        if (others >= MaxDung) return false;
-        blocks.SetBlock(dung.Id, place);
-        return true;
+    // ---- Dead animals ----
+
+    /// <summary>A player sneaks and clicks a dead animal with an empty hand.</summary>
+    private void OnPlayerLifts(Entity entity, IPlayer byPlayer, ItemSlot slot, Vec3d hitPosition, int mode, ref EnumHandling handling)
+    {
+        if (mode != (int)EnumInteractMode.Interact || !IsOn || Config.CarryWeight <= 0 || byPlayer is not IServerPlayer { Entity: { } person } player || !person.Controls.ShiftKey || !ItemCarcass.IsWhole(entity)) return;
+        if (slot is not { Empty: true } || slot != player.InventoryManager.ActiveHotbarSlot) return;
+        handling = EnumHandling.PreventSubsequent;
+        if (entity.Properties.Weight > Config.CarryWeight)
+        {
+            Refuse(player, "carcass-tooheavy");
+            return;
+        }
+        if (ItemCarcass.PickUp(entity) is not { } body) return;
+        slot.Itemstack = body;
+        slot.MarkDirty();
+        api.World.PlaySoundAt(new AssetLocation("sounds/player/collect"), person, null, true, 12);
     }
+
+    /// <summary>Whether a companion can bring this to its owner.</summary>
+    public bool CanBring(Entity prey) => ItemCarcass.IsWhole(prey) && prey.Properties.Weight <= Math.Min(Config.CarryWeight, ItemCarcass.LightUpTo);
 
     // ---- Pings ----
 
@@ -813,6 +834,7 @@ public sealed class CompanionModule : IDisposable
             // It lost its owner, for example because they rode away.
             if (companion.Data.Order == CompanionOrder.Follow && !companion.Data.IsBadlyHurt && companion.Owner?.Entity is { } owner && owner.Pos.DistanceTo(companion.entity.Pos) > LostDistance && !companion.IsJumping) LeaveBehind(companion);
             Remember(companion, CompanionPlace.Near);
+            if (IsOn) Dung.SmellAt(companion);
         }
         foreach (var player in api.World.AllOnlinePlayers.OfType<IServerPlayer>()) SendTo(player);
     }
@@ -828,7 +850,7 @@ public sealed class CompanionModule : IDisposable
 
     public CompanionList ListFor(IServerPlayer player)
     {
-        var list = new CompanionList { CanPlay = IsOn && Config.Play, ShowsOnMap = IsOn && Config.ShowOnMap, IsOn = IsOn, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
+        var list = new CompanionList { CanPlay = IsOn && Config.Play, ShowsOnMap = IsOn && Config.ShowOnMap, IsOn = IsOn, CanCarryDead = IsOn && Config.CarryWeight > 0, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
         foreach (var record in store.Of(player.PlayerUID).OrderBy(record => record.Info.Id))
         {
             record.Info.IsMine = true;
@@ -907,6 +929,20 @@ public sealed class CompanionModule : IDisposable
     }
 
     private static void Refuse(IServerPlayer player, string key, params object[] args) => player.SendIngameError(key, player.Translate(key, args));
+
+    /// <summary>Makes the trails around the admin visible for a moment, red ones are of hurt animals.</summary>
+    private Answer ShowTrails(IServerPlayer? asking, string language)
+    {
+        if (asking == null) return (false, PlayerText.In(language, "debug-needs-player"));
+        var here = asking.Entity.Pos.XYZ;
+        var trails = Trails.All.Where(trail => trail.Points.Exists(point => point.Place.DistanceTo(here) < HearingDistance)).ToList();
+        foreach (var trail in trails)
+        {
+            int color = trail.IsHurt ? ColorUtil.ToRgba(255, 200, 30, 30) : ColorUtil.ToRgba(255, 255, 190, 60);
+            foreach (var point in trail.Points) api.World.SpawnParticles(new SimpleParticleProperties(6, 0, color, point.Place.AddCopy(-0.1, 0.1, -0.1), new Vec3d(0.2, 0.5, 0.2), new Vec3f(), new Vec3f(), 12, 0, 0.3f, 0.3f, EnumParticleModel.Cube) { VertexFlags = 200 });
+        }
+        return (true, PlayerText.In(language, "debug-companion-trails-done", trails.Count, string.Join(", ", trails.Select(trail => Lang.GetMatchingL(language, trail.NameKey)).Distinct())));
+    }
 
     /// <summary>Hearts first, then the sparkles of a new level, around the nearest wolf or raccoon.</summary>
     private Answer ShowSampleEffects(IServerPlayer? asking, string language)
