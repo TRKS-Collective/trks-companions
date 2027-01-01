@@ -92,6 +92,7 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Come | Comes to you and waits there. |
 | Go there | Goes to the place you look at. |
 | Guard | Guards the place, or the whole claim it stands on. |
+| Move freely | Lives freely around the place where it is, up to about 16 blocks. |
 | Go home | Lives freely around its sleeping place. |
 | Pet | Makes it happy and builds trust. The right mouse button with an empty hand does the same. Hearts show that it worked. |
 | Onto your back | Puts it into your pet backpack. After that the order is called "Put down". |
@@ -157,7 +158,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | Command | What it does |
 |---|---|
 | `/companion` | Lists your companions and how they are. |
-| `/companion follow`, `stay`, `guard`, `home`, `come`, `go`, `pet` | Gives an order. Add a name if you have two. |
+| `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gives an order. Add a name if you have two. |
 | `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Starts a work or ends it. |
 | `/companion carry` | Puts it into your pet backpack or sets it down. |

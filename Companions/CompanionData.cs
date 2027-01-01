@@ -13,7 +13,9 @@ public enum CompanionOrder
     Stay = 1,
     Guard = 2,
     /// <summary>Lives freely around its sleeping place.</summary>
-    Home = 3
+    Home = 3,
+    /// <summary>Lives freely around the place where it got the order.</summary>
+    Roam = 4
 }
 
 /// <summary>Who else may give orders. Saved as a number, so only add new ones at the end.</summary>

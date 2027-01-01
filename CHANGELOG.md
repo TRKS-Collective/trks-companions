@@ -5,7 +5,7 @@
 First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core), works in single player and on servers, and **every player needs it in their own game**.
 
 - New: tame wolves and raccoons, also their pups. Put food on the ground, then the animal gets calm. After that, feed it from your hand with the right mouse button until it trusts you. Pups need fewer meals.
-- New: up to two companions for each player. They follow you, wait, guard a place or a whole claim, help you in fights and warn you of danger. When nothing happens they walk around, visit each other and hunt when they are hungry.
+- New: up to two companions for each player. They follow you, wait, roam freely, guard a place or a whole claim, help you in fights and warn you of danger. When nothing happens they walk around, visit each other and hunt when they are hungry.
 - New: a menu for orders. Press 4 on the number pad. "Condition and name" shows how your companion feels and what it has learned, and there you can rename it, share it or let it go.
 - New: the window about your companions also opens from the shared window of all TRKS mods, with `Keypad 0` or `/trks`, and has the same soft leather look. It has tabs for condition, skills, gear and settings. This needs TRKS Core 0.2.0.
 - New: companions can work. "Work" in the menu opens a second wheel: search, gather, dig, hunt. They search for food, animals, danger, resin or ore and lead you there, and bring what they gather or dig up. A wolf carries 16 pieces, a raccoon 4. Now and then they also notice something on their own and tell you in the chat.

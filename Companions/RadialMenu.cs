@@ -33,6 +33,7 @@ public class RadialMenu : GuiDialog
         new("companion-menu-work", null, Opens.Work),
         new("companion-menu-window", null, Opens.Window),
         new("companion-menu-home", CompanionAction.Home),
+        new("companion-menu-roam", CompanionAction.Roam),
         new("companion-menu-stay", CompanionAction.Stay),
         new("companion-menu-pet", CompanionAction.Pet),
         new("companion-menu-carry", CompanionAction.Carry)
@@ -203,15 +204,15 @@ public class RadialMenu : GuiDialog
         var font = look.Text.WithOrientation(EnumTextOrientation.Center);
         for (int i = 0; i < Parts.Length; i++)
         {
-            double angle = i * 2 * Math.PI / Parts.Length, radius = (InnerRadius + OuterRadius) / 2 + 8; // a little outwards, where the parts are wider
+            double angle = i * 2 * Math.PI / Parts.Length, radius = (InnerRadius + OuterRadius) / 2 + 15; // a little outwards, where the parts are wider
             double x = Size / 2 + Math.Sin(angle) * radius, y = Size / 2 - Math.Cos(angle) * radius;
             bool isInPack = Parts[i].Action == CompanionAction.Carry && Selected?.Place == CompanionPlace.InPack;
             string text = CompanionClient.Text(isInPack ? "companion-menu-setdown" : Parts[i].TextKey);
             var partFont = IsPossible(Parts[i]) ? font : font.Clone().WithColor(WithAlpha(look.TextColor, 0.35));
 
             // Long words in two lines, so the text is as high as it needs and stands in the middle.
-            double height = capi.Gui.Text.GetMultilineTextHeight(partFont, text, GuiElement.scaled(96)) / RuntimeEnv.GUIScale;
-            composer.AddStaticText(text, partFont, ElementBounds.Fixed(x - 48, y - height / 2, 96, height + 4));
+            double height = capi.Gui.Text.GetMultilineTextHeight(partFont, text, GuiElement.scaled(84)) / RuntimeEnv.GUIScale;
+            composer.AddStaticText(text, partFont, ElementBounds.Fixed(x - 42, y - height / 2, 84, height + 4));
         }
 
         // The middle: name, what it does, health.

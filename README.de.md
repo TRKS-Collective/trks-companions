@@ -92,6 +92,7 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Komm her | Kommt zu dir und wartet dort. |
 | Geh dorthin | Geht zu der Stelle, auf die du schaust. |
 | Bewachen | Bewacht den Ort oder das ganze Grundstück, auf dem es steht. |
+| Frei bewegen | Streift dort umher, wo es gerade ist, bis etwa 16 Blöcke weit. |
 | Nach Hause | Lebt frei rund um seinen Schlafplatz. |
 | Streicheln | Macht es glücklich und stärkt das Vertrauen. Das geht auch mit der rechten Maustaste und leerer Hand. Herzen zeigen, dass es gewirkt hat. |
 | Auf den Rücken | Setzt es in deinen Tierrucksack. Danach heißt der Befehl „Absetzen“. |
@@ -157,7 +158,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 | Befehl | Was er bewirkt |
 |---|---|
 | `/companion` | Zeigt deine Gefährten und wie es ihnen geht. |
-| `/companion follow`, `stay`, `guard`, `home`, `come`, `go`, `pet` | Gibt einen Befehl. Bei zwei Gefährten den Namen dahinter. |
+| `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gibt einen Befehl. Bei zwei Gefährten den Namen dahinter. |
 | `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Beginnt eine Arbeit oder beendet sie. |
 | `/companion carry` | Setzt es in deinen Tierrucksack oder wieder ab. |

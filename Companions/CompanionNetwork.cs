@@ -34,6 +34,8 @@ public enum CompanionAction
     StopWork = 12,
     /// <summary>Into the pet backpack of its owner, or out of it again.</summary>
     Carry = 13,
+    /// <summary>Move freely around the place where it is.</summary>
+    Roam = 14,
 
     // Only for the owner.
     /// <summary>Text is the new name.</summary>

@@ -242,7 +242,8 @@ public class CompanionMind
     private Goal? StrollGoal()
     {
         if (world.ElapsedMilliseconds < nextStrollMs || Place() is not { } middle) return null;
-        nextStrollMs = world.ElapsedMilliseconds + 5000 + random.Next(12000);
+        bool isFree = Data.Order is CompanionOrder.Roam or CompanionOrder.Home && companion.Leash.Middle == null;
+        nextStrollMs = world.ElapsedMilliseconds + (isFree ? 2000 + random.Next(6000) : 4000 + random.Next(9000));
         if (IsFollowing && companion.Leash.Middle == null && (Owner == null || !IsOwnerResting(Owner))) return null;
 
         if (companion.Mates(12).FirstOrDefault(other => other.entity.Pos.DistanceTo(animal.Pos) > 3) is { } mate && random.NextDouble() < 0.2 + Data[Trait.Social] / 200)
@@ -259,7 +260,7 @@ public class CompanionMind
         for (int step = 0; step < 4 && !IsSolid(ground.DownCopy()); step++) ground.Down();
         for (int step = 0; step < 4 && IsSolid(ground); step++) ground.Up();
         if (!IsSolid(ground.DownCopy()) || world.BlockAccessor.GetBlock(ground, BlockLayersAccess.Fluid).IsLiquid()) return null;
-        return new Goal(() => new Vec3d(ground.X + 0.5, ground.InternalY, ground.Z + 0.5), 0.8) { StopIf = OwnerLeaves };
+        return new Goal(() => new Vec3d(ground.X + 0.5, ground.InternalY, ground.Z + 0.5), 0.8) { Fast = isFree && random.NextDouble() < 0.2, StopIf = OwnerLeaves };
     }
 
     /// <summary>How far it strolls from the middle of its area.</summary>
@@ -268,6 +269,7 @@ public class CompanionMind
         CompanionOrder.Follow => 5,
         CompanionOrder.Stay => 2.5,
         CompanionOrder.Guard => companion.GuardRadius * 0.6,
+        CompanionOrder.Roam => 16,
         _ => 12
     };
 

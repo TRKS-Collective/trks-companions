@@ -526,6 +526,7 @@ public sealed class CompanionModule : IDisposable
             CompanionAction.Follow => CompanionOrder.Follow,
             CompanionAction.Guard => CompanionOrder.Guard,
             CompanionAction.Home => CompanionOrder.Home,
+            CompanionAction.Roam => CompanionOrder.Roam,
             _ => CompanionOrder.Stay
         };
         if (order == CompanionOrder.Follow && player.PlayerUID != data.OwnerUid) return Say(false, "companion-follows-owner");
@@ -706,6 +707,9 @@ public sealed class CompanionModule : IDisposable
     {
         if (mode != (int)EnumInteractMode.Attack || entity is EntityPlayer or not EntityAgent) return;
         fights[player.PlayerUID] = (entity.EntityId, api.World.ElapsedMilliseconds + FightMs);
+
+        // At once, because a fleeing animal is soon too far away.
+        foreach (var companion in Of(player.PlayerUID).ToList()) companion.Mind.LookAround();
     }
 
     /// <summary>Whether the owner hit this creature a moment ago.</summary>
