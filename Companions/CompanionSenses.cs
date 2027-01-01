@@ -142,11 +142,29 @@ public class CompanionSenses
 
     public void Remember(Find find) => known.Add((find.Block != null ? KindOf(find.Block) : find.Kind, find.Entity?.Pos.XYZ ?? find.Block!.ToVec3d().Add(0.5, 0, 0.5), world.ElapsedMilliseconds + RememberMs));
 
-    /// <summary>A wild animal it may attack: not bred by players and not on a claim.</summary>
-    public Entity? NearestPrey(float radius)
-        => world.GetNearestEntity(animal.Pos.XYZ, companion.Has(PerkId.PredatorsScent) ? radius * 1.5f : radius, 8, other => other is EntityAgent { Alive: true } && companion.Species.Hunts(other.Code) && MayHunt(other));
+    /// <summary>In hills the prey is often far above or below.</summary>
+    private const float PreyHeight = 24;
 
-    public bool MayHunt(Entity other) => IsWild(other) && (CompanionMind.IsHostileKind(other) || world.Claims.Get(other.Pos.AsBlockPos) is not { Length: > 0 });
+    /// <summary>A small wild animal for itself, not bred by players and not on a claim.</summary>
+    public Entity? NearestPrey(float radius) => PreyAround(radius, onOrder: false).FirstOrDefault();
+
+    /// <summary>The animals it may hunt. Hurt ones come first, dangerous ones last, otherwise the nearest.</summary>
+    public IEnumerable<Entity> PreyAround(float radius, bool onOrder)
+    {
+        if (companion.Has(PerkId.PredatorsScent)) radius *= 1.5f;
+        return world.GetEntitiesAround(animal.Pos.XYZ, radius, PreyHeight, other => other is EntityAgent { Alive: true } && IsLivingAnimal(other) && companion.Species.Hunts(other.Code, onOrder) && MayHunt(other))
+            .OrderByDescending(other => onOrder && Trails.IsHurt(other)).ThenBy(IsDangerous).ThenBy(other => other.Pos.SquareDistanceTo(animal.Pos));
+    }
+
+    /// <summary>More than this many times its own weight is hard for a companion: elks, moose and musk oxen.</summary>
+    private const float HeavyPrey = 2.5f;
+
+    private bool IsDangerous(Entity other) => CompanionMind.IsHostileKind(other) || other.Properties.Weight > animal.Properties.Weight * HeavyPrey;
+
+    /// <summary>Animals to ride belong to somebody, and so does one that a player is taming right now.</summary>
+    private static bool IsSomebodys(Entity other) => other.HasBehavior("ownable") || other.HasBehavior("rideable") || other.GetBehavior<CompanionBehavior>() is { Data.Taming: > 0 };
+
+    public bool MayHunt(Entity other) => IsWild(other) && !IsSomebodys(other) && (CompanionMind.IsHostileKind(other) || world.Claims.Get(other.Pos.AsBlockPos) is not { Length: > 0 });
 
     public static bool IsAnimal(Entity other) => other is EntityAgent { Alive: true } and not EntityPlayer && (other.Properties.Attributes?["creatureDiet"].Exists == true || CompanionMind.IsHostileKind(other));
 

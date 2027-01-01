@@ -68,6 +68,9 @@ public class Species
     /// <summary>What it hunts on its own, as in "hare-*".</summary>
     public string[] Prey { get; }
 
+    /// <summary>What it hunts on order, "*" for every wild animal. Nobody wants a hungry companion to start with a deer on its own.</summary>
+    public string[] OrderedPrey { get; }
+
     /// <summary>What it has or can learn that other kinds cannot.</summary>
     public Perk[] Perks { get; }
 
@@ -102,6 +105,7 @@ public class Species
         Carry = Math.Max(1, config["carry"].AsInt(4));
         Size = GearInfo.ParseOr(config["size"].AsString(""), AnimalSize.Small);
         Prey = config["prey"].AsArray<string>([])!;
+        OrderedPrey = config["orderedPrey"].AsArray<string>([])!;
         diet = animal?["creatureDiet"].AsObject<CreatureDiet>() ?? new CreatureDiet();
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();
     }
@@ -121,7 +125,7 @@ public class Species
     public float QualityOf(ItemStack stack) => stack.Collectible.Attributes?[QualityAttribute].AsFloat(PlainQuality) ?? PlainQuality;
 
     /// <summary>Animals without prey and pups do not hunt.</summary>
-    public bool CanHunt => Damage > 0 && Prey.Length > 0;
+    public bool CanHunt => Damage > 0 && OrderedPrey.Length > 0;
 
     /// <summary>Bears and everything else that large stays on its own feet.</summary>
     public bool FitsIntoBackpack => Size != AnimalSize.Large;
@@ -129,5 +133,5 @@ public class Species
     /// <summary>The end of the names of the models for its gear, such as "wolf" or "wolf-young".</summary>
     public string Model => IsYoung ? Kind + "-young" : Kind;
 
-    public bool Hunts(AssetLocation code) => Prey.Any(prey => WildcardUtil.Match(new AssetLocation(prey), code));
+    public bool Hunts(AssetLocation code, bool onOrder) => (onOrder ? OrderedPrey : Prey).Any(prey => WildcardUtil.Match(new AssetLocation(prey), code));
 }

@@ -51,6 +51,8 @@ public sealed class Trails(ICoreServerAPI api)
     /// <summary>Below this share of its health an animal counts as hurt.</summary>
     private const float HurtBelow = 0.7f;
 
+    public static bool IsHurt(Entity animal) => animal.GetBehavior<EntityBehaviorHealth>() is { MaxHealth: > 0 } health && health.Health / health.MaxHealth < HurtBelow;
+
     private const double NearPlayers = 64, Step = 4;
     private const int MaxPoints = 80, MaxTrails = 300;
 
@@ -89,7 +91,7 @@ public sealed class Trails(ICoreServerAPI api)
     private void Add(Entity entity)
     {
         if (!all.TryGetValue(entity.EntityId, out var trail)) all[entity.EntityId] = trail = new Trail(entity.EntityId, Find.NameKeyOf(entity));
-        trail.IsHurt = entity.GetBehavior<EntityBehaviorHealth>() is { MaxHealth: > 0 } health && health.Health / health.MaxHealth < HurtBelow;
+        trail.IsHurt = IsHurt(entity);
         if (entity.FeetInLiquid || entity.Swimming) return; // Water takes the scent away.
         var place = entity.Pos.XYZ;
         if (trail.Points.Count > 0)

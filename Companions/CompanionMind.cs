@@ -28,7 +28,7 @@ public class CompanionMind
     private const double CatchUpFrom = 40, CatchUpTo = 100;
 
     private const double LureRadius = 9, BowlRadius = 24, WaterRadius = 10, BedRadius = 40;
-    private const double AlertRadius = 14, HuntingDistance = 45;
+    private const double AlertRadius = 14, HuntingDistance = 45, OrderedHuntingDistance = 70;
 
     /// <summary>Some tasks of the game fit for a companion too. All others, such as hunting players or fleeing from them, are blocked.</summary>
     private static readonly string[] HarmlessTasks = ["idle", "lookaround", "getoutofwater", "followleadholder"];
@@ -159,7 +159,17 @@ public class CompanionMind
     public Goal? DeliverGoal()
     {
         if (Data.Carried == null || Owner is not { } owner || animal.Pos.DistanceTo(owner.Pos) > (companion.Has(PerkId.FaithfulCollector) ? CatchUpTo : CompanionModule.HearingDistance)) return null;
-        return new Goal(() => owner.Alive ? owner.Pos.XYZ : null, 2.5) { Fast = true, Done = () => Module.HandOver(companion) };
+        return new Goal(() => owner.Alive ? owner.Pos.XYZ : null, 2.5) 
+        {
+            Fast = true,
+            Done = () => Module.HandOver(companion),
+            Failed = () =>
+            {
+                // Its owner stands on a roof or a ledge. Otherwise it would wait below for good and take no new work.
+                if (animal.Pos.DistanceTo(owner.Pos) < 10) Module.HandOver(companion);
+                else if (owner.OnGround) companion.JumpTo(owner.Pos.XYZ);
+            }
+        };
     }
 
     /// <summary>Guards and waiting animals return when something led them away, and animals sent home walk there.</summary>
@@ -480,7 +490,7 @@ public class CompanionMind
         }
         if (Target != null)
         {
-            if (isHunting) TirePrey(Target);
+            if (isHunting && !IsStuck(Target)) TirePrey(Target);
         }
         else if (isStrongEnough && !companion.Work.IsActive && companion.Leash.Middle == null && !HuntAlong()) LookForPrey();
         KeepWatch();
@@ -535,7 +545,7 @@ public class CompanionMind
         if (companion.Leash.Middle != null) return !IsInReach(other.Pos.XYZ);
         Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : Middle(Data.Post)) ?? animal.Pos.XYZ;
         double allowed = Data.Order == CompanionOrder.Guard ? companion.GuardRadius : AlertRadius;
-        return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : Math.Max(FightRadius + 6, allowed + 12 + companion.Character.AlertRadius)) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
+        return other.Pos.DistanceTo(middle) > (isHunting ? companion.Work.Kind == WorkKind.Hunt ? OrderedHuntingDistance : HuntingDistance : Math.Max(FightRadius + 6, allowed + 12 + companion.Character.AlertRadius)) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
     }
 
     private Entity? NearestThreat()
@@ -588,13 +598,49 @@ public class CompanionMind
         Target = prey;
         isHunting = true;
         preyRestsUntilMs = 0;
+        hops = 0;
+        KeepPlace();
         if (prey.GetBehavior<EntityBehaviorTaskAI>() is { } ai) ai.TaskManager.OnShouldExecuteTask += _ => Target != prey || world.ElapsedMilliseconds > preyRestsUntilMs;
     }
 
-    /// <summary>Hares run faster than wolves. A hunt only succeeds because the prey gets tired and stops now and then.</summary>
+    private const int StuckMs = 6000, MaxHops = 2;
+    private const double FarthestHop = 45;
+
+    // Where it last got on with the hunt.
+    private Vec3d huntedFrom = new();
+    private long huntedFromMs;
+    private int hops;
+
+    private void KeepPlace()
+    {
+        huntedFrom = animal.Pos.XYZ;
+        huntedFromMs = world.ElapsedMilliseconds;
+    }
+
+    /// <summary>
+    /// The chase of the game stands still for good when there is no way, for example below a cliff. On order it then gets there the way
+    /// it also catches up with its owner. Otherwise, or if that does not help, it leaves this animal alone.
+    /// </summary>
+    private bool IsStuck(Entity prey)
+    {
+        double distance = prey.Pos.DistanceTo(animal.Pos);
+        if (distance < 4 || animal.Pos.XYZ.DistanceTo(huntedFrom) > 1.5) KeepPlace();
+        if (world.ElapsedMilliseconds - huntedFromMs < StuckMs) return false;
+        KeepPlace();
+        if (companion.Work.Kind == WorkKind.Hunt && hops++ < MaxHops && distance < FarthestHop && prey.OnGround && !prey.Swimming)
+        {
+            companion.JumpTo(prey.Pos.XYZ);
+            return false;
+        }
+        Target = null;
+        companion.Work.CannotReach(prey);
+        return true;
+    }
+
+    /// <summary>Hares and deer run faster than wolves. A hunt only succeeds because the prey gets tired and stops now and then, sooner if it is hurt.</summary>
     private void TirePrey(Entity prey)
     {
-        if (world.ElapsedMilliseconds < preyRestsUntilMs || prey.Pos.DistanceTo(animal.Pos) > 24 || random.NextDouble() > 0.3 + Data[Trait.Agility] * 0.003) return;
+        if (world.ElapsedMilliseconds < preyRestsUntilMs || prey.Pos.DistanceTo(animal.Pos) > (companion.Work.Kind == WorkKind.Hunt ? 45 : 24) || random.NextDouble() > 0.3 + Data[Trait.Agility] * 0.003 + (Trails.IsHurt(prey) ? 0.3 : 0)) return;
         preyRestsUntilMs = world.ElapsedMilliseconds + 3500;
         prey.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager.StopTasks();
     }

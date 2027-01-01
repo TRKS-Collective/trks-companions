@@ -191,7 +191,7 @@ public class CompanionBite : AiTaskMeleeAttack
 
     public CompanionBite(CompanionBehavior companion, EntityAgent entity) : base(entity, JsonObject.FromJson(
         "{ code: '" + Code + "', entityCodes: ['*'], priority: 3, slot: 1, damage: " + companion.Species.Damage.ToString(GlobalConstants.DefaultCultureInfo) + ", damageTier: " + companion.Species.DamageTier
-        + ", damageType: 'SlashingAttack', mincooldown: 700, maxcooldown: 1400, attackDurationMs: 800, damagePlayerAtMs: 500, animation: '" + companion.Species.AttackAnimation + "', animationSpeed: 1.5 }"), JsonObject.FromJson("{}"))
+        + ", damageType: 'SlashingAttack', mincooldown: 700, maxcooldown: 1400, attackDurationMs: 800, damagePlayerAtMs: 500, animation: '" + companion.Species.AttackAnimation + "', animationSpeed: 1.5, minVerDist: 2 }"), JsonObject.FromJson("{}"))
     {
         this.companion = companion;
     }

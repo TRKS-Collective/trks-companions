@@ -143,6 +143,7 @@ public class CompanionWork
         trail = null;
         rounds = failures = stored = 0;
         unreachable.Clear();
+        outOfReach.Clear();
     }
 
     private Goal? End(string key, Trait? learned = null)
@@ -370,12 +371,22 @@ public class CompanionWork
         if (companion.Mind.Target != null) return null;
         if (Prey is not { Alive: true } || rounds >= MaxPreys)
         {
-            Prey = rounds < MaxPreys ? companion.Senses.NearestPrey(PreyRadius) : null;
+            Prey = rounds < MaxPreys ? companion.Senses.PreyAround(PreyRadius, onOrder: true).FirstOrDefault(other => !outOfReach.Contains(other.EntityId)) : null;
             if (Prey == null) return End(rounds > 0 ? "companion-hunt-lost" : "companion-hunt-nothing");
         }
         rounds++;
         companion.Mind.HuntDown(Prey);
         return null;
+    }
+
+    private readonly HashSet<long> outOfReach = new();
+
+    /// <summary>There is no way to this animal, so it takes another one.</summary>
+    public void CannotReach(Entity prey)
+    {
+        if (Prey != prey) return;
+        outOfReach.Add(prey.EntityId);
+        Prey = null;
     }
 
     /// <summary>What it killed and can carry.</summary>

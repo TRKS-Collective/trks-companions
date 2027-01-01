@@ -106,7 +106,7 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Search | Searches the surroundings, leads you to what it found and waits there. In the companions window under "Settings" you choose what for: anything, food, animals, danger, resin or ore. |
 | Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. |
 | Dig | Digs in soft ground and sometimes finds something: bones, flint, clay, seeds and more. The ground stays as it is. |
-| Hunt | Hunts small wild animals and brings you prey up to 20 kg. Heavier prey stays where it was caught. Only wolves hunt. |
+| Hunt | Hunts wild animals, hurt ones first and dangerous ones last. Wolves hunt everything, raccoons only hares and chickens. Bred animals, mounts and animals on claims are safe. It brings you prey up to 20 kg, heavier prey stays there. |
 | Follow a trail | Picks up the trail of a wild animal and leads you there, also to a hurt one. Needs 20 % sense. |
 | Stop working | Goes back to its last order. |
 

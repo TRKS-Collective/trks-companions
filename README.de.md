@@ -106,7 +106,7 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Im Gefährtenfenster unter „Einstellungen“ wählst du, wonach: alles, Nahrung, Tiere, Gefahren, Harz oder Erze. |
 | Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. |
 | Graben | Gräbt in weichem Boden und findet manchmal etwas: Knochen, Feuerstein, Ton, Samen und mehr. Der Boden bleibt, wie er ist. |
-| Jagen | Jagt kleine Wildtiere und bringt dir Beute bis 20 kg. Schwerere bleibt liegen, wo er sie gefangen hat. Nur Wölfe jagen. |
+| Jagen | Jagt wilde Tiere, verletzte zuerst und gefährliche zuletzt. Wölfe jagen alles, Waschbären nur Hasen und Hühner. Gezüchtete Tiere, Reittiere und Tiere auf Grundstücken sind sicher. Beute bis 20 kg bringt er dir, schwerere bleibt liegen. |
 | Fährte folgen | Nimmt die Spur eines wilden Tieres auf und führt dich hin, auch zu einem verletzten. Das geht ab 20 % Spürsinn. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 

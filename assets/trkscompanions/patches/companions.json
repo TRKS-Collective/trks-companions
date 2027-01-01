@@ -8,6 +8,7 @@
 	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "wolf", taming: "demanding", size: "medium", carry: 16, foodHours: 96, waterHours: 48, portion: 25, maxYears: 13,
 		damage: 6, damageTier: 2, attackAnimation: "Attack-High", sleepAnimation: "Sleep", eatAnimation: "Eat", prey: ["hare-*", "chicken-*"],
+		orderedPrey: ["*"],
 		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "scentRecognition", "bloodTracker", "protectiveBond"], temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
 	} },
 	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "wolf", taming: "demanding", size: "medium" } },
@@ -21,7 +22,7 @@
 	// ---- Raccoon, eats everything ----
 	{ file: "game:entities/animal/mammal/raccoon-adult", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "raccoon", taming: "easy", carry: 4, foodHours: 48, waterHours: 48, portion: 30, maxYears: 16,
-		damage: 3, damageTier: 1, attackAnimation: "Attack", sleepAnimation: "Sleep", eatAnimation: "Eat", alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] },
+		damage: 3, damageTier: 1, orderedPrey: ["hare-*", "chicken-*"], attackAnimation: "Attack", sleepAnimation: "Sleep", eatAnimation: "Eat", alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] },
 		perks: ["naturalForager", "selfPreservation", "curiousPaws", "hiddenTreasures", "resourceMemory", "faithfulCollector"], steals: true, temperaments: { curious: 3, cheeky: 3, playful: 2, independent: 2 }
 	} },
 	{ file: "game:entities/animal/mammal/raccoon-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "raccoon", taming: "easy", alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] } } },
