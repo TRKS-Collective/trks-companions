@@ -8,6 +8,7 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 using Vintagestory.API.Util;
 using Answer = (bool Success, string Text);
 
@@ -25,7 +26,10 @@ public sealed class CompanionModule : IDisposable
     private const int RefreshMs = 1000, MaxNameLength = 24;
     public const double HearingDistance = 60;
 
-    private const double SharedDistance = 30, LostDistance = 100, PetDistance = 5;
+    /// <summary>So nobody keeps clicking.</summary>
+    public const int PetEveryMs = 1500;
+
+    private const double SharedDistance = 30, LostDistance = 100, PetDistance = 5, HoursBetweenPettings = 1, HoursBetweenGames = 0.5;
     private const int MaxDung = 4;
     private const int FightMs = 10000, WarnAgainMs = 90000;
 
@@ -70,6 +74,7 @@ public sealed class CompanionModule : IDisposable
         channel.SetMessageHandler<CompanionRequest>(OnRequest);
 
         DebugCommand.Add(api, PlayerText.Texts, "companion-notices", "debug-companion-notices", ShowSampleNotices);
+        DebugCommand.Add(api, PlayerText.Texts, "companion-effects", "debug-companion-effects", ShowSampleEffects);
         api.Event.OnPlayerInteractEntity += OnPlayerHits;
         api.Event.PlayerNowPlaying += TellMissed;
         api.Event.PlayerDisconnect += Forget;
@@ -96,6 +101,13 @@ public sealed class CompanionModule : IDisposable
     public void Add(CompanionBehavior companion)
     {
         loaded[companion.Data.Id] = companion;
+
+        // Somebody carried it here, so the place where it waited or stood guard is somewhere else.
+        if (store.Find(companion.Data.Id)?.Info.Place is CompanionPlace.InTrap or CompanionPlace.InPack && !companion.Data.IsBadlyHurt)
+        {
+            bool isWithOwner = companion.Owner?.Entity is { } owner && owner.Pos.DistanceTo(companion.entity.Pos) < SharedDistance;
+            companion.Obey(isWithOwner ? CompanionOrder.Follow : CompanionOrder.Stay, null);
+        }
         Remember(companion, CompanionPlace.Near);
     }
 
@@ -104,7 +116,7 @@ public sealed class CompanionModule : IDisposable
         // Traps take the animal out of the world and keep it as an item.
         string id = companion.Data.Id;
         if (loaded.GetValueOrDefault(id) != companion) return;
-        if (reason != EnumDespawnReason.Death) Remember(companion, reason == EnumDespawnReason.PickedUp ? CompanionPlace.InTrap : CompanionPlace.Away);
+        if (reason != EnumDespawnReason.Death) Remember(companion, reason != EnumDespawnReason.PickedUp ? CompanionPlace.Away : companion.IsGettingIntoPack ? CompanionPlace.InPack : CompanionPlace.InTrap);
         loaded.Remove(id);
     }
 
@@ -132,6 +144,27 @@ public sealed class CompanionModule : IDisposable
         info.Place = place;
         var position = companion.entity.Pos;
         store.Set(new() { OwnerUid = companion.Data.OwnerUid, Info = info, X = position.X, Y = position.Y, Z = position.Z });
+    }
+
+    /// <summary>A player holds water out to the animal. What it drinks is as much as from a bowl.</summary>
+    public void GiveWater(IServerPlayer player, CompanionBehavior companion, ItemSlot slot, BlockLiquidContainerBase container)
+    {
+        var data = companion.Data;
+        if (!DrinkingWater.IsGood(container.GetContent(slot.Itemstack!)!.Collectible.Code))
+        {
+            Refuse(player, "bowl-bad-water");
+            return;
+        }
+        int wanted = (int)((100 - data[Trait.Water]) / DrinkingWater.PointsPerPortion);
+        if (wanted == 0 && data[Trait.Water] < 90) wanted = 1;
+        if (wanted == 0)
+        {
+            Refuse(player, "companion-notthirsty", data.Name);
+            return;
+        }
+        data[Trait.Water] += DrinkingWater.Take(player, slot, container, wanted) * DrinkingWater.PointsPerPortion;
+        api.World.PlaySoundAt(new AssetLocation("sounds/effect/water-pour"), companion.entity, null, true, 16);
+        Say(player, true, player.Translate("companion-drinks", data.Name, (int)data[Trait.Water]));
     }
 
     // ---- Taming ----
@@ -228,24 +261,180 @@ public sealed class CompanionModule : IDisposable
         data[Trait.Endurance] = 10;
         data[Trait.Agility] = species.IsYoung ? 20 : 10;
         data[Trait.Sense] = 10;
+        data.RememberLevels(onlyMissing: false);
         companion.Obey(CompanionOrder.Follow, null);
         Add(companion);
         Tell(data, "companion-notice-tamed", data.Name);
+        companion.ShowAround(CompanionBehavior.HeartPacket);
     }
 
+    private readonly Dictionary<string, long> nextPetMs = new();
+
+    /// <summary>Everybody may pet it, but it only trusts its owner more.</summary>
     public Answer Pet(IServerPlayer player, CompanionBehavior companion)
     {
         var data = companion.Data;
         if (player.Entity.Pos.DistanceTo(companion.entity.Pos) > PetDistance) return (false, player.Translate("companion-toofar", data.Name));
-        if (Now - data.LastPetted < 1) return (true, player.Translate("companion-petted-enough", data.Name));
+        if (data.IsBadlyHurt) return (false, player.Translate("companion-hurt", data.Name));
+        if (api.World.ElapsedMilliseconds < nextPetMs.GetValueOrDefault(player.PlayerUID)) return (true, "");
+        nextPetMs[player.PlayerUID] = api.World.ElapsedMilliseconds + PetEveryMs;
+        companion.Enjoy(CompanionBehavior.HeartPacket);
+        if (player.PlayerUID != data.OwnerUid) return (true, player.Translate("companion-petted-other", data.Name));
+
+        double wait = HoursBetweenPettings - (Now - data.LastPetted);
+        int trust = (int)data[Trait.Trust];
+        if (wait > 0) return (true, player.Translate("companion-petted-enough", data.Name, trust, Math.Max(1, (int)Math.Ceiling(wait * 60))));
         data.LastPetted = Now;
-        if (player.PlayerUID == data.OwnerUid) companion.Learn(Trait.Trust, 1.5);
+        companion.Learn(Trait.Trust, 2);
         companion.Learn(Trait.Social, 1);
         data[Trait.Stability] += 5;
-        return (true, player.Translate("companion-petted", data.Name));
+        return (true, player.Translate("companion-petted", data.Name, (int)data[Trait.Trust]));
     }
 
     // ---- Orders ----
+
+    /// <summary>In the middle of the screen, a refusal in red at the bottom.</summary>
+    public void Say(IServerPlayer player, bool success, string text)
+    {
+        if (text == "") return;
+        if (success) api.SendIngameDiscovery(player, "companion-say", text);
+        else player.SendIngameError("companion-say", text);
+    }
+
+    /// <summary>Something it learned for good.</summary>
+    public void OnLevel(CompanionBehavior companion, Trait trait, int level)
+    {
+        companion.ShowAround(CompanionBehavior.LevelPacket);
+        if (companion.Owner is not { ConnectionState: EnumClientState.Playing } owner) return;
+        api.World.PlaySoundFor(new AssetLocation("sounds/tutorialstepsuccess"), owner, false, 32, 0.6f);
+        Show(owner, owner.Translate("companion-notice-level", companion.Data.Name, owner.Translate("companion-trait-" + trait.ToString().ToLowerInvariant()), owner.Translate("companion-level-" + level)));
+    }
+
+    // ---- Gear, leash and pet backpack ----
+
+    /// <summary>Whether this player may hold its leash.</summary>
+    public bool MayLead(CompanionBehavior companion, IServerPlayer player) => companion.Data.OwnerUid == player.PlayerUID || Hears(companion, player);
+
+    /// <summary>The owner clicks the animal with a collar or a bag in the hand.</summary>
+    public void PutOn(IServerPlayer player, CompanionBehavior companion, ItemSlot hand)
+    {
+        var data = companion.Data;
+        if (data.OwnerUid != player.PlayerUID)
+        {
+            Refuse(player, "companion-gear-owner", data.Name);
+            return;
+        }
+        var info = GearInfo.Of(hand.Itemstack);
+        if (companion.Species.Size < info.MinSize)
+        {
+            Refuse(player, companion.Species.IsYoung ? "companion-gear-young" : "companion-gear-small", data.Name);
+            return;
+        }
+        var slot = companion.Gear.Inventory[info.Place == GearPlace.Collar ? CompanionGear.CollarSlot : CompanionGear.BagSlot];
+        if (!slot.Empty && !companion.Gear.IsBagEmpty && info.Place == GearPlace.Bag)
+        {
+            Refuse(player, "companion-gear-full", data.Name);
+            return;
+        }
+
+        // What it wore until now goes back to the player.
+        var old = slot.Itemstack;
+        string name = hand.GetStackName();
+        slot.Itemstack = hand.TakeOut(1);
+        slot.MarkDirty();
+        hand.MarkDirty();
+        if (old != null && !player.InventoryManager.TryGiveItemstack(old, true)) api.World.SpawnItemEntity(old, player.Entity.Pos.XYZ);
+        api.World.PlaySoundAt(new AssetLocation("sounds/player/clothrepair"), companion.entity, null, true, 12);
+        Say(player, true, player.Translate("companion-gear-on", data.Name, name));
+    }
+
+    private Answer NotHere(IServerPlayer player, string id)
+    {
+        var info = store.Find(id)?.Info;
+        return (false, player.Translate(info?.Place == CompanionPlace.InPack ? "companion-carry-inside" : "companion-away", info?.Name ?? "?"));
+    }
+
+    /// <summary>For the menu: into the pack, or out of it.</summary>
+    private Answer Carry(IServerPlayer player, string id)
+    {
+        if (Find(id) is { } companion) return TryCarry(player, companion, null);
+        var pack = SlotsOf(player).FirstOrDefault(slot => ItemPetBackpack.HasAnimal(slot.Itemstack) && ItemPetBackpack.IdIn(slot.Itemstack!) == id);
+        if (pack == null) return (false, player.Translate("companion-away", store.Find(id)?.Info.Name ?? "?"));
+        return TryLetOut(player, pack, player.Entity.Pos.AheadCopy(1.2).XYZ);
+    }
+
+    /// <summary>With the pack in the hand.</summary>
+    public void Carry(IServerPlayer player, CompanionBehavior companion, ItemSlot hand)
+    {
+        var (success, text) = TryCarry(player, companion, hand);
+        Say(player, success, text);
+    }
+
+    /// <summary>All places in which a pack can be.</summary>
+    private static IEnumerable<ItemSlot> SlotsOf(IServerPlayer player)
+        => new[] { GlobalConstants.backpackInvClassName, GlobalConstants.hotBarInvClassName }.SelectMany(name => player.InventoryManager.GetOwnInventory(name) ?? Enumerable.Empty<ItemSlot>());
+
+    /// <param name="hand">The slot with the pack. Null to look for one.</param>
+    private Answer TryCarry(IServerPlayer player, CompanionBehavior companion, ItemSlot? hand)
+    {
+        var data = companion.Data;
+        Answer Say(bool success, string key) => (success, player.Translate(key, data.Name));
+        if (!IsOn) return Say(false, "companion-off");
+        if (data.OwnerUid != player.PlayerUID) return Say(false, "companion-gear-owner");
+        if (!companion.Species.FitsIntoBackpack) return Say(false, "companion-carry-large");
+        if (player.Entity.Pos.Dimension != companion.entity.Pos.Dimension || player.Entity.Pos.DistanceTo(companion.entity.Pos) > CompanionGear.Reach) return Say(false, "companion-carry-far");
+
+        bool IsEmptyPack(ItemSlot slot) => slot.Itemstack?.Collectible is ItemPetBackpack && !ItemPetBackpack.HasAnimal(slot.Itemstack);
+        var pack = hand != null && IsEmptyPack(hand) ? hand : SlotsOf(player).FirstOrDefault(IsEmptyPack);
+        if (pack == null) return Say(false, "companion-carry-nopack");
+        if (pack is not ItemSlotBackpack)
+        {
+            // A full pack is worn, so it needs one of the places for backpacks.
+            var back = player.InventoryManager.GetOwnInventory(GlobalConstants.backpackInvClassName)?.FirstOrDefault(slot => slot is ItemSlotBackpack && slot.Empty);
+            if (back == null) return Say(false, "companion-carry-noplace");
+            back.Itemstack = pack.TakeOut(1);
+            pack.MarkDirty();
+            pack = back;
+        }
+        companion.Leash.Untie();
+        companion.Work.Stop();
+        companion.IsGettingIntoPack = true;
+        ItemPetBackpack.PutIn(pack, companion);
+        api.World.PlaySoundAt(new AssetLocation("sounds/player/clothrepair"), player.Entity, null, true, 12);
+        return Say(true, "companion-carry-in");
+    }
+
+    public void LetOut(IServerPlayer player, ItemSlot pack, Vec3d place)
+    {
+        var (success, text) = TryLetOut(player, pack, place);
+        Say(player, success, text);
+    }
+
+    private Answer TryLetOut(IServerPlayer player, ItemSlot pack, Vec3d place)
+    {
+        string name = store.Find(ItemPetBackpack.IdIn(pack.Itemstack!))?.Info.Name ?? "?";
+        bool isOut = ItemPetBackpack.LetOut(pack, player.Entity, place) || ItemPetBackpack.LetOut(pack, player.Entity, player.Entity.Pos.XYZ);
+        return (isOut, player.Translate(isOut ? "companion-carry-out" : "companion-carry-noroom", name));
+    }
+
+    // ---- Playing ----
+
+    /// <summary>It brought the stick back and lays it in front of its owner.</summary>
+    private void LayDown(CompanionBehavior companion, ItemStack stick, EntityPlayer person)
+    {
+        var data = companion.Data;
+        var (here, owner) = (companion.entity.Pos.XYZ, person.Pos.XYZ);
+        api.World.SpawnItemEntity(stick, new Vec3d((here.X + 2 * owner.X) / 3, owner.Y + 0.25, (here.Z + 2 * owner.Z) / 3), new Vec3d());
+        companion.Work.Stop();
+        data[Trait.Energy] -= 1.5f;
+        if (Now - data.LastPlayed < HoursBetweenGames) return;
+        data.LastPlayed = Now;
+        companion.ShowAround(CompanionBehavior.HeartPacket);
+        companion.Learn(Trait.Trust, 1);
+        companion.Learn(Trait.Obedience, 1);
+        companion.Learn(Trait.Agility, 1);
+        companion.Learn(Trait.Endurance, 0.5);
+    }
 
     /// <summary>The owner always. Others only if the owner allowed it and the animal trusts people enough.</summary>
     private bool Hears(CompanionBehavior companion, IServerPlayer player)
@@ -269,11 +458,16 @@ public sealed class CompanionModule : IDisposable
         if (!IsOn) return (false, player.Translate("companion-off"));
         if (request.Action >= CompanionAction.Rename) return Manage(player, request);
 
+        if (request.Action == CompanionAction.Carry)
+        {
+            if (request.Id == "") return (false, player.Translate("companion-carry-one"));
+            return store.Find(request.Id)?.OwnerUid == player.PlayerUID ? Carry(player, request.Id) : (false, player.Translate("companion-none"));
+        }
+
         if (request.Id != "")
         {
             if (Find(request.Id) is { } one && Hears(one, player)) return Order(player, one, request);
-            string name = store.Find(request.Id)?.Info.Name ?? "?";
-            return (false, player.Translate("companion-away", name));
+            return NotHere(player, request.Id);
         }
 
         var all = Of(player.PlayerUID).ToList();
@@ -309,6 +503,9 @@ public sealed class CompanionModule : IDisposable
         }
         bool isWork = request.Action is CompanionAction.Search or CompanionAction.Dig or CompanionAction.Hunt or CompanionAction.Gather;
         if (isWork && WhyNotWork(companion, request.Action) is { } reason) return Say(false, reason);
+
+        // On a leash it can only wait and watch. Whoever holds the leash is followed anyway.
+        if (companion.Leash.Middle != null && request.Action is not (CompanionAction.Stay or CompanionAction.Guard)) return Say(false, companion.Leash.IsTied ? "companion-leash-tied" : "companion-leash-held");
         if (!companion.Obeys()) return Say(false, "companion-disobeys");
         if (isWork)
         {
@@ -380,6 +577,11 @@ public sealed class CompanionModule : IDisposable
         if (companion.Data.Carried is not { } carried || companion.Owner is not { Entity: { } person } owner) return;
         if (person.Pos.DistanceTo(companion.entity.Pos) > PetDistance) return;
         companion.Data.Carried = null;
+        if (companion.Work.Kind == WorkKind.Play)
+        {
+            LayDown(companion, carried, person);
+            return;
+        }
         if (!owner.InventoryManager.TryGiveItemstack(carried, true) && carried.StackSize > 0) api.World.SpawnItemEntity(carried, person.Pos.XYZ.Add(0, 0.2, 0));
         api.World.PlaySoundAt(new AssetLocation("sounds/player/collect"), companion.entity, null, true, 12);
         companion.Learn(Trait.Trust, 0.3);
@@ -431,6 +633,7 @@ public sealed class CompanionModule : IDisposable
         if (companion.Data[Trait.Energy] < CompanionWork.EnergyNeeded) return Say(false, "companion-work-tired");
         if (victim != null && companion.Species.Damage <= 0) return Say(false, "companion-work-young");
         if (victim != null && !companion.Senses.MayHunt(victim)) return Say(false, "companion-ping-protected");
+        if (companion.Leash.Middle != null) return Say(false, companion.Leash.IsTied ? "companion-leash-tied" : "companion-leash-held");
         if (!companion.Obeys()) return Say(false, "companion-disobeys");
         if (victim != null) companion.Work.Hunt(victim);
         else companion.Work.Fetch(thing!);
@@ -455,7 +658,7 @@ public sealed class CompanionModule : IDisposable
             return (true, player.Translate("companion-released", name));
         }
 
-        if (companion == null) return (false, player.Translate("companion-away", name));
+        if (companion == null) return NotHere(player, request.Id);
         if (request.Action == CompanionAction.Rename)
         {
             // The game reads < and > in names as formatting.
@@ -529,17 +732,21 @@ public sealed class CompanionModule : IDisposable
     private void OnTeleport(string eventName, ref EnumHandling handling, IAttribute data)
     {
         if (!IsOn || (data as StringAttribute)?.value is not { } uid || api.World.PlayerByUid(uid) is not IServerPlayer owner) return;
-        var followers = Of(uid).Where(companion => companion.Data.Order == CompanionOrder.Follow && !companion.Data.IsBadlyHurt).ToList();
+        bool IsLed(CompanionBehavior companion) => companion.Leash.Leader == owner.Entity;
+        var followers = Of(uid).Where(companion => (companion.Data.Order == CompanionOrder.Follow || IsLed(companion)) && !companion.Data.IsBadlyHurt).ToList();
         foreach (var companion in followers)
         {
-            bool comesAlong = Config.TravelAlong && companion.entity.Pos.Dimension == owner.Entity.Pos.Dimension && companion.entity.Pos.DistanceTo(owner.Entity.Pos) <= Config.TravelDistance;
+            // Tied to a fence it stays there. Who leads it takes it along.
+            bool comesAlong = !companion.Leash.IsTied && Config.TravelAlong && companion.entity.Pos.Dimension == owner.Entity.Pos.Dimension && companion.entity.Pos.DistanceTo(owner.Entity.Pos) <= Config.TravelDistance;
             if (!comesAlong)
             {
                 LeaveBehind(companion);
                 continue;
             }
 
-            // A moment later, when the owner is there.
+            // A moment later, when the owner is there. The rope would not reach that far.
+            if (IsLed(companion)) companion.Obey(CompanionOrder.Follow, null);
+            companion.Leash.Untie();
             companion.IsTravelling = true;
             api.Event.RegisterCallback(_ =>
             {
@@ -579,7 +786,7 @@ public sealed class CompanionModule : IDisposable
 
     public CompanionList ListFor(IServerPlayer player)
     {
-        var list = new CompanionList { IsOn = IsOn, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
+        var list = new CompanionList { CanPlay = IsOn && Config.Play, IsOn = IsOn, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
         foreach (var record in store.Of(player.PlayerUID).OrderBy(record => record.Info.Id))
         {
             record.Info.IsMine = true;
@@ -605,13 +812,15 @@ public sealed class CompanionModule : IDisposable
             Sharing = data.Sharing,
             Health = (int)Math.Ceiling(companion.HealthShare * 100),
             HurtHours = data.IsBadlyHurt ? Math.Max(1, (int)Math.Ceiling(data.HurtUntil - Now)) : 0,
-            Traits = Enum.GetValues<Trait>().Select(trait => (int)Math.Round(data[trait])).ToList(),
+            Traits = Enum.GetValues<Trait>().Select(trait => CompanionData.Learned.Contains(trait) ? (int)data[trait] : (int)Math.Round(data[trait])).ToList(), // A level counts when it is really reached.
             OwnerName = data.OwnerName,
             HasBed = companion.BedPlace != null,
             Age = (int)(companion.AgeInYears * 10),
             Work = companion.Work.Kind,
             LooksFor = data.LooksFor,
-            CanHunt = companion.Species.CanHunt
+            CanHunt = companion.Species.CanHunt,
+            EntityId = companion.entity.EntityId,
+            CanBeCarried = companion.Species.FitsIntoBackpack
         };
     }
 
@@ -620,6 +829,7 @@ public sealed class CompanionModule : IDisposable
         lastSent.Remove(player.PlayerUID);
         fights.Remove(player.PlayerUID);
         pings.Forget(player.PlayerUID);
+        nextPetMs.Remove(player.PlayerUID);
     }
 
     // ---- Notices ----
@@ -648,6 +858,17 @@ public sealed class CompanionModule : IDisposable
 
     private static void Refuse(IServerPlayer player, string key, params object[] args) => player.SendIngameError(key, player.Translate(key, args));
 
+    /// <summary>Hearts first, then the sparkles of a new level, around the nearest wolf or raccoon.</summary>
+    private Answer ShowSampleEffects(IServerPlayer? asking, string language)
+    {
+        if (asking == null) return (false, PlayerText.In(language, "debug-needs-player"));
+        var animal = api.World.GetNearestEntity(asking.Entity.Pos.XYZ, 16, 8, entity => entity.Alive && entity.HasBehavior<CompanionBehavior>())?.GetBehavior<CompanionBehavior>();
+        if (animal == null) return (false, PlayerText.In(language, "debug-companion-effects-none"));
+        animal.ShowAround(CompanionBehavior.HeartPacket);
+        api.Event.RegisterCallback(_ => animal.ShowAround(CompanionBehavior.LevelPacket), 2500);
+        return (true, PlayerText.In(language, "debug-companion-effects-done"));
+    }
+
     /// <summary>For /op-trks debug, nothing of it is saved.</summary>
     private Answer ShowSampleNotices(IServerPlayer? asking, string language)
     {
@@ -661,6 +882,7 @@ public sealed class CompanionModule : IDisposable
             Sample("threat", wolf);
             Sample("hurt", Config.RecoveryHours);
             Sample("recovered");
+            Sample("level", player.Translate("companion-trait-trust"), player.Translate("companion-level-3"));
             Sample("behind");
             string ore = Lang.GetMatchingL(player.LanguageCode, "game:block-ore-medium-nativecopper-granite");
             Show(player, DebugCommand.Mark + player.Translate("companion-find", "Alva", ore, 12, player.Translate("companion-direction-ne")));

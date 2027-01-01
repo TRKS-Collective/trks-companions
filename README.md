@@ -48,8 +48,8 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
       <p>Trust, obedience, strength, sense and more grow with what you do together.</p>
     </td>
     <td width="50%" valign="top">
-      <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> New blocks</h3>
-      <p>Bowl, sleeping place, four kinds of pet food and a live trap that hurts no animal.</p>
+      <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Gear and blocks</h3>
+      <p>Bowl, sleeping place, pet food, live trap, collars, a bag and a pet backpack.</p>
     </td>
   </tr>
   <tr>
@@ -83,7 +83,7 @@ Wolves and raccoons can become your companions, grown up or as pups. You can hav
 
 A live trap makes it easier: put food in, wait, carry the animal home and tame it there.
 
-**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Click an order. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with everything your companion can do and how it feels.
+**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Click an order. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with the tabs Condition, Skills, Gear and Settings.
 
 | Order | What it does |
 |---|---|
@@ -93,29 +93,43 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Go there | Goes to the place you look at. |
 | Guard | Guards the place, or the whole claim it stands on. |
 | Go home | Lives freely around its sleeping place. |
-| Pet | Makes it happy and builds trust. |
+| Pet | Makes it happy and builds trust. The right mouse button with an empty hand does the same. Hearts show that it worked. |
+| Onto your back | Puts it into your pet backpack. After that the order is called "Put down". |
 
-**Health display.** A small display at the edge of the screen shows the health of your companions. Drag it with the left mouse button while the mouse is free. "Condition and name" has a button to hide it.
+**Health display.** A small display at the edge of the screen shows the health of your companions. Drag it with the left mouse button while the mouse is free. Under "Settings" in the companions window you hide it, and under "Look" you set the size, the background and a compact form.
 
 **Work.** Click "Work" in the menu. A second wheel opens. Only grown companions work, and working makes them tired.
 
 | Work | What it does |
 |---|---|
-| Search | Searches the surroundings, leads you to what it found and waits there. In "Condition and name" you choose what for: anything, food, animals, danger, resin or ore. |
+| Search | Searches the surroundings, leads you to what it found and waits there. In the companions window under "Settings" you choose what for: anything, food, animals, danger, resin or ore. |
 | Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. |
 | Dig | Digs in soft ground and sometimes finds something: bones, flint, clay, seeds and more. The ground stays as it is. |
 | Hunt | Hunts small wild animals. The prey stays where it was caught. Only wolves hunt. |
 | Stop working | Goes back to its last order. |
 
-A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. Now and then it also notices something on its own and tells you in the chat.
+A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. Now and then it also notices something on its own and tells you in the chat.
 
 **With [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) from 0.8.0 on.** Ping the same place twice and your companion goes there. If something lies there, it fetches it. If you ping a wild animal, it attacks it.
 
-**What it needs.** Food, water and sleep. It eats and drinks from a bowl nearby and sleeps at its sleeping place, and you can also feed it by hand. Hungry companions sometimes hunt small animals on their own. What it does often, it learns: obedience, strength, attention and more. The more it trusts you, the longer it stays calm in temporally unstable places.
+**Gear.** Click your animal with an empty hand while holding Shift. Its gear opens, with places for a collar and a bag. You can also put both on directly with the right mouse button.
+
+- **Collar:** for every animal, in five colors. It obeys a little better and learns obedience faster.
+- **Small bag:** three places, for medium animals such as the grown wolf. Raccoons and pups are too small for it.
+
+**Leash.** Take a rope in your hand and click your companion. It walks with you, and you can tie the rope to a fence. A right click with an empty hand takes the leash off.
+
+**Pet backpack.** In it you carry a small or medium companion on your back, and others see it there. Click the animal with the empty backpack in your hand. The backpack takes one of your places for bags.
+
+**Fetch.** Take a stick, hold the right mouse button and let go. Your companion brings it back and learns from it. After a game it takes a while until it learns from playing again.
+
+**What it needs.** Food, water and sleep. It eats and drinks from a bowl nearby and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own. The more it trusts you, the longer it stays calm in temporally unstable places.
+
+**Skills.** What it does often, it learns: obedience, strength, attention and more. That goes fast at first and slower later. The companions window tells you for every skill how to train it and what it is good for. The levels are Untrained, Beginner (from 20 %), Experienced (40 %), Skilled (60 %), Advanced (80 %) and Master (95 %). When your companion reaches a new level, you see sparkles around it and get a message.
 
 **Good food.** What your companion eats shows in "Nutrition". From 50 % on it helps: up to a quarter more health, more endurance and stability, it dodges more often and trusts faster. Raw food alone is not enough for that. Without good food it sinks again within some days.
 
-**Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days.
+**Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and Ctrl you pile dung up on the ground, up to 32 in one place.
 
 **With the mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** The bowl also takes its water: boiled, rain, distilled and well water. Animals do not drink salty, tainted or poisoned water.
 
@@ -129,6 +143,9 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 |---|---|---|
 | Bowl | 5 planks | Food or water, also for two animals. Fill it with food or a bucket of water. |
 | Sleeping place | 12 dry grass, 6 planks | Click it with the right mouse button to give it to your companion. |
+| Collar | 1 leather, 2 flax twine | For every animal. The leather gives the color: plain, black, blue, red or green. |
+| Small bag | 4 leather, 2 flax twine | Three places for medium animals such as the wolf. |
+| Pet backpack | 5 leather, 4 flax twine, 4 dry grass | Carries a small or medium animal. |
 | Pet food with meat | 1 raw meat, 2 grain | For wolves and raccoons. |
 | Pet food with fruit | 2 fruits, 2 grain | For raccoons. |
 | Power food | 1 raw meat, 1 vegetable, 1 grain | For wolves and raccoons, makes them stronger. |
@@ -143,6 +160,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | `/companion follow`, `stay`, `guard`, `home`, `come`, `go`, `pet` | Gives an order. Add a name if you have two. |
 | `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Starts a work or ends it. |
+| `/companion carry` | Puts it into your pet backpack or sets it down. |
 | `/companion name {old} {new}` | Renames one. |
 | `/companion share {name} {nobody\|guild\|everybody}` | Chooses who else may give orders. |
 | `/companion release {name}` | Lets it go for good, after you confirm it. |
@@ -171,12 +189,14 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `MaxPerPlayer` | `2` | How many companions a player can have. |
 | `TamingSpeed` | `1` | How fast animals become tame, 2 is twice as fast. |
 | `NeedsSpeed` | `1` | How fast companions get hungry, thirsty and tired, 0 switches it off. |
+| `LearningSpeed` | `1` | How fast companions learn, 2 is twice as fast. |
 | `CanDie` | `false` | Companions can die in a fight. Off: they are only badly hurt. |
 | `RecoveryHours` | `24` | Hours (game time) a badly hurt companion needs to recover. |
 | `DieOfOldAge` | `false` | Companions die when they reach the highest age of their kind. |
 | `PlayersCanHurt` | `false` | Players can hurt companions. |
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
 | `Work` | `true` | Companions can search, gather, dig and hunt on order. |
+| `Play` | `true` | Companions bring back a thrown stick. |
 | `FindAlone` | `true` | Companions sometimes notice something on their own and say so in the chat. |
 | `FindOres` | `true` | Companions also smell ore that lies a few blocks deep. |
 | `Dung` | `true` | Companions leave dung, a fertilizer. |

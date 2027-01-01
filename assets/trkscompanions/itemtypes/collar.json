@@ -1,0 +1,27 @@
+{
+	// The collar of a companion. trksGear says where it goes, see GearInfo in Companions/CompanionGear.cs.
+	code: "collar",
+	variantgroups: [{ code: "color", states: ["plain", "black", "blue", "red", "green"] }],
+	shape: { base: "trkscompanions:item/collar" },
+	textures: { "leather": { base: "game:block/leather/{color}" } },
+	attributes: {
+		trksGear: { place: "collar" },
+		// The models for the kinds of animals, by the names in patches/companions.json. Pups have "-young" behind it.
+		attachableToEntity: {
+			categoryCode: "trkscompanioncollar",
+			texturePrefixCode: "trkscollar-{color}-", // otherwise all collars and bags share one leather
+			attachedShapeBySlotCode: {
+				"wolf": { base: "trkscompanions:entity/collar-wolf" },
+				"wolf-young": { base: "trkscompanions:entity/collar-wolf-young" },
+				"raccoon": { base: "trkscompanions:entity/collar-raccoon" },
+				"raccoon-young": { base: "trkscompanions:entity/collar-raccoon-young" }
+			}
+		}
+	},
+	creativeinventory: { "general": ["*"], "items": ["*"], "trks": ["*"] },
+	maxstacksize: 8,
+	materialDensity: 400,
+	guiTransform: { rotation: { x: -30, y: 40, z: 0 }, origin: { x: 0.5, y: 0.05, z: 0.5 }, scale: 2.3 },
+	tpHandTransform: { translation: { x: -0.6, y: -0.1, z: -0.5 }, origin: { x: 0.5, y: 0, z: 0.5 }, scale: 0.6 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3.5 }
+}

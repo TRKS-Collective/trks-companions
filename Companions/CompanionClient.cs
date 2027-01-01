@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TrksCore.Internal.Ui;
 using TrksCore.Internal.Window;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -24,6 +25,7 @@ public class CompanionClient : IDisposable
     private CompanionHud? hud;
     private RadialMenu? menu;
     private CompanionDialog? dialog;
+    private UiHudDialog? hudDialog;
 
     public CompanionClient(ICoreClientAPI api)
     {
@@ -31,6 +33,9 @@ public class CompanionClient : IDisposable
     }
 
     public static string Text(string key, params object[] args) => Lang.Get($"{TrksCompanionsModSystem.LangDomain}:{key}", args);
+
+    /// <summary>Whether companions run after sticks on this server.</summary>
+    public bool CanPlay => list.CanPlay;
 
     private CompanionHud Hud => hud ??= new CompanionHud(api);
 
@@ -42,6 +47,7 @@ public class CompanionClient : IDisposable
         channel.SetMessageHandler<CompanionReply>(OnReply);
 
         TrksWindow.AddButton(api, TrksCompanionsModSystem.LangDomain, () => Text("companion-window-button"), () => Text("companion-window-button-about"), () => OpenWindow(""), () => channel.Connected && list.IsOn);
+        TrksWindow.AddSwitch(api, TrksCompanionsModSystem.LangDomain, () => Text("companion-hud-switch"), () => Hud.Visible, on => Hud.Visible = on, () => channel.Connected && list.IsOn);
 
         // The numpad is free in the game. 0 to 3 belong to other TRKS windows.
         api.Input.RegisterHotKey(HotkeyCode, Text("companion-hotkey"), GlKeys.Keypad4, HotkeyType.GUIOrOtherControls);
@@ -52,13 +58,15 @@ public class CompanionClient : IDisposable
     {
         menu?.Dispose();
         dialog?.Dispose();
+        hudDialog?.Dispose();
         hud?.Dispose();
     }
 
     private void OnList(CompanionList newList)
     {
         list = newList;
-        Hud.Update(newList.Companions.Where(info => info.IsMine).ToList());
+        Hud.Companions = newList.Companions.Where(info => info.IsMine).ToList();
+        Hud.Refresh();
         menu?.Update(newList);
         dialog?.Update(newList);
     }
@@ -83,7 +91,7 @@ public class CompanionClient : IDisposable
         }
 
         // Where the player looks right now. When the menu is open, the mouse no longer looks around.
-        menu ??= new RadialMenu(api, Send, OpenWindow);
+        menu ??= new RadialMenu(api, Send, id => OpenWindow(id));
         menu.Open(list, LookedAtPlace());
         return true;
     }
@@ -99,10 +107,24 @@ public class CompanionClient : IDisposable
         return new Vec3d(place.X + 0.5, place.Y, place.Z + 0.5);
     }
 
-    private void OpenWindow(string id)
+    /// <summary>The player sneaks and clicks the animal with an empty hand.</summary>
+    public void ShowGear(string id)
     {
-        dialog ??= new CompanionDialog(api, Hud, Send);
-        dialog.Open(list, id);
+        if (list.IsOn) OpenWindow(id, CompanionDialog.GearTopic);
+    }
+
+    private void OpenWindow(string id, string topic = "")
+    {
+        dialog ??= new CompanionDialog(api, Hud, Send, AdjustHud);
+        dialog.Open(list, id, topic);
+    }
+
+    /// <summary>A small window for the size, the background and the place of the display.</summary>
+    private void AdjustHud()
+    {
+        hudDialog ??= new UiHudDialog(api, Hud, "trkscompanions-hudlook", () => Text("companion-hud-look-title"));
+        dialog?.TryClose(); // So the display is not hidden behind it.
+        hudDialog.TryOpen();
     }
 
     private void Send(CompanionRequest request) => channel!.SendPacket(request);

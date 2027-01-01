@@ -18,7 +18,16 @@
 	sideao: { all: false },
 	collisionbox: null,
 	selectionbox: { x1: 0.28, y1: 0, z1: 0.28, x2: 0.72, y2: 0.18, z2: 0.72 },
-	behaviors: [{ name: "RightClickPickup" }],
+	textures: { "dung": { base: "game:block/soil/fertcompost" } },
+	behaviors: [
+		// With shift and ctrl it can be stacked into a heap, like stones.
+		{ name: "GroundStorable", properties: {
+			layout: "Stacking", ctrlKey: true, placeRemoveSound: "game:sounds/block/dirt", stackingModel: "trkscompanions:block/dung-pile", upSolid: false,
+			stackingCapacity: 32, itemsPerModel: 2, cuboidsPerModel: 1, transferQuantity: 2, bulkTransferQuantity: 8,
+			collisionBox: { x1: 0.1, y1: 0, z1: 0.1, x2: 0.9, y2: 0.14, z2: 0.9 }, cbScaleYByLayer: 0.11
+		} },
+		{ name: "RightClickPickup" }
+	],
 	attributes: {
 		fertilizerProps: { n: 20, p: 6, k: 6 },
 		fertilizerTextureCode: "compost",

@@ -34,7 +34,8 @@ public class RadialMenu : GuiDialog
         new("companion-menu-window", null, Opens.Window),
         new("companion-menu-home", CompanionAction.Home),
         new("companion-menu-stay", CompanionAction.Stay),
-        new("companion-menu-pet", CompanionAction.Pet)
+        new("companion-menu-pet", CompanionAction.Pet),
+        new("companion-menu-carry", CompanionAction.Carry)
     ];
 
     private static readonly Part[] WorkParts =
@@ -164,6 +165,7 @@ public class RadialMenu : GuiDialog
     {
         if (part.Opens == Opens.Work) return list.CanWork && (Selected == null || Selected is { HurtHours: 0, Place: CompanionPlace.Near, IsYoung: false });
         if (part.Action == null) return true;
+        if (part.Action == CompanionAction.Carry) return Selected is { IsMine: true, CanBeCarried: true, Place: CompanionPlace.Near or CompanionPlace.InPack };
         if (part.Action == CompanionAction.GoTo && place == null) return false;
         if (Selected is not { } info) return true;
         return info is { HurtHours: 0, Place: CompanionPlace.Near } && (part.Action != CompanionAction.Follow || info.IsMine) && (part.Action != CompanionAction.Home || info.HasBed)
@@ -197,13 +199,15 @@ public class RadialMenu : GuiDialog
         var bounds = ElementBounds.Fixed(EnumDialogArea.CenterMiddle, 0, 0, Size, Size);
         var composer = capi.Gui.CreateCompo("trkscompanions-companionmenu", bounds).AddStaticCustomDraw(ElementBounds.Fixed(0, 0, Size, Size), Draw);
 
-        var font = CairoFont.WhiteSmallText().WithOrientation(EnumTextOrientation.Center);
+        var look = UiLook.Current;
+        var font = look.Text.WithOrientation(EnumTextOrientation.Center);
         for (int i = 0; i < Parts.Length; i++)
         {
-            double angle = i * 2 * Math.PI / Parts.Length, radius = (InnerRadius + OuterRadius) / 2;
+            double angle = i * 2 * Math.PI / Parts.Length, radius = (InnerRadius + OuterRadius) / 2 + 8; // a little outwards, where the parts are wider
             double x = Size / 2 + Math.Sin(angle) * radius, y = Size / 2 - Math.Cos(angle) * radius;
-            string text = CompanionClient.Text(Parts[i].TextKey);
-            var partFont = IsPossible(Parts[i]) ? font : font.Clone().WithColor([1, 1, 1, 0.35]);
+            bool isInPack = Parts[i].Action == CompanionAction.Carry && Selected?.Place == CompanionPlace.InPack;
+            string text = CompanionClient.Text(isInPack ? "companion-menu-setdown" : Parts[i].TextKey);
+            var partFont = IsPossible(Parts[i]) ? font : font.Clone().WithColor(WithAlpha(look.TextColor, 0.35));
 
             // Long words in two lines, so the text is as high as it needs and stands in the middle.
             double height = capi.Gui.Text.GetMultilineTextHeight(partFont, text, GuiElement.scaled(96)) / RuntimeEnv.GUIScale;
@@ -212,17 +216,20 @@ public class RadialMenu : GuiDialog
 
         // The middle: name, what it does, health.
         string name = Selected?.Name ?? CompanionClient.Text("companion-menu-all");
-        composer.AddStaticText(name, CairoFont.WhiteSmallishText().WithOrientation(EnumTextOrientation.Center).WithFontSize(name.Length > 12 ? 14 : 18), ElementBounds.Fixed(Size / 2 - 64, Size / 2 - 32, 128, 24));
-        var small = CairoFont.WhiteDetailText().WithOrientation(EnumTextOrientation.Center);
+        composer.AddStaticText(name, look.Name.WithOrientation(EnumTextOrientation.Center).WithFontSize(name.Length > 12 ? 14 : 18), ElementBounds.Fixed(Size / 2 - 64, Size / 2 - 32, 128, 24));
+        var small = look.Text.WithFontSize(13).WithOrientation(EnumTextOrientation.Center);
         if (Selected is { } info) composer.AddStaticText(CompanionClient.Text("companion-state-" + CompanionCommands.StateOf(info)), small, ElementBounds.Fixed(Size / 2 - 62, Size / 2 - 7, 124, 20));
-        if (Choices.Count > 1) composer.AddStaticText(CompanionClient.Text("companion-menu-change"), small.Clone().WithFontSize(11).WithColor([1, 1, 1, 0.6]), ElementBounds.Fixed(Size / 2 - 50, Size / 2 + 22, 100, 32));
+        if (Choices.Count > 1) composer.AddStaticText(CompanionClient.Text("companion-menu-change"), small.Clone().WithFontSize(11.5f).WithColor(look.MutedColor), ElementBounds.Fixed(Size / 2 - 50, Size / 2 + 22, 100, 32));
         SingleComposer = composer.Compose();
     }
+
+    private static double[] WithAlpha(double[] color, double alpha) => [color[0], color[1], color[2], alpha];
 
     private void Draw(Context context, ImageSurface surface, ElementBounds bounds)
     {
         double scale = RuntimeEnv.GUIScale, x = bounds.drawX + bounds.InnerWidth / 2, y = bounds.drawY + bounds.InnerHeight / 2;
         double step = 2 * Math.PI / Parts.Length;
+        double[] field = UiLook.Current.FieldColor, border = UiLook.Current.AccentColor;
         for (int i = 0; i < Parts.Length; i++)
         {
             // Cairo counts angles from the right side.
@@ -232,16 +239,18 @@ public class RadialMenu : GuiDialog
             context.ArcNegative(x, y, (InnerRadius + 5) * scale, to, from);
             context.ClosePath();
             bool isLit = i == hovered && IsPossible(Parts[i]);
-            context.SetSourceRGBA(isLit ? 0.5 : 0.16, isLit ? 0.29 : 0.09, isLit ? 0.1 : 0.045, 0.92);
+            // Lit, it goes a little towards the colour of the borders.
+            double light = isLit ? 0.3 : 0;
+            context.SetSourceRGBA(field[0] + (border[0] - field[0]) * light, field[1] + (border[1] - field[1]) * light, field[2] + (border[2] - field[2]) * light, 0.94);
             context.FillPreserve();
             context.LineWidth = (isLit ? 2.5 : 1.2) * scale;
-            var border = UiLook.Current.AccentColor;
             context.SetSourceRGBA(border[0], border[1], border[2], isLit ? 1 : 0.4);
             context.Stroke();
         }
         context.NewPath();
         context.Arc(x, y, (InnerRadius - 2) * scale, 0, 2 * Math.PI);
-        context.SetSourceRGBA(hovered == -1 && Choices.Count > 1 ? 0.24 : 0.1, 0.06, 0.035, 0.95);
+        double middleLight = hovered == -1 && Choices.Count > 1 ? 0.18 : 0;
+        context.SetSourceRGBA(field[0] + (border[0] - field[0]) * middleLight, field[1] + (border[1] - field[1]) * middleLight, field[2] + (border[2] - field[2]) * middleLight, 0.96);
         context.Fill();
 
         // A ring that shows the health.
@@ -249,7 +258,8 @@ public class RadialMenu : GuiDialog
         double share = Math.Clamp(info.Health / 100.0, 0, 1);
         context.LineWidth = 4 * scale;
         context.Arc(x, y, (InnerRadius - 5) * scale, -Math.PI / 2, -Math.PI / 2 + Math.Max(0.01, share * 2 * Math.PI));
-        context.SetSourceRGBA(share > 0.5 ? 1.6 * (1 - share) : 0.8, share > 0.5 ? 0.7 : 1.4 * share, 0.2, 0.95);
+        var health = UiLook.HealthColor(share);
+        context.SetSourceRGBA(health[0], health[1], health[2], 0.95);
         context.Stroke();
     }
 }

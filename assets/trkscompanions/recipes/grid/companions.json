@@ -62,5 +62,27 @@
 		ingredients: { "M": { type: "item", code: "game:redmeat-raw" }, "V": { type: "item", code: "game:vegetable-*" }, "F": { type: "item", code: "game:fruit-*" }, "G": { type: "item", code: "game:grain-*" } },
 		width: 2, height: 2,
 		output: { type: "item", code: "trkscompanions:petfood-complete", quantity: 5 }
+	},
+	{
+		ingredientPattern: "TLT",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["plain", "black", "blue", "red", "green"] }, "T": { type: "item", code: "game:flaxtwine" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:collar-{color}", quantity: 1 }
+	},
+	{
+		ingredientPattern: "LTL,L_L",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain" }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 } },
+		width: 3, height: 2,
+		output: { type: "item", code: "trkscompanions:bag-small", quantity: 1 }
+	},
+	{
+		ingredientPattern: "T_T,LGL,LLL",
+		ingredients: {
+			"L": { type: "item", code: "game:leather-normal-plain" },
+			"T": { type: "item", code: "game:flaxtwine", quantity: 2 },
+			"G": { type: "item", code: "game:drygrass", quantity: 4 }
+		},
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:petbackpack", quantity: 1 }
 	}
 ]

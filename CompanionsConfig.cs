@@ -24,6 +24,11 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public double NeedsSpeed { get; set; } = 1;
 
+    /// <summary>How fast companions learn. The more they can already, the slower it goes.</summary>
+    [SettingRange(0.1, 10)]
+    [SettingGroup("life")]
+    public double LearningSpeed { get; set; } = 1;
+
     /// <summary>Off: a companion that would die is badly hurt instead and has to recover.</summary>
     [SettingGroup("danger")]
     public bool CanDie { get; set; } = false;
@@ -48,6 +53,10 @@ public class CompanionsConfig
     /// <summary>Companions can search, gather, dig and hunt on order.</summary>
     [SettingGroup("work")]
     public bool Work { get; set; } = true;
+
+    /// <summary>Companions bring back a stick that their owner throws.</summary>
+    [SettingGroup("work")]
+    public bool Play { get; set; } = true;
 
     /// <summary>Companions sometimes notice something on their own and tell their owner.</summary>
     [SettingGroup("work")]

@@ -40,6 +40,27 @@ public static class DrinkingWater
     public static bool IsWater(ItemStack? content) => content?.Collectible.Code.FirstCodePart() is "waterportion" or "saltwaterportion";
 
     public static bool IsGood(AssetLocation code) => code.Path != "saltwaterportion" && !code.Path.Split('-').Any(BadWords.Contains);
+
+    public const float LitresPerPortion = 0.25f;
+
+    /// <summary>How much one portion adds to the water of an animal.</summary>
+    public const int PointsPerPortion = 25;
+
+    /// <summary>Takes water out of the bucket in this slot.</summary>
+    /// <returns>How many portions it were. The last one may be a little smaller.</returns>
+    public static int Take(IPlayer player, ItemSlot slot, BlockLiquidContainerBase container, int wanted)
+    {
+        int portions = System.Math.Min(wanted, (int)System.Math.Ceiling(container.GetCurrentLitres(slot.Itemstack!) / LitresPerPortion));
+        if (portions <= 0) return 0;
+
+        // Several full buckets on one stack: only one of them loses water.
+        var one = slot.TakeOut(1)!;
+        container.TryTakeLiquid(one, portions * LitresPerPortion);
+        if (slot.Empty) slot.Itemstack = one;
+        else if (!player.InventoryManager.TryGiveItemstack(one)) player.Entity.World.SpawnItemEntity(one, player.Entity.Pos.XYZ);
+        slot.MarkDirty();
+        return portions;
+    }
 }
 
 /// <summary>A bowl for food or water. What is in it stands in BlockEntityBowl, the look is a variant of the block.</summary>
@@ -78,7 +99,6 @@ public class BlockBowl : Block
 public class BlockEntityBowl : BlockEntity, IPointOfInterest
 {
     private const int MaxFood = 8, MaxWater = 8;
-    private const float LitresPerPortion = 0.25f;
 
     private int water;
 
@@ -169,15 +189,8 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
             return true;
         }
 
-        int portions = System.Math.Min(MaxWater - water, (int)System.Math.Ceiling(container.GetCurrentLitres(slot.Itemstack!) / LitresPerPortion));
-        if (portions <= 0) return true;
-
-        // Several full buckets on one stack: only one of them loses water.
-        var one = slot.TakeOut(1)!;
-        container.TryTakeLiquid(one, portions * LitresPerPortion);
-        if (slot.Empty) slot.Itemstack = one;
-        else if (!player.InventoryManager.TryGiveItemstack(one)) Api.World.SpawnItemEntity(one, player.Entity.Pos.XYZ);
-        slot.MarkDirty();
+        int portions = DrinkingWater.Take(player, slot, container, MaxWater - water);
+        if (portions == 0) return true;
         water += portions;
         Api.World.PlaySoundAt(new AssetLocation("sounds/effect/water-pour"), Pos, 0, null, true, 16);
         Changed();
@@ -226,7 +239,7 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
     {
         base.GetBlockInfo(player, text);
         if (Food != null) text.AppendLine(CompanionClient.Text("bowl-food", Food.StackSize, MaxFood, Food.GetName()));
-        else text.AppendLine(water > 0 ? CompanionClient.Text("bowl-water", water * LitresPerPortion, MaxWater * LitresPerPortion) : CompanionClient.Text("bowl-empty"));
+        else text.AppendLine(water > 0 ? CompanionClient.Text("bowl-water", water * DrinkingWater.LitresPerPortion, MaxWater * DrinkingWater.LitresPerPortion) : CompanionClient.Text("bowl-empty"));
     }
 }
 

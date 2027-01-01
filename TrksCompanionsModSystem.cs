@@ -24,6 +24,11 @@ public class TrksCompanionsModSystem : ModSystem
     /// <summary>Only on the server.</summary>
     public CompanionModule? Companions { get; private set; }
 
+    /// <summary>Whether companions run after sticks. The client hears it from the server.</summary>
+    public bool IsPlayOn => Companions is { } server ? server.IsOn && server.Config.Play : client?.CanPlay == true;
+
+    public void ShowGear(string id) => client?.ShowGear(id);
+
     /// <summary>Everything the game has to know on both sides before it reads the animals and blocks.</summary>
     public override void Start(ICoreAPI api)
     {
@@ -33,6 +38,9 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterBlockClass("TrksCompanionBed", typeof(BlockCompanionBed));
         api.RegisterBlockClass("TrksLiveTrap", typeof(BlockLiveTrap));
         api.RegisterBlockBehaviorClass(LiveTrapBehavior.Code, typeof(LiveTrapBehavior));
+        api.RegisterItemClass("TrksPetBackpack", typeof(ItemPetBackpack));
+        api.RegisterCollectibleBehaviorClass(ThrowStickBehavior.Code, typeof(ThrowStickBehavior));
+        LeashPatch.Start(Mod.Logger);
         if (api.Side != EnumAppSide.Server) return;
 
         AiTaskRegistry.Register<CompanionWalk>(CompanionWalk.Code);
@@ -64,6 +72,7 @@ public class TrksCompanionsModSystem : ModSystem
     {
         Companions?.Dispose();
         GrowUpPatch.Stop();
+        LeashPatch.Stop();
         client?.Dispose();
     }
 }

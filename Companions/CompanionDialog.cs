@@ -8,53 +8,82 @@ using Vintagestory.API.Config;
 
 namespace TrksCompanions;
 
-/// <summary>The window with everything about one companion: how it feels, what it learned, its name and who may give it orders.</summary>
+/// <summary>The window with everything about one companion: how it feels, what it learned, what it wears and carries, and who may give it orders.</summary>
 public class CompanionDialog : UiWindow
 {
-    private const double Width = 720, Half = 345, Row = 25, Column = 140, TabsHeight = 44, PageHeight = 422;
+    private const double Width = 680, Space = 14, RowSpace = 8, FieldHeight = 326, ExplanationHeight = 62, AboutHeight = 30, FooterHeight = 44;
 
-    // What it needs now on the left, and what it learns over time on the right.
+    // The tabs. The names are also the end of their text keys.
+    private const string NeedsTopic = "needs", SkillsTopic = "skills", SettingsTopic = "settings";
+    public const string GearTopic = "gear";
+
     private static readonly Trait[] Needs = [Trait.Food, Trait.Water, Trait.Energy, Trait.Stability, Trait.Nutrition];
-    private static readonly Trait[] Learned = [Trait.Trust, Trait.Obedience, Trait.Social, Trait.Strength, Trait.Instinct, Trait.Endurance, Trait.Agility, Trait.Sense];
 
     private readonly CompanionHud hud;
     private readonly Action<CompanionRequest> send;
+    private readonly Action adjustHud;
     private CompanionList list = new();
-    private string selected = "";
-    private string typedName = "";
+    private string selected = "", topic = NeedsTopic, typedName = "";
     private bool isSure;
     private CompanionReply reply = new();
 
-    public CompanionDialog(ICoreClientAPI capi, CompanionHud hud, Action<CompanionRequest> send) : base(capi)
+    // The gear the player looks into at the moment, and what was visible of it when the window was built.
+    private CompanionBehavior? looksInto;
+    private object? shownGear;
+    private float secondsToLook;
+
+    public CompanionDialog(ICoreClientAPI capi, CompanionHud hud, Action<CompanionRequest> send, Action adjustHud) : base(capi)
     {
         this.hud = hud;
         this.send = send;
+        this.adjustHud = adjustHud;
     }
 
     protected override string WindowId => "trkscompanions-companions";
 
     protected override string Title => Text("companion-title", Own.Count, list.MaxPerPlayer);
 
-    protected override (double Width, double Height) ContentSize => (Width, Own.Count == 0 ? 130 : Own.Count == 1 ? PageHeight : TabsHeight + PageHeight);
+    // With two or more there is one more row, for choosing.
+    protected override (double Width, double Height) ContentSize => (Width, Own.Count == 0 ? 130 : (Own.Count > 1 ? 42 : 0) + 40 + AboutHeight + FieldHeight + 8 + ExplanationHeight + FooterHeight);
 
     private List<CompanionInfo> Own => list.Companions.Where(info => info.IsMine).ToList();
 
+    private CompanionInfo? Selected => list.Companions.Find(info => info.IsMine && info.Id == selected);
+
     private static string Text(string key, params object[] args) => CompanionClient.Text(key, args);
 
-    public void Open(CompanionList newList, string id)
+    /// <param name="newTopic">Empty for the one that was open last.</param>
+    public void Open(CompanionList newList, string id, string newTopic)
     {
         list = newList;
         reply = new();
+        if (newTopic != "") topic = newTopic;
         Select(id);
         TryOpen();
     }
 
     public void Update(CompanionList newList)
     {
+        // Small changes come every few seconds. Only what is visible right now is worth a new picture.
+        string before = Visible(list);
         list = newList;
+        if (!IsOpened() || Visible(newList) == before) return;
 
-        // While the player types a name, the window must not lose the cursor. The bars follow a moment later.
-        if (IsOpened() && Page?.Get<UiTextInput>("name")?.HasFocus != true) Rebuild();
+        // While the player types a name, the window must not lose the cursor.
+        if (Page?.Get<UiTextInput>("name")?.HasFocus != true) Rebuild();
+    }
+
+    private string Visible(CompanionList companions)
+    {
+        var all = companions.Companions.Where(info => info.IsMine).ToList();
+        string values = all.Find(info => info.Id == selected) is not { } info ? "" : topic switch
+        {
+            NeedsTopic => string.Join(",", Needs.Select(trait => info[trait]).Append(info.Health)),
+            SkillsTopic => string.Join(",", CompanionData.Learned.Select(trait => info[trait])),
+            SettingsTopic => $"{info.LooksFor} {info.Sharing} {companions.CanShareWithGuild}",
+            _ => ""
+        } + $"{info.Age} {CompanionCommands.StateOf(info)} {info.HurtHours}";
+        return $"{companions.MaxPerPlayer} {string.Join(",", all.Select(one => one.Id + one.Name))} {values}";
     }
 
     public void ShowReply(CompanionReply newReply)
@@ -67,95 +96,246 @@ public class CompanionDialog : UiWindow
     private void Select(string id)
     {
         var own = Own;
-        selected = own.Exists(info => info.Id == id) ? id : own.FirstOrDefault()?.Id ?? "";
-        typedName = own.Find(info => info.Id == selected)?.Name ?? "";
+        selected = own.Exists(info => info.Id == id) ? id : Selected?.Id ?? own.FirstOrDefault()?.Id ?? "";
+        typedName = Selected?.Name ?? "";
         isSure = false;
         if (IsOpened()) Rebuild();
     }
 
+    private void ShowTopic(string name)
+    {
+        topic = name;
+        isSure = false;
+        reply = new();
+        Rebuild(toTop: true);
+    }
+
+    // ---- Building it ----
+
     protected override void Build(UiPage page)
     {
         var own = Own;
-        var info = own.Find(info => info.Id == selected) ?? own.FirstOrDefault();
-        if (info == null)
+        if (Selected == null && own.Count > 0)
+        {
+            selected = own[0].Id;
+            typedName = own[0].Name;
+        }
+        LookInside();
+        if (Selected is not { } info)
         {
             page.Text(0, 0, Width, Text("companion-window-none"));
             return;
-        }
-        if (info.Id != selected)
-        {
-            selected = info.Id;
-            typedName = info.Name;
         }
 
         double y = 0;
         if (own.Count > 1)
         {
-            // One button for each companion.
             double width = Math.Min(160, (Width + 8) / own.Count - 8);
             for (int i = 0; i < own.Count; i++)
             {
                 string id = own[i].Id;
                 page.Button(i * (width + 8), 0, width, own[i].Name, () => Select(id)).IsSelected = id == selected;
             }
-            y = TabsHeight;
+            y = 42;
         }
 
         string kind = Text((info.IsYoung ? "companion-young-" : "companion-kind-") + info.Kind);
         string state = info.HurtHours > 0 ? Text("companion-window-hurt", info.HurtHours) : Text("companion-state-" + CompanionCommands.StateOf(info));
         page.Text(0, y, Width, Text("companion-window-about", kind, (info.Age / 10.0).ToString("0.#", CultureOf(Lang.CurrentLocale)), state));
-        y += 32;
+        y += AboutHeight;
+        y += page.Tabs(0, y, Width, new[] { NeedsTopic, SkillsTopic, GearTopic, SettingsTopic }.Select(name => (name, Text("companion-window-tab-" + name))).ToList(), topic, ShowTopic);
 
-        IEnumerable<(string, int)> Of(Trait[] traits) => traits.Select(trait => (trait.ToString().ToLowerInvariant(), info[trait]));
-        BuildBars(page, 0, y, Text("companion-window-needs"), Of(Needs).Prepend(("health", info.Health)), areNeeds: true);
-        BuildBars(page, Width - Half, y, Text("companion-window-learned"), Of(Learned), areNeeds: false);
-        y += 38 + Learned.Length * Row + 12;
+        page.Inset(0, y, Width, FieldHeight);
+        switch (topic)
+        {
+            case SkillsTopic: BuildSkills(page, y + 4, info); break;
+            case GearTopic: BuildGear(page, y + 4, info); break;
+            case SettingsTopic: BuildSettings(page, y + 4, info); break;
+            default: BuildNeeds(page, y + 4, info); break;
+        }
+        y += FieldHeight + 8;
 
-        // What it looks for when it is sent to search, and who else may give orders.
-        BuildChoice(page, 0, y, "lookfor", Enum.GetValues<FindKind>(), info.LooksFor, CompanionAction.LookFor, Text("companion-window-lookfor-hint"));
-        var sharing = Enum.GetValues<CompanionSharing>().Where(value => value != CompanionSharing.Guild || list.CanShareWithGuild).ToArray();
-        BuildChoice(page, Width - Half, y, "share", sharing, info.Sharing, CompanionAction.Share, Text("companion-window-share-hint", CompanionModule.TrustToShare));
-        y += 40;
-
-        page.Text(0, y + 6, Column - 8, Text("companion-window-name"));
-        page.Input(Column, y, Half - Column, typedName, onTyped: text => typedName = text, key: "name");
-        page.Button(Width - Half, y - 1, 150, Text("companion-window-rename"), () => Send(CompanionAction.Rename, text: typedName));
-        y += 40;
-
-        page.ChangingText(0, y, Width, 24, "", key: "reply");
-        y += 28;
-        page.Button(0, y, 270, Text(isSure ? "companion-window-release-sure" : "companion-window-release"), OnRelease);
-        page.Button(282, y, 230, Text(hud.Visible ? "companion-window-hud-hide" : "companion-window-hud-show"), OnToggleHud);
+        page.Inset(0, y, Width, ExplanationHeight);
+        page.ChangingText(Space, y + 7, Width - 2 * Space, ExplanationHeight - 9, "", UiLook.Current.Muted, "explanation");
+        y += ExplanationHeight + FooterHeight - 32;
         page.Button(Width - 150, y, 150, Text("companion-window-done"), () => TryClose(), UiButtonKind.Primary);
     }
 
-    protected override void OnBuilt(UiPage page) => ShowMessage(reply.Text, !reply.Success, "reply");
-
-    /// <param name="areNeeds">From green to red. Otherwise in the colour of the window, because little is not bad there.</param>
-    private static void BuildBars(UiPage page, double x, double y, string title, IEnumerable<(string Key, int Value)> bars, bool areNeeds)
+    protected override void OnBuilt(UiPage page)
     {
-        y += page.Heading(x, y, Half, title);
-        foreach (var (key, value) in bars)
+        if (reply.Text != "") ShowMessage(reply.Text, !reply.Success, "explanation");
+        else Explain(Text("companion-window-explain-" + topic));
+    }
+
+    /// <summary>In the field at the bottom.</summary>
+    private void Explain(string text)
+    {
+        if (Page?.Get<GuiElementDynamicText>("explanation") is not { } line) return;
+        line.Font.Color = UiLook.Current.MutedColor;
+        line.SetNewText(text, forceRedraw: true);
+    }
+
+    /// <summary>What it needs now. Little is bad, so the bars go from green to red.</summary>
+    private void BuildNeeds(UiPage page, double y, CompanionInfo info)
+    {
+        const double height = 52;
+        foreach (var (key, value) in Needs.Select(trait => (trait.ToString().ToLowerInvariant(), info[trait])).Prepend(("health", info.Health)))
         {
-            page.Text(x, y, Column - 8, Text("companion-trait-" + key));
-            page.Bar(x + Column, y + 3, Half - Column - 54, value / 100.0, areNeeds ? HealthColor(value / 100.0) : null);
-            page.Text(x + Half - 50, y, 50, $"{value} %", align: EnumTextOrientation.Right);
-            page.Hint(x, y, Half, Row - 1, Text("companion-trait-" + key + "-hint"));
-            y += Row;
+            BuildBar(page, y, height, key, $"{value} %", value / 100.0, UiLook.HealthColor(value / 100.0));
+            y += height;
         }
     }
 
-    private void BuildChoice<T>(UiPage page, double x, double y, string name, T[] values, T value, CompanionAction action, string hint) where T : struct, Enum
+    /// <summary>What it learned, with the name of its level.</summary>
+    private void BuildSkills(UiPage page, double y, CompanionInfo info)
     {
-        page.Text(x, y + 6, Column - 8, Text("companion-window-" + name));
-        page.Hint(x, y, Column - 8, 30, hint);
-        page.DropDown(x + Column, y, Half - Column, values.Select(NumberOf).ToArray(), values.Select(one => Text($"companion-{name}-{one.ToString().ToLowerInvariant()}")).ToArray(), NumberOf(value),
-            number => Send(action, int.Parse(number)), name);
+        const double height = 39;
+        foreach (var trait in CompanionData.Learned)
+        {
+            int points = info[trait];
+            BuildBar(page, y, height, trait.ToString().ToLowerInvariant(), Text("companion-window-level", Text("companion-level-" + CompanionData.LevelOf(points)), points), points / 100.0, null, 170);
+            y += height;
+        }
     }
+
+    private void BuildBar(UiPage page, double y, double height, string key, string value, double share, double[]? color, double valueWidth = 90)
+    {
+        const double nameWidth = 180;
+        double middle = y + height / 2;
+        string hint = Text($"companion-trait-{key}-hint");
+        page.Row(4, y + 1, Width - 8, height - 2, () => Explain(hint));
+        page.Text(Space, middle - 10, nameWidth, Text("companion-trait-" + key), UiLook.Current.Name);
+        page.Bar(Space + nameWidth, middle - 7, Width - 2 * Space - nameWidth - valueWidth, share, color);
+        page.Text(Width - Space - valueWidth, middle - 10, valueWidth, value, align: EnumTextOrientation.Right);
+        page.Divider(Space, y + height - 1, Width - 2 * Space);
+    }
+
+    private void BuildSettings(UiPage page, double y, CompanionInfo info)
+    {
+        const double height = 53, control = 250, right = Width - Space - control;
+
+        // Name on the left with the explanation below, and on the right what the player changes.
+        double Row(string key, params object[] args)
+        {
+            string hint = Text($"companion-window-{key}-hint", args);
+            page.Row(4, y + 1, Width - 8, height - 2, () => Explain(hint));
+            page.Text(Space, y + 7, right - 2 * Space, Text("companion-window-" + key), UiLook.Current.Name);
+            page.Muted(Space, y + 27, right - 2 * Space, Text($"companion-window-{key}-about"));
+            page.Divider(Space, y + height - 1, Width - 2 * Space);
+            double middle = y + height / 2;
+            y += height;
+            return middle - 15;
+        }
+
+        double top = Row("name");
+        page.Input(right, top, control - 132, typedName, onTyped: text => typedName = text, key: "name");
+        page.Button(Width - Space - 124, top - 1, 124, Text("companion-window-rename"), () => Send(CompanionAction.Rename, text: typedName));
+
+        top = Row("lookfor");
+        AddChoice(page, right, top, control, "lookfor", Enum.GetValues<FindKind>(), info.LooksFor, CompanionAction.LookFor);
+
+        top = Row("share", CompanionModule.TrustToShare);
+        var sharing = Enum.GetValues<CompanionSharing>().Where(value => value != CompanionSharing.Guild || list.CanShareWithGuild).ToArray();
+        AddChoice(page, right, top, control, "share", sharing, info.Sharing, CompanionAction.Share);
+
+        top = Row("hud");
+        page.Button(right, top - 1, control - UiSwitch.Width - 12, Text("companion-window-hud-look"), adjustHud);
+        page.Switch(Width - Space - UiSwitch.Width, top + 15 - UiSwitch.Height / 2, hud.Visible, on => hud.Visible = on);
+
+        top = Row("release");
+        page.Button(right, top - 1, control, Text(isSure ? "companion-window-release-sure" : "companion-window-release-do"), OnRelease);
+    }
+
+    private void AddChoice<T>(UiPage page, double x, double y, double width, string name, T[] values, T value, CompanionAction action) where T : struct, Enum
+        => page.DropDown(x, y, width, values.Select(NumberOf).ToArray(), values.Select(one => Text($"companion-{name}-{one.ToString().ToLowerInvariant()}")).ToArray(), NumberOf(value), number => Send(action, int.Parse(number)), name);
 
     private static string NumberOf<T>(T value) where T : struct, Enum => Convert.ToInt32(value).ToString();
 
-    private static double[] HealthColor(double share) => [share > 0.5 ? 1.6 * (1 - share) : 0.8, share > 0.5 ? 0.7 : 1.4 * share, 0.2, 1];
+    // ---- Gear ----
+
+    /// <summary>The animal itself, if it is near enough to reach into its bag.</summary>
+    private CompanionBehavior? Reachable
+        => Selected is { Place: CompanionPlace.Near, EntityId: var id } && capi.World.GetEntityById(id) is { Alive: true } animal && animal.GetBehavior<CompanionBehavior>() is { Data.IsTame: true } companion && companion.Gear.IsInReach(capi.World.Player)
+            ? companion : null;
+
+    private object? VisibleGear() => topic != GearTopic ? null : looksInto == null ? "far" : looksInto.Gear.BagPlaces;
+
+    /// <summary>Opens the gear of the animal when the player looks at it, and closes it when not. The server does the same on its side.</summary>
+    private void LookInside()
+    {
+        var wanted = topic == GearTopic ? Reachable : null;
+        if (wanted != looksInto)
+        {
+            CloseGear();
+            if (wanted != null)
+            {
+                looksInto = wanted;
+                capi.World.Player.InventoryManager.OpenInventory(wanted.Gear.Inventory);
+                capi.Network.SendEntityPacket(wanted.entity.EntityId, CompanionBehavior.OpenGearPacket);
+            }
+        }
+        shownGear = VisibleGear();
+    }
+
+    private void CloseGear()
+    {
+        if (looksInto == null) return;
+        foreach (string key in new[] { "collar", "bag", "places" }) Page?.Get<GuiElementItemSlotGrid>(key)?.OnGuiClosed(capi);
+        ((Vintagestory.Common.PlayerInventoryManager)capi.World.Player.InventoryManager).CloseInventoryAndSync(looksInto.Gear.Inventory);
+        looksInto = null;
+    }
+
+    public override void OnGuiClosed()
+    {
+        CloseGear();
+        base.OnGuiClosed();
+    }
+
+    public override void OnRenderGUI(float dt)
+    {
+        base.OnRenderGUI(dt);
+        if (topic != GearTopic || (secondsToLook -= dt) > 0) return;
+        secondsToLook = 0.25f;
+        if (Reachable != looksInto || !Equals(shownGear, VisibleGear())) capi.Event.EnqueueMainThreadTask(() => { if (IsOpened()) Rebuild(); }, "trkscompanions-gear");
+    }
+
+    private void BuildGear(UiPage page, double y, CompanionInfo info)
+    {
+        double inner = Width - 2 * Space;
+        if (looksInto == null)
+        {
+            page.Text(Space, y + 12, inner, Text(info.Place == CompanionPlace.InPack ? "companion-gear-inpack" : "companion-gear-far", info.Name));
+            return;
+        }
+
+        const double height = 76, textLeft = Space + 66;
+        int places = looksInto.Gear.BagPlaces;
+        void Row(string key, int slot, string about)
+        {
+            string hint = Text($"companion-gear-{key}-hint");
+            page.Row(4, y + 1, Width - 8, height - 2, () => Explain(hint));
+            AddSlots(page, Space, y + 12, 1, [slot], key);
+            page.Text(textLeft, y + 16, inner - 66, Text("companion-gear-" + key), UiLook.Current.Name);
+            page.Muted(textLeft, y + 37, inner - 66, about);
+            page.Divider(Space, y + height - 1, inner);
+            y += height;
+        }
+
+        Row("collar", CompanionGear.CollarSlot, Text("companion-gear-collar-about"));
+        Row("bag", CompanionGear.BagSlot, Text(looksInto.Species.IsYoung ? "companion-gear-bag-young" : looksInto.Species.Size == AnimalSize.Small ? "companion-gear-bag-small" : "companion-gear-bag-about", places));
+        if (places == 0) return;
+        page.Text(Space, y + 12, inner, Text("companion-gear-content"), UiLook.Current.Name);
+        AddSlots(page, Space, y + 38, CompanionGear.MaxBagPlaces, Enumerable.Range(CompanionGear.FirstBagPlace, places).ToArray(), "places");
+    }
+
+    private void AddSlots(UiPage page, double x, double y, int columns, int[] slots, string key)
+    {
+        const double size = 51;
+        long animal = looksInto!.entity.EntityId;
+        page.Add(new GuiElementItemSlotGrid(capi, looksInto.Gear.Inventory, packet => capi.Network.SendEntityPacketWithOffset(animal, 0, packet), columns, slots, page.At(x, y, columns * size, size)), key, true);
+    }
+
+    // ---- What the player does ----
 
     /// <summary>For the comma or the point in numbers. Not every language code of the game is known to .NET.</summary>
     private static CultureInfo CultureOf(string language)
@@ -171,12 +351,6 @@ public class CompanionDialog : UiWindow
     }
 
     private void Send(CompanionAction action, int value = 0, string text = "") => send(new CompanionRequest { Action = action, Id = selected, Value = value, Text = text });
-
-    private void OnToggleHud()
-    {
-        hud.Visible = !hud.Visible;
-        Rebuild();
-    }
 
     /// <summary>The second click counts, because it cannot be taken back.</summary>
     private void OnRelease()

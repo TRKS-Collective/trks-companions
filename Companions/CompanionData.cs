@@ -129,7 +129,26 @@ public class CompanionData
     /// <summary>The middle of the area where it stays or stands guard.</summary>
     public BlockPos? Post { get => GetPlace("post"); set => SetPlace("post", value); }
 
+    /// <summary>When its owner last gave an order from which it learned obedience.</summary>
+    public double LastOrder { get => Tree?.GetDouble("lastOrder", -1000) ?? -1000; set => Set(tree => tree.SetDouble("lastOrder", value)); }
+
+    /// <summary>When it last learned something from fetching a stick.</summary>
+    public double LastPlayed { get => Tree?.GetDouble("lastPlayed", -1000) ?? -1000; set => Set(tree => tree.SetDouble("lastPlayed", value)); }
+
     // ---- Traits ----
+
+    /// <summary>What grows over time. The others are needs.</summary>
+    public static readonly Trait[] Learned = [Trait.Trust, Trait.Obedience, Trait.Social, Trait.Strength, Trait.Instinct, Trait.Endurance, Trait.Agility, Trait.Sense];
+
+    /// <summary>From how many points on it has the next level. The names are companion-level-0 to companion-level-5.</summary>
+    private static readonly int[] LevelsFrom = [0, 20, 40, 60, 80, 95];
+
+    public static int LevelOf(double points) => Array.FindLastIndex(LevelsFrom, from => points >= from);
+
+    /// <summary>The highest level it ever had in something, so losing and regaining a few points is no new success. Null for animals from before there were levels.</summary>
+    public int? BestLevel(Trait trait) => Tree?.TryGetInt("best" + trait);
+
+    public void SetBestLevel(Trait trait, int level) => Entry().SetInt("best" + trait, level);
 
     public float this[Trait trait]
     {
@@ -150,6 +169,15 @@ public class CompanionData
         if (Tree == null) return;
         other.WatchedAttributes[TreeName] = Tree.Clone();
         other.WatchedAttributes.MarkPathDirty(TreeName);
+    }
+
+    /// <summary>What it can already when it is tamed, or when it comes from a version without levels, is nothing to celebrate.</summary>
+    public void RememberLevels(bool onlyMissing)
+    {
+        foreach (var trait in Learned)
+        {
+            if (!onlyMissing || BestLevel(trait) == null) SetBestLevel(trait, LevelOf(this[trait]));
+        }
     }
 
     /// <summary>Makes a wild animal of it again.</summary>

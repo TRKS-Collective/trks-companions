@@ -1,0 +1,21 @@
+{
+	// Bags for companions. trksGear: how many things fit in, and the smallest animal that can wear it (small, medium, large).
+	// A large bag only needs a new size here with six places and its model, there is no animal for it yet.
+	code: "bag",
+	variantgroups: [{ code: "size", states: ["small"] }],
+	shape: { base: "trkscompanions:item/smallbag" },
+	attributes: {
+		trksGear: { place: "bag", places: 3, minSize: "medium" },
+		attachableToEntity: {
+			categoryCode: "trkscompanionbag",
+			texturePrefixCode: "trksbag-{size}-",
+			attachedShapeBySlotCode: { "wolf": { base: "trkscompanions:entity/smallbag-wolf" } }
+		}
+	},
+	creativeinventory: { "general": ["*"], "items": ["*"], "trks": ["*"] },
+	maxstacksize: 1,
+	materialDensity: 400,
+	guiTransform: { rotation: { x: -25, y: 35, z: 0 }, origin: { x: 0.5, y: 0.14, z: 0.5 }, scale: 1.9 },
+	tpHandTransform: { translation: { x: -0.6, y: -0.2, z: -0.5 }, origin: { x: 0.5, y: 0, z: 0.5 }, scale: 0.6 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3 }
+}

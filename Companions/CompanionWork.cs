@@ -19,7 +19,9 @@ public enum WorkKind
     /// <summary>Kills a wild animal and leaves it for its owner.</summary>
     Hunt = 4,
     /// <summary>Brings one thing that its owner pointed at.</summary>
-    Fetch = 5
+    Fetch = 5,
+    /// <summary>Runs after a stick that its owner threw.</summary>
+    Play = 6
 }
 
 /// <summary>
@@ -30,7 +32,7 @@ public class CompanionWork
 {
     public const float EnergyNeeded = 15;
 
-    private const int MaxSeconds = 300, WaitAtFindMs = 60000, MaxRounds = 8, MaxPreys = 3, Spots = 3;
+    private const int MaxSeconds = 300, WaitAtFindMs = 60000, MaxRounds = 8, MaxStored = 40, MaxPreys = 3, Spots = 3, FlyingMs = 4000;
     private const double DigRadius = 8, HoursUntilDugAgain = 24;
     private const int PreyRadius = 32, MoreOfTheSameRadius = 10;
 
@@ -49,7 +51,7 @@ public class CompanionWork
     private Find? find;
     private FindKind lookFor;
     private long startedMs;
-    private int rounds, failures;
+    private int rounds, failures, stored;
 
     public CompanionWork(CompanionBehavior companion, EntityAgent animal)
     {
@@ -97,6 +99,12 @@ public class CompanionWork
         find = thing;
     }
 
+    public void Play(EntityItem stick)
+    {
+        Begin(WorkKind.Play);
+        find = new Find(FindKind.Anything, stick, null, Find.NameKeyOf(stick.Itemstack!.Collectible));
+    }
+
     private void Begin(WorkKind kind)
     {
         Stop();
@@ -111,7 +119,7 @@ public class CompanionWork
         Kind = WorkKind.None;
         Prey = null;
         find = null;
-        rounds = failures = 0;
+        rounds = failures = stored = 0;
         unreachable.Clear();
     }
 
@@ -143,7 +151,7 @@ public class CompanionWork
             WorkKind.Gather => GatherGoal(owner),
             WorkKind.Dig => DigGoal(),
             WorkKind.Hunt => NextPrey(),
-            WorkKind.Fetch => FetchGoal(),
+            WorkKind.Fetch or WorkKind.Play => FetchGoal(),
             _ => null
         };
     }
@@ -188,31 +196,44 @@ public class CompanionWork
     {
         bool IsPossible(Vec3d place) => !unreachable.Contains(place.AsBlockPos);
         var carried = Data.Carried;
-        if (carried == null && rounds >= MaxRounds) return End("companion-work-gathered", Trait.Sense);
+        if (carried == null && (rounds >= MaxRounds || stored >= MaxStored)) return End(stored > 0 ? "companion-work-gathered-bag" : "companion-work-gathered", Trait.Sense);
         var next = companion.Senses.NearestToCarry(carried != null ? MoreOfTheSameRadius : companion.Senses.Radius, owner, carried, IsPossible);
         if (next != null) return PickUpGoal(next, () => unreachable.Add((next.Entity?.Pos.XYZ ?? next.Block!.ToVec3d()).AsBlockPos));
         if (carried != null) return companion.Mind.DeliverGoal();
-        return End(rounds > 0 ? "companion-work-gathered" : "companion-work-nothing", Trait.Sense);
+        return End(stored > 0 ? "companion-work-gathered-bag" : rounds > 0 ? "companion-work-gathered" : "companion-work-nothing", Trait.Sense);
     }
 
     private Goal? FetchGoal()
     {
         if (find == null) return null;
-        return PickUpGoal(find, () => End("companion-work-noway"), once: true);
+        if (find.Entity is { Alive: false })
+        {
+            Stop(); // Somebody else took it.
+            return null;
+        }
+        if (Kind != WorkKind.Play) return PickUpGoal(find, () => End("companion-work-noway"), once: true);
+
+        // It watches the stick fly and runs when it comes down. There is no way to something in the air.
+        if (find.Entity is { OnGround: false, Swimming: false } && world.ElapsedMilliseconds - startedMs < FlyingMs) return null;
+        return PickUpGoal(find, () => { if (++failures >= 4) End("companion-work-noway"); }, once: true);
     }
 
     private Goal PickUpGoal(Find thing, Action failed, bool once = false) => new(() => thing.Entity is { Alive: false } ? null : thing.Place, 1.8)
     {
         Fast = true,
         Animation = companion.Species.EatAnimation,
-        Seconds = 1,
+        Seconds = Kind == WorkKind.Play ? 0.4 : 1,
         Done = () =>
         {
             var carried = Data.Carried;
             int room = companion.Species.Carry - (carried?.StackSize ?? 0);
             if (companion.Senses.Take(thing, room) is { } taken)
             {
-                if (carried == null)
+                if (carried == null && Kind == WorkKind.Gather && companion.Gear.Store(taken))
+                {
+                    stored++;
+                }
+                else if (carried == null)
                 {
                     rounds++;
                     Data.Carried = taken;
@@ -224,7 +245,7 @@ public class CompanionWork
                 }
                 companion.Learn(Trait.Endurance, 0.3);
             }
-            if (once) Stop();
+            if (once && !(Kind == WorkKind.Play && Data.Carried != null)) Stop(); // Playing ends when the stick is back.
         },
         Failed = failed
     };

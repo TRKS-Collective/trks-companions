@@ -71,7 +71,12 @@ public class CompanionMind
     {
         if (!Module.IsOn) return null;
         if (!Data.IsTame) return LureGoal();
-        if (Data.IsBadlyHurt) return null;
+        if (Data.IsBadlyHurt || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
+        if (EnjoyGoal() is { } enjoys) return enjoys;
+        if (companion.Leash.Middle != null)
+        {
+            return companion.Leash.Goal() ?? WithinLeash(DeliverGoal()) ?? WithinLeash(DrinkGoal()) ?? WithinLeash(EatGoal()) ?? WithinLeash(SleepGoal()) ?? WithinLeash(StrollGoal());
+        }
 
         // While it works, only the work counts. A find in its mouth comes first.
         if (companion.Work.IsActive)
@@ -80,6 +85,29 @@ public class CompanionMind
             if (work != null || companion.Work.IsActive) return work;
         }
         return DeliverGoal() ?? FollowGoal() ?? BackToPostGoal() ?? DrinkGoal() ?? EatGoal() ?? SleepGoal() ?? StrollGoal();
+    }
+
+    // ---- On the leash ----
+
+    /// <summary>Only what it can reach without pulling the rope.</summary>
+    private Goal? WithinLeash(Goal? goal) => goal?.Place() is { } place && IsInReach(place) ? goal : null;
+
+    private bool IsInReach(Vec3d place) => companion.Leash.Middle is not { } middle || middle.DistanceTo(place) <= CompanionLeash.Radius;
+
+    // ---- Being petted ----
+
+    private long enjoysUntilMs;
+
+    public void EnjoyFor(double seconds)
+    {
+        enjoysUntilMs = world.ElapsedMilliseconds + (long)(seconds * 1000);
+        companion.StopWalking();
+    }
+
+    private Goal? EnjoyGoal()
+    {
+        double seconds = (enjoysUntilMs - world.ElapsedMilliseconds) / 1000.0;
+        return seconds <= 0 || Target != null ? null : new Goal(() => animal.Pos.XYZ, 2) { Animation = companion.Species.PetAnimation, Seconds = seconds };
     }
 
     /// <summary>A wild animal comes for food that lies on the ground.</summary>
@@ -199,7 +227,7 @@ public class CompanionMind
         if (Data[Trait.Energy] >= tiredBelow || !MayLookAfterItself) return null;
 
         Vec3d here = animal.Pos.XYZ;
-        Vec3d place = companion.BedPlace is { } bed && bed.DistanceTo(here) < BedRadius && !IsFollowing && IsTimeFor("bed") ? bed : here;
+        Vec3d place = companion.BedPlace is { } bed && bed.DistanceTo(here) < BedRadius && !IsFollowing && IsTimeFor("bed") && IsInReach(bed) ? bed : here;
         return new Goal(() => place, 1)
         {
             Animation = companion.Species.SleepAnimation,
@@ -215,7 +243,7 @@ public class CompanionMind
     {
         if (world.ElapsedMilliseconds < nextStrollMs || Place() is not { } middle) return null;
         nextStrollMs = world.ElapsedMilliseconds + 5000 + random.Next(12000);
-        if (IsFollowing && (Owner == null || !IsOwnerResting(Owner))) return null;
+        if (IsFollowing && companion.Leash.Middle == null && (Owner == null || !IsOwnerResting(Owner))) return null;
 
         if (companion.Mates(12).FirstOrDefault(other => other.entity.Pos.DistanceTo(animal.Pos) > 3) is { } mate && random.NextDouble() < 0.2 + Data[Trait.Social] / 200)
         {
@@ -235,7 +263,7 @@ public class CompanionMind
     }
 
     /// <summary>How far it strolls from the middle of its area.</summary>
-    private double StrollRadius => Data.Order switch
+    private double StrollRadius => companion.Leash.Middle != null ? 2.5 : Data.Order switch
     {
         CompanionOrder.Follow => 5,
         CompanionOrder.Stay => 2.5,
@@ -244,7 +272,7 @@ public class CompanionMind
     };
 
     /// <summary>The middle of the area it lives in at the moment.</summary>
-    private Vec3d? Place() => Data.Order switch
+    private Vec3d? Place() => companion.Leash.Middle ?? Data.Order switch
     {
         CompanionOrder.Follow => Owner is { } owner && owner.Pos.DistanceTo(animal.Pos) < CatchUpTo ? owner.Pos.XYZ : null,
         CompanionOrder.Home => companion.BedPlace ?? Middle(Data.Post),
@@ -256,9 +284,9 @@ public class CompanionMind
     private bool IsOwnerResting(EntityPlayer owner) => !owner.Controls.TriesToMove && !owner.Controls.IsFlying;
 
     /// <summary>Eating, drinking and sleeping wait while the owner is on the move.</summary>
-    private bool MayLookAfterItself => !IsFollowing || Owner is not { } owner || IsOwnerResting(owner);
+    private bool MayLookAfterItself => !IsFollowing || companion.Leash.IsTied || Owner is not { } owner || IsOwnerResting(owner);
 
-    private bool OwnerLeaves() => IsFollowing && Owner is { } owner && animal.Pos.DistanceTo(owner.Pos) > 10;
+    private bool OwnerLeaves() => IsFollowing && !companion.Leash.IsTied && Owner is { } owner && animal.Pos.DistanceTo(owner.Pos) > 10;
 
     private bool IsSolid(BlockPos place) => world.BlockAccessor.GetBlock(place).SideSolid[BlockFacing.UP.Index];
 
@@ -304,7 +332,7 @@ public class CompanionMind
         if (NearestThreat() is { } threat)
         {
             Module.WarnAbout(companion, threat);
-            if (isStrongEnough)
+            if (isStrongEnough && IsInReach(threat.Pos.XYZ))
             {
                 Target = threat;
                 isHunting = false;
@@ -312,7 +340,7 @@ public class CompanionMind
             return;
         }
         if (Target != null) TirePrey(Target);
-        else if (isStrongEnough && !companion.Work.IsActive) LookForPrey();
+        else if (isStrongEnough && !companion.Work.IsActive && companion.Leash.Middle == null) LookForPrey();
     }
 
     public void HurtBy(Entity? other)
@@ -326,6 +354,7 @@ public class CompanionMind
 
     private bool IsTooFar(Entity other)
     {
+        if (companion.Leash.Middle != null) return !IsInReach(other.Pos.XYZ);
         Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : Middle(Data.Post)) ?? animal.Pos.XYZ;
         double allowed = Data.Order == CompanionOrder.Guard ? companion.GuardRadius : AlertRadius;
         return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : allowed + 12) && !IsOnGuardedClaim(other);
@@ -388,7 +417,7 @@ public class CompanionMind
     /// <summary>The game asks this before each task of the animal starts.</summary>
     public bool Allows(IAiTask task)
     {
-        if (task is CompanionWalk or CompanionChase or CompanionBite) return true;
+        if (task is CompanionWalk or CompanionChase or CompanionBite) return !Data.IsTame || !companion.Gear.IsOpen || task is CompanionBite;
         if (!Data.IsTame)
         {
             // Wild animals live as always, but a calm one leaves players alone.
@@ -403,7 +432,7 @@ public class CompanionMind
 
         // The game lets animals sleep for a whole day. Ours sleep when they are tired.
         bool sleeps = task is AiTaskIdle { animMeta.Code: "sleep" };
-        return HarmlessTasks.Contains(code) && !sleeps && Target == null;
+        return HarmlessTasks.Contains(code) && !sleeps && Target == null && world.ElapsedMilliseconds > enjoysUntilMs;
     }
 
     private bool LeavesPlayersAlone(IAiTask task)

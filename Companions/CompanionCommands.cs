@@ -15,7 +15,7 @@ public class CompanionCommands
 {
     public const string Command = "companion";
 
-    private static readonly string[] Orders = ["follow", "stay", "guard", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "stop"];
+    private static readonly string[] Orders = ["follow", "stay", "guard", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "stop", "carry"];
     private static readonly string[] Words = ["list", .. Orders, "name", "share", "release"];
     private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore"];
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];
@@ -133,6 +133,7 @@ public class CompanionCommands
     {
         { HurtHours: > 0 } => "hurt",
         { Place: CompanionPlace.InTrap } => "trap",
+        { Place: CompanionPlace.InPack } => "pack",
         { Place: CompanionPlace.Away } => "away",
         { Work: not WorkKind.None } => "work-" + info.Work.ToString().ToLowerInvariant(),
         _ => info.Order.ToString().ToLowerInvariant()

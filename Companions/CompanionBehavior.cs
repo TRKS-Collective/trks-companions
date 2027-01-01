@@ -40,6 +40,9 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>It leaves dung after it ate this much, in points of the food bar.</summary>
     private const float DungAfter = 70;
 
+    /// <summary>An order teaches something again after this time.</summary>
+    private const double HoursBetweenLessons = 0.25;
+
     private const int OwnFindEveryMs = 10 * 60 * 1000;
 
     private EntityBehaviorHealth? health;
@@ -51,6 +54,7 @@ public class CompanionBehavior : EntityBehavior
     private Vec3d? lastPlace;
     private long nextOwnFindMs;
     private bool grewUp;
+    private long untiedMs = -1000, pettedMs = -10000;
 
     public CompanionBehavior(Entity entity) : base(entity)
     {
@@ -74,6 +78,11 @@ public class CompanionBehavior : EntityBehavior
 
     public override string PropertyName() => Code;
 
+    /// <summary>What it wears and carries. On both sides.</summary>
+    public CompanionGear Gear { get; private set; } = null!; // set in Initialize
+
+    public CompanionLeash Leash { get; private set; } = null!; // only on the server
+
     private double Now => entity.World.Calendar.TotalHours;
 
     private bool IsServer => entity.World.Side == EnumAppSide.Server;
@@ -84,6 +93,8 @@ public class CompanionBehavior : EntityBehavior
     {
         base.Initialize(properties, attributes);
         Species = new Species(attributes, properties.Attributes);
+        Gear = new CompanionGear(entity, Species.Size);
+        if (!IsServer) entity.WatchedAttributes.RegisterModifiedListener(CompanionGear.TreeName, OnGearChanged);
     }
 
     public override void AfterInitialized(bool onFirstSpawn)
@@ -96,6 +107,7 @@ public class CompanionBehavior : EntityBehavior
         Mind = new CompanionMind(this, animal);
         Senses = new CompanionSenses(this, animal);
         Work = new CompanionWork(this, animal);
+        Leash = new CompanionLeash(this, animal);
         nextOwnFindMs = entity.World.ElapsedMilliseconds + entity.World.Rand.Next(OwnFindEveryMs);
         health = entity.GetBehavior<EntityBehaviorHealth>();
         if (health != null) health.onDamaged += OnDamaged;
@@ -115,8 +127,16 @@ public class CompanionBehavior : EntityBehavior
         lastGameFood = GameFood;
 
         if (!Data.IsTame) return;
-        if (Module.WasReleased(Data.Id)) Data.Clear();
-        else Module.Add(this);
+        if (Module.WasReleased(Data.Id))
+        {
+            Data.Clear();
+
+            // The world around it has to be there first.
+            entity.World.RegisterCallback(_ => { if (entity.Alive) Gear.DropAll(); }, 1000);
+            return;
+        }
+        Data.RememberLevels(onlyMissing: true);
+        Module.Add(this);
     }
 
     private void AddTask(IAiTask task)
@@ -134,7 +154,7 @@ public class CompanionBehavior : EntityBehavior
     public override void OnEntityDeath(DamageSource source)
     {
         base.OnEntityDeath(source);
-        if (Module != null) DropCarried();
+        if (Module != null) DropEverything();
         if (Module != null && Data.IsTame) Module.OnDeath(this);
     }
 
@@ -143,6 +163,7 @@ public class CompanionBehavior : EntityBehavior
     {
         if (!Data.IsTame && Data.Taming <= 0) return;
         Data.CopyTo(adult);
+        Gear.CopyTo(adult);
         grewUp = true;
         if (Data.IsTame) Module?.OnGrownUp(this);
     }
@@ -157,6 +178,8 @@ public class CompanionBehavior : EntityBehavior
             secondsToLook = 1;
             Mind.LookAround();
             StopForbiddenTasks();
+            Leash.Check();
+            Gear.CloseForFarPlayers();
             if (Data.IsTame || Data.Taming > 0) KeepInWorld();
             if (arriveHomeMs > 0 && entity.World.ElapsedMilliseconds > arriveHomeMs) ArriveHome();
         }
@@ -300,7 +323,13 @@ public class CompanionBehavior : EntityBehavior
         Module.ReportFind(this, find, isQuiet: true);
     }
 
-    public void DropCarried()
+    public void DropEverything()
+    {
+        DropCarried();
+        Gear.DropAll();
+    }
+
+    private void DropCarried()
     {
         if (Data.Carried is not { } carried) return;
         Data.Carried = null;
@@ -309,11 +338,17 @@ public class CompanionBehavior : EntityBehavior
 
     // ---- Learning and what it brings ----
 
-    /// <summary>With more trust it learns faster. A confused animal learns nothing.</summary>
+    /// <summary>With more trust it learns faster, and everything it can already makes the next step harder. A confused animal learns nothing.</summary>
     public void Learn(Trait trait, double points)
     {
         if (Data[Trait.Stability] < 25) return;
-        Data[trait] += (float)(points * (0.5 + Data[Trait.Trust] / 100) * (trait == Trait.Trust ? 1 + 0.3 * Nourished : 1));
+        double ease = 1 / (1 + Data[trait] / 25);
+        Data[trait] += (float)(points * ease * (0.5 + Data[Trait.Trust] / 100) * (trait == Trait.Trust ? 1 + 0.3 * Nourished : 1) * Module!.Config.LearningSpeed);
+
+        int level = CompanionData.LevelOf(Data[trait]);
+        if (level <= (Data.BestLevel(trait) ?? 0)) return;
+        Data.SetBestLevel(trait, level);
+        Module.OnLevel(this, trait, level);
     }
 
     /// <summary>How fast it gets tired: up to 40 % slower with endurance, up to 25 % slower with good food.</summary>
@@ -339,8 +374,15 @@ public class CompanionBehavior : EntityBehavior
         double refuses = (100 - Data[Trait.Obedience]) * 0.003;
         if (Data[Trait.Stability] < 25) refuses += 0.3;
         if (Data[Trait.Energy] < 10) refuses += 0.2;
+        if (Gear.Collar != null) refuses -= 0.05;
         bool obeys = entity.World.Rand.NextDouble() >= refuses;
-        Learn(Trait.Obedience, obeys ? 0.8 : 0.3);
+
+        // Clicking the same order again and again teaches nothing.
+        if (Now - Data.LastOrder >= HoursBetweenLessons)
+        {
+            Data.LastOrder = Now;
+            Learn(Trait.Obedience, (obeys ? 1.6 : 0.6) * (Gear.Collar != null ? 1.25 : 1));
+        }
         return obeys;
     }
 
@@ -413,12 +455,16 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>Its owner was just teleported and it follows in a moment. Until then it is far away, but not left behind.</summary>
     public bool IsTravelling { get; set; }
 
+    /// <summary>Right before its owner puts it into the pet backpack. The game only knows that it was picked up.</summary>
+    public bool IsGettingIntoPack { get; set; }
+
     public bool IsJumping => entity.Teleporting || IsTravelling;
 
     /// <summary>The owner lets it go. It stays calm for a day, then it is a wild animal like any other.</summary>
     public void SetFree()
     {
-        DropCarried();
+        Leash.Untie();
+        DropEverything();
         Work.Stop();
         Data.Clear();
         Data.CalmUntil = Now + 24;
@@ -466,7 +512,7 @@ public class CompanionBehavior : EntityBehavior
     public void Drink(BlockEntityBowl? bowl)
     {
         if (bowl == null) Data[Trait.Water] = 100;
-        while (Data[Trait.Water] < 85 && bowl?.TakeWater() == true) Data[Trait.Water] += 25;
+        while (Data[Trait.Water] < 85 && bowl?.TakeWater() == true) Data[Trait.Water] += DrinkingWater.PointsPerPortion;
     }
 
     public BlockEntityBowl? NearestBowl(double radius, System.Func<BlockEntityBowl, bool> matches)
@@ -527,7 +573,12 @@ public class CompanionBehavior : EntityBehavior
         Module.OnBadlyHurt(this);
 
         // Its owner carries it home, so to speak. Without a sleeping place it lies where it is.
-        entity.World.RegisterCallback(_ => { if (entity.Alive && Data.IsBadlyHurt && BedPlace is { } bed) JumpTo(bed); }, 4000);
+        entity.World.RegisterCallback(_ =>
+        {
+            if (!entity.Alive || !Data.IsBadlyHurt || BedPlace is not { } bed) return;
+            Leash.Untie();
+            JumpTo(bed);
+        }, 4000);
     }
 
     private void LieDown() => entity.AnimManager.StartAnimation(new AnimationMetaData { Code = Species.SleepAnimation, Animation = Species.SleepAnimation, Weight = 10, EaseInSpeed = 4, EaseOutSpeed = 4 }.Init());
@@ -544,30 +595,139 @@ public class CompanionBehavior : EntityBehavior
 
     // ---- The hand of the player ----
 
+    /// <summary>The click was for the rope, so it is no petting.</summary>
+    public void WasUntied() => untiedMs = entity.World.ElapsedMilliseconds;
+
     public override void OnInteract(EntityAgent byEntity, ItemSlot slot, Vec3d hitPosition, EnumInteractMode mode, ref EnumHandling handled)
     {
-        if (mode != EnumInteractMode.Interact || !entity.Alive || byEntity is not EntityPlayer { Player: { } player }) return;
-        bool isFood = Species.Eats(slot.Itemstack);
-        bool isPetting = slot.Empty && Data.IsTame;
-        if (!isFood && !isPetting) return;
+        if (mode != EnumInteractMode.Interact || !entity.Alive || byEntity is not EntityPlayer { Player: { } player } person) return;
+        bool isFood = Species.Eats(slot.Itemstack), isOwner = Data.IsTame && Data.OwnerUid == player.PlayerUID;
+        if (!isFood && !Data.IsTame) return;
 
         // So the player does not start to eat it instead.
         handled = EnumHandling.PreventSubsequent;
-        if (Module == null || player is not IServerPlayer feeder) return;
+        if (entity.World.ElapsedMilliseconds - untiedMs < 100) return;
+        var bucket = slot.Itemstack?.Collectible as BlockLiquidContainerBase;
+        bool isWater = bucket != null && DrinkingWater.IsWater(bucket.GetContent(slot.Itemstack!)), isGear = GearInfo.Of(slot.Itemstack).Place != GearPlace.None, opensGear = isOwner && slot.Empty && person.Controls.ShiftKey;
+        if (Module == null)
+        {
+            // On the client: the window and the moving hand. Everything else comes back from the server.
+            if (opensGear) entity.Api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.ShowGear(Data.Id);
+            else if (!isFood && !isGear && !isWater && Data.Carried == null && !Data.IsBadlyHurt) MoveHand(person);
+            return;
+        }
+        if (player is not IServerPlayer feeder || opensGear) return;
         if (isFood) Module.Feed(feeder, this, slot);
-        else if (Data.Carried != null && feeder.PlayerUID == Data.OwnerUid) Module.HandOver(this);
-        else Module.Pet(feeder, this);
+        else if (isWater) Module.GiveWater(feeder, this, slot, bucket!);
+        else if (isGear) Module.PutOn(feeder, this, slot);
+        else if (Data.Carried != null && isOwner) Module.HandOver(this);
+        else
+        {
+            var (success, text) = Module.Pet(feeder, this);
+            Module.Say(feeder, success, text);
+        }
+    }
+
+    /// <summary>The game has a movement for petting. It knows one for large and one for small animals.</summary>
+    private void MoveHand(EntityPlayer person)
+    {
+        if (entity.World.ElapsedMilliseconds - pettedMs < CompanionModule.PetEveryMs) return;
+        pettedMs = entity.World.ElapsedMilliseconds;
+        string animation = entity.SelectionBox.Y2 > 0.8 ? "petlarge" : "petsmall";
+        person.StartAnimation(animation);
+        entity.World.RegisterCallback(_ => person.StopAnimation(animation), 1400);
     }
 
     public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection selection, IClientPlayer player, ref EnumHandling handled)
     {
         if (!entity.Alive) return [];
-        var foods = ObjectCacheUtil.GetOrCreate(entity.Api, "trkscompanions-food-" + Species.Kind, () => world.Collectibles
-            .Where(item => item.Code != null && item.CreativeInventoryTabs is { Length: > 0 }).Select(item => new ItemStack(item)).Where(Species.Eats).ToArray());
-        var feed = new WorldInteraction { ActionLangCode = TrksCompanionsModSystem.LangDomain + (Data.IsTame ? ":companion-help-feed" : ":companion-help-tame"), MouseButton = EnumMouseButton.Right, Itemstacks = foods };
-        if (!Data.IsTame) return [feed];
-        return [feed, new() { ActionLangCode = TrksCompanionsModSystem.LangDomain + ":companion-help-pet", MouseButton = EnumMouseButton.Right, RequireFreeHand = true }];
+        WorldInteraction Help(string key, ItemStack[]? items = null, string? hotkey = null) => new() { ActionLangCode = $"{TrksCompanionsModSystem.LangDomain}:companion-help-{key}", MouseButton = EnumMouseButton.Right, Itemstacks = items, HotKeyCode = hotkey };
+
+        var foods = ObjectCacheUtil.GetOrCreate(entity.Api, "trkscompanions-food-" + Species.Kind, () => AllItems(world).Where(Species.Eats).ToArray());
+        if (!Data.IsTame) return [Help("tame", foods)];
+        if (Data.OwnerUid != player.PlayerUID) return [Help("feed", foods), Help("pet")];
+        var gear = ObjectCacheUtil.GetOrCreate(entity.Api, "trkscompanions-gear-" + Species.Size, () => AllItems(world).Where(stack => GearInfo.Of(stack) is { Place: not GearPlace.None } info && Species.Size >= info.MinSize).ToArray());
+        return [Help("feed", foods), Help(Data.Carried != null ? "take" : CompanionLeash.IsOn(entity) ? "untie" : "pet"), Help("gear", hotkey: "shift"), Help("puton", gear)];
     }
+
+    private static IEnumerable<ItemStack> AllItems(IClientWorldAccessor world)
+        => world.Collectibles.Where(item => item.Code != null && item.CreativeInventoryTabs is { Length: > 0 }).Select(item => new ItemStack(item));
+
+    /// <summary>It holds still and enjoys it, but not while it has something better to do.</summary>
+    public void Enjoy(int packet)
+    {
+        ShowAround(packet);
+        if (Mind.Target == null && !Work.IsActive && walk?.IsAsleep != true) Mind.EnjoyFor(2.5);
+    }
+
+    // ---- Hearts and sparkles ----
+
+    public const int HeartPacket = 2001, LevelPacket = 2002;
+
+    /// <summary>All players nearby see it.</summary>
+    public void ShowAround(int packet) => (entity.Api as ICoreServerAPI)?.Network.BroadcastEntityPacket(entity.EntityId, packet);
+
+    public override void OnReceivedServerPacket(int packetId, SerializedData data, ref EnumHandling handled)
+    {
+        if (packetId is not (HeartPacket or LevelPacket) || entity.Api is not ICoreClientAPI client) return;
+        handled = EnumHandling.PreventSubsequent;
+        if (packetId == HeartPacket) CompanionParticles.Heart(client, entity);
+        else CompanionParticles.Sparkles(client, entity);
+    }
+
+    // ---- What is on it ----
+
+    /// <summary>The first packets belong to the clicks on the places, see InventoryNetworkUtil in the game.</summary>
+    public const int OpenGearPacket = 1100;
+
+    public override void OnReceivedClientPacket(IServerPlayer player, int packetId, SerializedData data, ref EnumHandling handled, ref Entity.CachedAccessPerms perms)
+    {
+        if (Module == null || (packetId >= 1000 && packetId != OpenGearPacket)) return;
+        bool mayUse = Module.IsOn && entity.Alive && Data.IsTame && player.PlayerUID == Data.OwnerUid && Gear.IsInReach(player);
+        if (packetId == OpenGearPacket)
+        {
+            handled = EnumHandling.PreventSubsequent;
+            if (mayUse) player.InventoryManager.OpenInventory(Gear.Inventory);
+        }
+        else if (Gear.Inventory.HasOpened(player))
+        {
+            handled = EnumHandling.PreventSubsequent;
+            if (mayUse) Gear.Inventory.InvNetworkUtil.HandleClientPacket(player, packetId, data);
+        }
+    }
+
+    private void OnGearChanged()
+    {
+        Gear.Load();
+        entity.MarkShapeModified();
+    }
+
+    /// <summary>Draws the collar and the bag onto the animal.</summary>
+    public override void OnTesselation(ref Shape shape, string pathForLogging, ref bool shapeIsCloned, ref string[]? willDeleteElements)
+    {
+        if (entity.Api is not ICoreClientAPI client) return;
+        foreach (var stack in new[] { Gear.Collar, Gear.Bag })
+        {
+            if (stack == null || IAttachableToEntity.FromCollectible(stack.Collectible) is not { } gear || gear.GetAttachedShape(stack, entity, Species.Model) == null) continue;
+            if (!shapeIsCloned)
+            {
+                shape = shape.Clone();
+                shapeIsCloned = true;
+            }
+            shape = EntityBehaviorContainer.addGearToShape(client, entity, client.EntityTextureAtlas, shape, stack, gear, Species.Model, pathForLogging, ref willDeleteElements, entity.Properties.Client.Textures);
+        }
+    }
+
+    // ---- Playing ----
+
+    private const double PlayDistance = 20;
+
+    /// <summary>The nearest own companion that would run after a stick. Works on both sides.</summary>
+    public static CompanionBehavior? NearestPlayful(Entity person, string uid)
+        => person.World.GetEntitiesAround(person.Pos.XYZ, (float)PlayDistance, 8, other => other.Alive && other.GetBehavior<CompanionBehavior>()?.IsPlayful(uid) == true)
+            .MinBy(other => other.Pos.SquareDistanceTo(person.Pos))?.GetBehavior<CompanionBehavior>();
+
+    private bool IsPlayful(string uid) => Data.IsTame && Data.OwnerUid == uid && !Data.IsBadlyHurt && Data.Carried == null && Data[Trait.Energy] >= CompanionWork.EnergyNeeded && !CompanionLeash.IsOn(entity) && Work?.IsActive != true;
 
     // ---- What everybody sees when they look at it ----
 

@@ -54,8 +54,13 @@ public class Species
     public string SleepAnimation { get; }
     public string EatAnimation { get; }
 
+    /// <summary>What it does when somebody pets it.</summary>
+    public string PetAnimation { get; }
+
     /// <summary>How many pieces of one thing fit into its mouth. Goes by the size of the animal.</summary>
     public int Carry { get; }
+
+    public AnimalSize Size { get; }
 
     /// <summary>What it hunts on its own, as in "hare-*".</summary>
     public string[] Prey { get; }
@@ -80,7 +85,9 @@ public class Species
         AttackAnimation = config["attackAnimation"].AsString("attack")!;
         SleepAnimation = config["sleepAnimation"].AsString("sleep")!;
         EatAnimation = config["eatAnimation"].AsString("eat")!;
+        PetAnimation = config["petAnimation"].AsString("sit")!;
         Carry = Math.Max(1, config["carry"].AsInt(4));
+        Size = GearInfo.ParseOr(config["size"].AsString(""), AnimalSize.Small);
         Prey = config["prey"].AsArray<string>([])!;
         diet = animal?["creatureDiet"].AsObject<CreatureDiet>() ?? new CreatureDiet();
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();
@@ -100,6 +107,12 @@ public class Species
 
     /// <summary>Animals without prey and pups do not hunt.</summary>
     public bool CanHunt => Damage > 0 && Prey.Length > 0;
+
+    /// <summary>Bears and everything else that large stays on its own feet.</summary>
+    public bool FitsIntoBackpack => Size != AnimalSize.Large;
+
+    /// <summary>The end of the names of the models for its gear, such as "wolf" or "wolf-young".</summary>
+    public string Model => IsYoung ? Kind + "-young" : Kind;
 
     public bool Hunts(AssetLocation code) => Prey.Any(prey => WildcardUtil.Match(new AssetLocation(prey), code));
 }

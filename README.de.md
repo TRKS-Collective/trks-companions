@@ -48,8 +48,8 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
       <p>Vertrauen, Gehorsam, Stärke, Spürsinn und mehr wachsen mit dem, was ihr zusammen macht.</p>
     </td>
     <td width="50%" valign="top">
-      <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Neue Blöcke</h3>
-      <p>Napf, Schlafplatz, vier Sorten Tierfutter und eine Lebendfalle, die kein Tier verletzt.</p>
+      <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Ausrüstung und Blöcke</h3>
+      <p>Napf, Schlafplatz, Tierfutter, Lebendfalle, Halsbänder, Tragetasche und ein Tierrucksack.</p>
     </td>
   </tr>
   <tr>
@@ -83,7 +83,7 @@ Wölfe und Waschbären können deine Gefährten werden, erwachsen oder als Welpe
 
 Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nach Hause tragen und dort zähmen.
 
-**Befehle geben.** Drück die `4` auf dem Nummernblock. Die Taste änderst du in den Steuerungseinstellungen des Spiels. Klick auf einen Befehl. Mit einem Klick in die Mitte des Menüs oder mit dem Mausrad wechselst du zwischen deinen Gefährten. „Zustand und Name“ öffnet das Fenster mit allem, was dein Gefährte kann und wie es ihm geht.
+**Befehle geben.** Drück die `4` auf dem Nummernblock. Die Taste änderst du in den Steuerungseinstellungen des Spiels. Klick auf einen Befehl. Mit einem Klick in die Mitte des Menüs oder mit dem Mausrad wechselst du zwischen deinen Gefährten. „Zustand und Name“ öffnet das Fenster mit den Tabs Zustand, Fähigkeiten, Ausrüstung und Einstellungen.
 
 | Befehl | Was er bewirkt |
 |---|---|
@@ -93,29 +93,43 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Geh dorthin | Geht zu der Stelle, auf die du schaust. |
 | Bewachen | Bewacht den Ort oder das ganze Grundstück, auf dem es steht. |
 | Nach Hause | Lebt frei rund um seinen Schlafplatz. |
-| Streicheln | Macht es glücklich und stärkt das Vertrauen. |
+| Streicheln | Macht es glücklich und stärkt das Vertrauen. Das geht auch mit der rechten Maustaste und leerer Hand. Herzen zeigen, dass es gewirkt hat. |
+| Auf den Rücken | Setzt es in deinen Tierrucksack. Danach heißt der Befehl „Absetzen“. |
 
-**Anzeige am Rand.** Eine kleine Anzeige am Bildschirmrand zeigt, wie gesund deine Gefährten sind. Zieh sie mit der linken Maustaste dorthin, wo du sie haben möchtest, sobald der Mauszeiger frei ist. Unter „Zustand und Name“ kannst du sie ausblenden.
+**Anzeige am Rand.** Eine kleine Anzeige am Bildschirmrand zeigt, wie gesund deine Gefährten sind. Zieh sie mit der linken Maustaste dorthin, wo du sie haben möchtest, sobald der Mauszeiger frei ist. Unter „Einstellungen“ im Gefährtenfenster blendest du sie aus, und unter „Aussehen“ stellst du Größe, Hintergrund und eine kompakte Form ein.
 
 **Arbeiten.** Klick im Menü auf „Arbeiten“. Dann öffnet sich ein zweites Rad. Nur erwachsene Gefährten arbeiten, und Arbeit macht müde.
 
 | Arbeit | Was er macht |
 |---|---|
-| Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Unter „Zustand und Name“ wählst du, wonach: alles, Nahrung, Tiere, Gefahren, Harz oder Erze. |
+| Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Im Gefährtenfenster unter „Einstellungen“ wählst du, wonach: alles, Nahrung, Tiere, Gefahren, Harz oder Erze. |
 | Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. |
 | Graben | Gräbt in weichem Boden und findet manchmal etwas: Knochen, Feuerstein, Ton, Samen und mehr. Der Boden bleibt, wie er ist. |
 | Jagen | Jagt kleine Wildtiere. Die Beute bleibt dort liegen, wo er sie gefangen hat. Nur Wölfe jagen. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 
-Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
+Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
 
 **Mit [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) ab 0.8.0.** Ping dieselbe Stelle zweimal an, dann geht dein Gefährte dorthin. Liegt dort etwas, holt er es. Pingst du ein wildes Tier an, greift er es an.
 
-**Was es braucht.** Futter, Wasser und Schlaf. Es frisst und trinkt aus einem Napf in der Nähe und schläft an seinem Schlafplatz, und du kannst es auch aus der Hand füttern. Hungrige Gefährten jagen manchmal selbst kleine Tiere. Was es oft macht, lernt es: Gehorsam, Stärke, Wachsamkeit und mehr. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
+**Ausrüstung.** Klick dein Tier mit gedrückter Umschalttaste und leerer Hand an. Dann öffnet sich seine Ausrüstung mit Plätzen für Halsband und Tasche. Beides kannst du ihm auch direkt mit der rechten Maustaste anlegen.
+
+- **Halsband:** für jedes Tier, in fünf Farben. Es hört damit ein wenig besser und lernt Gehorsam schneller.
+- **Kleine Tragetasche:** drei Plätze, für mittelgroße Tiere wie den erwachsenen Wolf. Waschbären und Welpen sind dafür zu klein.
+
+**Leine.** Nimm ein Seil in die Hand und klick deinen Gefährten an. Er geht mit dir mit, und du kannst das Seil an einen Zaun binden. Mit einem Rechtsklick und leerer Hand nimmst du die Leine wieder ab.
+
+**Tierrucksack.** Darin trägst du einen kleinen oder mittelgroßen Gefährten auf dem Rücken, und andere sehen ihn dort. Klick ihn mit dem leeren Rucksack in der Hand an. Der Rucksack belegt einen Platz bei deinen Taschen.
+
+**Stöckchen holen.** Nimm einen Stock, halte die rechte Maustaste gedrückt und lass los. Dein Gefährte bringt ihn zurück und lernt dabei. Nach einem Spiel dauert es eine Weile, bis er wieder etwas lernt.
+
+**Was es braucht.** Futter, Wasser und Schlaf. Es frisst und trinkt aus einem Napf in der Nähe und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
+
+**Fähigkeiten.** Was es oft macht, lernt es: Gehorsam, Stärke, Wachsamkeit und mehr. Am Anfang geht das schnell, später langsamer. Im Gefährtenfenster steht zu jeder Fähigkeit, wie du sie trainierst und was sie bringt. Die Stufen heißen Ungeübt, Anfänger (ab 20 %), Erfahren (40 %), Geübt (60 %), Fortgeschritten (80 %) und Meisterhaft (95 %). Erreicht dein Gefährte eine neue Stufe, siehst du Funken an ihm und bekommst eine Nachricht.
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
-**Dung.** Nach dem Fressen hinterlassen Gefährten draußen Dung. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg.
+**Dung.** Nach dem Fressen hinterlassen Gefährten draußen Dung. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit Umschalttaste und Strg stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
 **Mit der Mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** Der Napf nimmt auch ihr Wasser: abgekochtes, Regen-, destilliertes und Brunnenwasser. Salziges, verunreinigtes oder vergiftetes Wasser trinken die Tiere nicht.
 
@@ -129,6 +143,9 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 |---|---|---|
 | Napf | 5 Bretter | Futter oder Wasser, auch für zwei Tiere. Füll ihn mit Futter oder einem Eimer Wasser. |
 | Schlafplatz | 12 trockenes Gras, 6 Bretter | Klick ihn mit der rechten Maustaste an, um ihn deinem Gefährten zu geben. |
+| Halsband | 1 Leder, 2 Flachsschnüre | Für jedes Tier. Das Leder gibt die Farbe: natur, schwarz, blau, rot oder grün. |
+| Kleine Tragetasche | 4 Leder, 2 Flachsschnüre | Drei Plätze für mittelgroße Tiere wie den Wolf. |
+| Tierrucksack | 5 Leder, 4 Flachsschnüre, 4 trockenes Gras | Trägt ein kleines oder mittelgroßes Tier. |
 | Tierfutter mit Fleisch | 1 rohes Fleisch, 2 Getreide | Für Wölfe und Waschbären. |
 | Tierfutter mit Obst | 2 Früchte, 2 Getreide | Für Waschbären. |
 | Kraftfutter | 1 rohes Fleisch, 1 Gemüse, 1 Getreide | Für Wölfe und Waschbären, macht sie kräftiger. |
@@ -143,6 +160,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 | `/companion follow`, `stay`, `guard`, `home`, `come`, `go`, `pet` | Gibt einen Befehl. Bei zwei Gefährten den Namen dahinter. |
 | `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Beginnt eine Arbeit oder beendet sie. |
+| `/companion carry` | Setzt es in deinen Tierrucksack oder wieder ab. |
 | `/companion name {alt} {neu}` | Benennt einen um. |
 | `/companion share {Name} {nobody\|guild\|everybody}` | Legt fest, wer noch Befehle geben darf. |
 | `/companion release {Name}` | Lässt ihn für immer frei, nachdem du es bestätigt hast. |
@@ -171,12 +189,14 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `MaxPerPlayer` | `2` | So viele Gefährten kann ein Spieler haben. |
 | `TamingSpeed` | `1` | Wie schnell Tiere zahm werden, 2 ist doppelt so schnell. |
 | `NeedsSpeed` | `1` | Wie schnell Gefährten hungrig, durstig und müde werden, 0 schaltet es aus. |
+| `LearningSpeed` | `1` | Wie schnell Gefährten lernen, 2 ist doppelt so schnell. |
 | `CanDie` | `false` | Gefährten können im Kampf sterben. Aus: sie sind nur schwer verletzt. |
 | `RecoveryHours` | `24` | Stunden (Spielzeit), die sich ein schwer verletzter Gefährte erholt. |
 | `DieOfOldAge` | `false` | Gefährten sterben, wenn sie das höchste Alter ihrer Art erreichen. |
 | `PlayersCanHurt` | `false` | Spieler können Gefährten verletzen. |
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
 | `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben und jagen. |
+| `Play` | `true` | Gefährten bringen einen geworfenen Stock zurück. |
 | `FindAlone` | `true` | Gefährten bemerken ab und zu von selbst etwas und sagen es im Chat. |
 | `FindOres` | `true` | Gefährten wittern auch Erz, das ein paar Blöcke tief liegt. |
 | `Dung` | `true` | Gefährten hinterlassen Dung, einen Dünger. |

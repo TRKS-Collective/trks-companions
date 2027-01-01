@@ -1,0 +1,5 @@
+[
+	// Owners of a companion can throw a stick for it, see ThrowStickBehavior in Companions/CompanionWear.cs. It comes first, otherwise
+	// the game already uses the click to lay the stick down.
+	{ file: "game:itemtypes/resource/stick", op: "add", path: "/behaviors/0", value: { name: "TrksThrowStick" } }
+]

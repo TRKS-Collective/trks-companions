@@ -32,6 +32,8 @@ public enum CompanionAction
     Hunt = 10,
     Gather = 11,
     StopWork = 12,
+    /// <summary>Into the pet backpack of its owner, or out of it again.</summary>
+    Carry = 13,
 
     // Only for the owner.
     /// <summary>Text is the new name.</summary>
@@ -65,7 +67,9 @@ public enum CompanionPlace
     /// <summary>Somewhere nobody is at the moment. The game does not run that place.</summary>
     Away = 1,
     /// <summary>Somebody carries it.</summary>
-    InTrap = 2
+    InTrap = 2,
+    /// <summary>In a pet backpack.</summary>
+    InPack = 3
 }
 
 /// <summary>What a player knows about one companion.</summary>
@@ -99,6 +103,12 @@ public class CompanionInfo
     [ProtoMember(16)] public FindKind LooksFor { get; set; }
     [ProtoMember(17)] public bool CanHunt { get; set; }
 
+    /// <summary>To find the animal in the world, for its gear.</summary>
+    [ProtoMember(18)] public long EntityId { get; set; }
+
+    /// <summary>Small enough for a pet backpack.</summary>
+    [ProtoMember(19)] public bool CanBeCarried { get; set; }
+
     public int this[Trait trait] => (int)trait < Traits.Count ? Traits[(int)trait] : 0;
 }
 
@@ -113,6 +123,9 @@ public class CompanionList
 
     /// <summary>Only with TRKS Guilds on the server.</summary>
     [ProtoMember(5)] public bool CanShareWithGuild { get; set; }
+
+    /// <summary>Whether companions run after sticks.</summary>
+    [ProtoMember(6)] public bool CanPlay { get; set; }
 }
 
 /// <summary>The answer to a click, already in the language of the player.</summary>

@@ -1,0 +1,425 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textureSizes": {},
+	"textures": {
+		"leather": "game:block/leather/plain",
+		"metal": "game:block/metal/sheet/tinbronze2"
+	},
+	"elements": [
+		{
+			"name": "Ring1",
+			"from": [
+				5,
+				0,
+				5
+			],
+			"to": [
+				11,
+				1.6,
+				5.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						1.0
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						1.0
+					]
+				}
+			}
+		},
+		{
+			"name": "Ring2",
+			"from": [
+				5,
+				0,
+				10.5
+			],
+			"to": [
+				11,
+				1.6,
+				11
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						1.0
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						12,
+						1.0
+					]
+				}
+			}
+		},
+		{
+			"name": "Ring3",
+			"from": [
+				5,
+				0,
+				5.5
+			],
+			"to": [
+				5.5,
+				1.6,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.0,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.0,
+						3.2
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						10.0
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						10.0
+					]
+				}
+			}
+		},
+		{
+			"name": "Ring4",
+			"from": [
+				10.5,
+				0,
+				5.5
+			],
+			"to": [
+				11,
+				1.6,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.0,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.0,
+						3.2
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						10.0
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						1.0,
+						10.0
+					]
+				}
+			}
+		},
+		{
+			"name": "Buckle",
+			"from": [
+				7.3,
+				0.2,
+				4.75
+			],
+			"to": [
+				8.7,
+				1.4,
+				5.05
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.8,
+						2.4
+					]
+				},
+				"east": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						0.6,
+						2.4
+					]
+				},
+				"south": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.8,
+						2.4
+					]
+				},
+				"west": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						0.6,
+						2.4
+					]
+				},
+				"up": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.8,
+						0.6
+					]
+				},
+				"down": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.8,
+						0.6
+					]
+				}
+			}
+		},
+		{
+			"name": "Tag",
+			"from": [
+				7.4,
+				-0.0,
+				11
+			],
+			"to": [
+				8.6,
+				1.3,
+				11.25
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.4,
+						2.6
+					]
+				},
+				"east": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						0.5,
+						2.6
+					]
+				},
+				"south": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.4,
+						2.6
+					]
+				},
+				"west": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						0.5,
+						2.6
+					]
+				},
+				"up": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.4,
+						0.5
+					]
+				},
+				"down": {
+					"texture": "#metal",
+					"uv": [
+						0,
+						0,
+						2.4,
+						0.5
+					]
+				}
+			}
+		}
+	]
+}

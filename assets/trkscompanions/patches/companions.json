@@ -5,10 +5,10 @@
 
 	// ---- Wolf ----
 	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/server/behaviors/-", value: {
-		code: "trkscompanion", kind: "wolf", carry: 16, meals: 8, hoursBetweenMeals: 6, foodHours: 96, waterHours: 48, portion: 25, maxYears: 13,
+		code: "trkscompanion", kind: "wolf", size: "medium", carry: 16, meals: 8, hoursBetweenMeals: 6, foodHours: 96, waterHours: 48, portion: 25, maxYears: 13,
 		damage: 6, damageTier: 2, attackAnimation: "Attack-High", sleepAnimation: "Sleep", eatAnimation: "Eat", prey: ["hare-*", "chicken-*"]
 	} },
-	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "wolf" } },
+	{ file: "game:entities/animal/mammal/wolf-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "wolf", size: "medium" } },
 	{ file: "game:entities/animal/mammal/wolf-baby", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "wolf", young: true, carry: 4, meals: 4, hoursBetweenMeals: 3, foodHours: 48, waterHours: 36, portion: 35, maxYears: 13,
 		sleepAnimation: "Sleep", eatAnimation: "Eat"

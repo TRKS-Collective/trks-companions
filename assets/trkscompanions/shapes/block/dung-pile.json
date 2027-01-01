@@ -1,0 +1,1209 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"dung": "game:block/soil/fertcompost"
+	},
+	"elements": [
+		{
+			"name": "Lump1",
+			"from": [
+				10.5,
+				0,
+				5.5
+			],
+			"to": [
+				15.5,
+				2.2,
+				10.5
+			],
+			"rotationOrigin": [
+				13.0,
+				0,
+				8.0
+			],
+			"rotationY": 30,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						10,
+						7.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						10,
+						7.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						6
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						6
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump2",
+			"from": [
+				9.04,
+				0,
+				9.04
+			],
+			"to": [
+				14.04,
+				2.2,
+				14.04
+			],
+			"rotationOrigin": [
+				11.54,
+				0,
+				11.54
+			],
+			"rotationY": 11,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						10,
+						7.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump3",
+			"from": [
+				5.5,
+				0,
+				10.5
+			],
+			"to": [
+				10.5,
+				2.2,
+				15.5
+			],
+			"rotationOrigin": [
+				8.0,
+				0,
+				13.0
+			],
+			"rotationY": 7,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump4",
+			"from": [
+				1.96,
+				0,
+				9.04
+			],
+			"to": [
+				6.96,
+				2.2,
+				14.04
+			],
+			"rotationOrigin": [
+				4.46,
+				0,
+				11.54
+			],
+			"rotationY": 22,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump5",
+			"from": [
+				0.5,
+				0,
+				5.5
+			],
+			"to": [
+				5.5,
+				2.2,
+				10.5
+			],
+			"rotationOrigin": [
+				3.0,
+				0,
+				8.0
+			],
+			"rotationY": 34,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump6",
+			"from": [
+				1.96,
+				0,
+				1.96
+			],
+			"to": [
+				6.96,
+				2.2,
+				6.96
+			],
+			"rotationOrigin": [
+				4.46,
+				0,
+				4.46
+			],
+			"rotationY": 11,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						10,
+						7.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						6
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						6
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump7",
+			"from": [
+				5.5,
+				0,
+				0.5
+			],
+			"to": [
+				10.5,
+				2.2,
+				5.5
+			],
+			"rotationOrigin": [
+				8.0,
+				0,
+				3.0
+			],
+			"rotationY": 22,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						6,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						10,
+						7.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						12
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						12
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump8",
+			"from": [
+				9.04,
+				0,
+				1.96
+			],
+			"to": [
+				14.04,
+				2.2,
+				6.96
+			],
+			"rotationOrigin": [
+				11.54,
+				0,
+				4.46
+			],
+			"rotationY": 38,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						5,
+						2.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						9.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						12
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						12,
+						12
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump9",
+			"from": [
+				4.27,
+				2,
+				8.51
+			],
+			"to": [
+				9.07,
+				4.2,
+				13.31
+			],
+			"rotationOrigin": [
+				6.67,
+				2,
+				10.91
+			],
+			"rotationY": 24,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						7.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						7.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.8,
+						9.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump10",
+			"from": [
+				2.42,
+				2,
+				5.23
+			],
+			"to": [
+				7.22,
+				4.2,
+				10.03
+			],
+			"rotationOrigin": [
+				4.82,
+				2,
+				7.63
+			],
+			"rotationY": 57,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.8,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.8,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.8,
+						4.8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.8,
+						4.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump11",
+			"from": [
+				4.97,
+				2,
+				2.46
+			],
+			"to": [
+				9.77,
+				4.2,
+				7.26
+			],
+			"rotationOrigin": [
+				7.37,
+				2,
+				4.86
+			],
+			"rotationY": 10,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.8,
+						2.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						7.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.8,
+						9.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.8,
+						11.8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.8,
+						11.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump12",
+			"from": [
+				8.39,
+				2,
+				4.03
+			],
+			"to": [
+				13.19,
+				4.2,
+				8.83
+			],
+			"rotationOrigin": [
+				10.79,
+				2,
+				6.43
+			],
+			"rotationY": 60,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.8,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.8,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.8,
+						2.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump13",
+			"from": [
+				7.96,
+				2,
+				7.77
+			],
+			"to": [
+				12.76,
+				4.2,
+				12.57
+			],
+			"rotationOrigin": [
+				10.36,
+				2,
+				10.17
+			],
+			"rotationY": 25,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						7.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.8,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.8,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						9.8,
+						9.8
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump14",
+			"from": [
+				4.75,
+				4,
+				4.59
+			],
+			"to": [
+				9.15,
+				6.2,
+				8.99
+			],
+			"rotationOrigin": [
+				6.95,
+				4,
+				6.79
+			],
+			"rotationY": 75,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.4,
+						5.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.4,
+						9.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.4,
+						3.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.4,
+						5.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.4,
+						4.4
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						4.4,
+						4.4
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump15",
+			"from": [
+				6.85,
+				4,
+				7.01
+			],
+			"to": [
+				11.25,
+				6.2,
+				11.41
+			],
+			"rotationOrigin": [
+				9.05,
+				4,
+				9.21
+			],
+			"rotationY": 7,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.4,
+						3.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						7.4,
+						5.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.4,
+						9.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						7,
+						7,
+						11.4,
+						9.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.4,
+						5.4
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						5.4,
+						5.4
+					]
+				}
+			}
+		},
+		{
+			"name": "Lump16",
+			"from": [
+				6.2,
+				5.8,
+				6.2
+			],
+			"to": [
+				9.8,
+				8.0,
+				9.8
+			],
+			"rotationOrigin": [
+				8.0,
+				5.8,
+				8.0
+			],
+			"rotationY": 15,
+			"faces": {
+				"north": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						6.6,
+						5.2
+					]
+				},
+				"east": {
+					"texture": "#dung",
+					"uv": [
+						1,
+						1,
+						4.6,
+						3.2
+					]
+				},
+				"south": {
+					"texture": "#dung",
+					"uv": [
+						3,
+						3,
+						6.6,
+						5.2
+					]
+				},
+				"west": {
+					"texture": "#dung",
+					"uv": [
+						5,
+						5,
+						8.6,
+						7.2
+					]
+				},
+				"up": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						3.6,
+						3.6
+					]
+				},
+				"down": {
+					"texture": "#dung",
+					"uv": [
+						0,
+						0,
+						3.6,
+						3.6
+					]
+				}
+			}
+		}
+	]
+}
