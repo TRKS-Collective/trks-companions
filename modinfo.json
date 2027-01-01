@@ -3,13 +3,13 @@
   "modid": "trkscompanions",
   "name": "TRKS Companions",
   "authors": ["TRKS-Collective"],
-  "description": "One sentence about the mod.",
+  "description": "Tame wolves and raccoons as companions. They follow you, guard your home, search, dig and hunt, and need food, water and a place to sleep.",
   "website": "https://github.com/TRKS-Collective/trks-companions",
   "version": "0.1.0",
   "side": "Universal",
-  "requiredOnClient": false,
   "dependencies": {
     "game": "1.23.0-pre.5",
+    "survival": "",
     "trkscore": "0.1.0"
   }
 }

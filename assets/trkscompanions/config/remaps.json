@@ -1,0 +1,14 @@
+{
+  "trkscompanions:from-trksguilds-tests": [
+    "/bir remapq trkscompanions:bowl-empty trksguilds:bowl-empty force",
+    "/bir remapq trkscompanions:bowl-water trksguilds:bowl-water force",
+    "/bir remapq trkscompanions:bowl-food trksguilds:bowl-food force",
+    "/bir remapq trkscompanions:companionbed trksguilds:companionbed force",
+    "/bir remapq trkscompanions:livetrap trksguilds:livetrap force",
+    "/bir remapq trkscompanions:dung trksguilds:dung force",
+    "/iir remapq trkscompanions:petfood-meat trksguilds:petfood-meat force",
+    "/iir remapq trkscompanions:petfood-mixed trksguilds:petfood-mixed force",
+    "/iir remapq trkscompanions:petfood-hearty trksguilds:petfood-hearty force",
+    "/iir remapq trkscompanions:petfood-complete trksguilds:petfood-complete force"
+  ]
+}
