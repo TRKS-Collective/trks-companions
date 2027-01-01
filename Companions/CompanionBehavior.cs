@@ -45,6 +45,12 @@ public class CompanionBehavior : EntityBehavior
 
     private const int OwnFindEveryMs = 10 * 60 * 1000;
 
+    /// <summary>How much of the food bar a small animal fills.</summary>
+    private const float PreyFills = 70;
+
+    /// <summary>A wild animal forgets that much of its trust when a player hits it.</summary>
+    private const float LostByHitting = 25;
+
     private EntityBehaviorHealth? health;
     private EntityBehaviorTaskAI? ai;
     private CompanionWalk? walk;
@@ -62,6 +68,9 @@ public class CompanionBehavior : EntityBehavior
     }
 
     public CompanionData Data { get; }
+
+    /// <summary>What its temperament changes.</summary>
+    public Character Character => Character.Of(Data.Temperament);
 
     public Species Species { get; private set; } = null!; // set in Initialize
 
@@ -136,6 +145,8 @@ public class CompanionBehavior : EntityBehavior
             return;
         }
         Data.RememberLevels(onlyMissing: true);
+        GiveTemperament();
+        CheckPerks(isQuiet: true);
         Module.Add(this);
     }
 
@@ -233,7 +244,7 @@ public class CompanionBehavior : EntityBehavior
 
         bool isAsleep = walk?.IsAsleep == true, isInBed = isAsleep && BedPlace is { } bed && bed.DistanceTo(entity.Pos.XYZ) < 2;
         if (isAsleep) Data[Trait.Energy] += (float)(hours * (isInBed ? 16 : 7));
-        else Data[Trait.Energy] -= (float)(needs * EnergyPerHour * (Work.IsActive ? 1.5 : Data.Order == CompanionOrder.Stay ? 0.5 : 1) * Stamina);
+        else Data[Trait.Energy] -= (float)(needs * EnergyPerHour * (Work.IsActive ? 1.5 : Data.Order == CompanionOrder.Stay ? 0.5 : 1) * Stamina * Character.Tires);
 
         if (wasAlone)
         {
@@ -316,7 +327,7 @@ public class CompanionBehavior : EntityBehavior
     {
         if (!Module!.Config.FindAlone || entity.World.ElapsedMilliseconds < nextOwnFindMs || Work.IsActive || Mind.Target != null || Data.Order == CompanionOrder.Guard) return;
         if (Species.IsYoung || Owner?.Entity is not { Alive: true } owner || owner.Pos.DistanceTo(entity.Pos) > 20) return;
-        nextOwnFindMs = entity.World.ElapsedMilliseconds + OwnFindEveryMs / 2 + entity.World.Rand.Next(OwnFindEveryMs);
+        nextOwnFindMs = entity.World.ElapsedMilliseconds + (long)((OwnFindEveryMs / 2 + entity.World.Rand.Next(OwnFindEveryMs)) / Character.FindsAlone);
         if (Senses.Nearest(Data.LooksFor, Senses.Radius / 2) is not { } find) return;
         Senses.Remember(find);
         Learn(Trait.Sense, 0.5);
@@ -343,7 +354,8 @@ public class CompanionBehavior : EntityBehavior
     {
         if (Data[Trait.Stability] < 25) return;
         double ease = 1 / (1 + Data[trait] / 25);
-        Data[trait] += (float)(points * ease * (0.5 + Data[Trait.Trust] / 100) * (trait == Trait.Trust ? 1 + 0.3 * Nourished : 1) * Module!.Config.LearningSpeed);
+        Data[trait] += (float)(points * ease * (0.5 + Data[Trait.Trust] / 100) * (trait == Trait.Trust ? 1 + 0.3 * Nourished : 1) * CharacterHelps(trait) * Module!.Config.LearningSpeed);
+        CheckPerks(isQuiet: false);
 
         int level = CompanionData.LevelOf(Data[trait]);
         if (level <= (Data.BestLevel(trait) ?? 0)) return;
@@ -351,18 +363,57 @@ public class CompanionBehavior : EntityBehavior
         Module.OnLevel(this, trait, level);
     }
 
+    private double CharacterHelps(Trait trait)
+    {
+        bool isAlone = !(Owner?.Entity?.Pos.DistanceTo(entity.Pos) < 20) && !Mates(20).Any();
+        return Character.LearningSpeed(trait) * (isAlone ? Character.LearnsAlone : 1);
+    }
+
+    // ---- Perks and temperament ----
+
+    /// <summary>Whether it has this perk by nature or has learned it. Pups have none yet.</summary>
+    public bool Has(PerkId id) => !Species.IsYoung && Array.Find(Species.Perks, perk => perk.Id == id) is { } perk && (perk.Trait == null || (Data.Perks & perk.Bit) != 0);
+
+    /// <summary>Learns the perks it is good enough for now.</summary>
+    /// <param name="isQuiet">For what it can already when it comes into the world or is tamed.</param>
+    public void CheckPerks(bool isQuiet)
+    {
+        if (Species.IsYoung) return;
+        foreach (var perk in Species.Perks)
+        {
+            if (perk.Trait is not { } trait || (Data.Perks & perk.Bit) != 0 || Data[trait] < perk.Needed) continue;
+            Data.Perks |= perk.Bit;
+            if (!isQuiet) Module!.OnPerk(this, perk);
+        }
+    }
+
+    /// <summary>Animals from before there were temperaments get one too.</summary>
+    public void GiveTemperament()
+    {
+        if (Data.Temperament == Temperament.Unknown) Data.Temperament = Species.RollTemperament(entity.World.Rand);
+    }
+
+    /// <summary>How much a meal counts while it is being tamed.</summary>
+    /// <param name="isCrouching">Whoever makes themselves small scares it less.</param>
+    public double TamingEase(bool isCrouching)
+    {
+        // Animals bred by players know people, up to ten generations count.
+        int generations = Math.Clamp(entity.WatchedAttributes.GetInt("generation"), 0, 10);
+        return Character.Taming * (1 + generations * 0.1) * (isCrouching ? 1.2 : 1);
+    }
+
     /// <summary>How fast it gets tired: up to 40 % slower with endurance, up to 25 % slower with good food.</summary>
     private double Stamina => (1 - Data[Trait.Endurance] * 0.004) * (1 - 0.25 * Nourished);
 
     /// <summary>How often a bite or hit misses it, at most every fourth time.</summary>
-    public double DodgeChance => Data[Trait.Energy] < 15 ? 0 : Data[Trait.Agility] * 0.002 + 0.05 * Nourished;
+    public double DodgeChance => Data[Trait.Energy] < 15 ? 0 : Data[Trait.Agility] * 0.002 + 0.05 * Nourished + Character.Dodges;
 
     /// <summary>From 8 to 24 blocks.</summary>
     public double GuardRadius => 8 + Data[Trait.Instinct] * 0.16;
 
-    /// <summary>Up to 50 % more with strength and 15 % more next to a companion it likes. Tired animals bite weaker.</summary>
+    /// <summary>Up to 50 % more with strength and 15 % more next to a companion it likes, 25 % if they fight as a pack. Tired animals bite weaker.</summary>
     public float BiteDamage
-        => Species.Damage * (1 + Data[Trait.Strength] / 200) * (Data[Trait.Social] >= 50 && Mates(12).Any() ? 1.15f : 1) * (Data[Trait.Energy] < 15 ? 0.7f : 1);
+        => Species.Damage * (1 + Data[Trait.Strength] / 200) * (Data[Trait.Social] >= 50 && Mates(12).Any() ? Has(PerkId.PackCoordination) ? 1.25f : 1.15f : 1) * Character.Damage * (Data[Trait.Energy] < 15 ? 0.7f : 1);
 
     public float HealthShare => health is { MaxHealth: > 0 } ? health.Health / health.MaxHealth : 1;
 
@@ -371,7 +422,7 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>Whether it does what it hears.</summary>
     public bool Obeys()
     {
-        double refuses = (100 - Data[Trait.Obedience]) * 0.003;
+        double refuses = (100 - Data[Trait.Obedience]) * 0.003 + Character.Refuses;
         if (Data[Trait.Stability] < 25) refuses += 0.3;
         if (Data[Trait.Energy] < 10) refuses += 0.2;
         if (Gear.Collar != null) refuses -= 0.05;
@@ -493,19 +544,56 @@ public class CompanionBehavior : EntityBehavior
         stack.StackSize--;
         if (stack.StackSize <= 0) food.Die(EnumDespawnReason.PickedUp);
         else food.WatchedAttributes.MarkPathDirty("itemstack");
-        PlayEat();
+        PlayEat(eaten);
         if (Data.IsTame) Eat(eaten);
         else Data.CalmUntil = Now + Math.Max(3, Species.HoursBetweenMeals);
     }
 
     public void EatFrom(BlockEntityBowl bowl)
     {
+        ItemStack? eaten = null;
         while (Data[Trait.Food] < 85 && bowl.Food is { } stack && Species.Eats(stack))
         {
+            eaten = stack.Clone();
             Eat(stack);
             bowl.TakeFood();
         }
-        PlayEat();
+        PlayEat(eaten);
+    }
+
+    /// <summary>It ate what it hunted for itself. Nothing of it is left for players then.</summary>
+    public void EatPrey(Entity prey)
+    {
+        Data[Trait.Food] += PreyFills;
+        Data.Digesting += PreyFills;
+        if (prey.GetBehavior<EntityBehaviorDeadDecay>() is { } decay) decay.DecayNow();
+        else prey.Die(EnumDespawnReason.Removed);
+    }
+
+    /// <summary>One piece of food that was not meant for it.</summary>
+    public void Steal(ItemSlot slot, BlockEntity holder)
+    {
+        if (slot.Empty || !Species.Eats(slot.Itemstack)) return; // Somebody else was faster.
+        var stolen = slot.TakeOut(1)!;
+        slot.MarkDirty();
+        if (holder is BlockEntityGroundStorage { TotalStackSize: 0 })
+        {
+            entity.World.BlockAccessor.SetBlock(0, holder.Pos);
+            entity.World.BlockAccessor.TriggerNeighbourBlockUpdate(holder.Pos);
+        }
+        else holder.MarkDirty(true);
+        Data.LastTheft = Now;
+        Eat(stolen);
+        PlayEat(stolen);
+        Module!.Report(this, "companion-stole", language => [Vintagestory.API.Config.Lang.GetMatchingL(language, Find.NameKeyOf(stolen.Collectible))]);
+    }
+
+    /// <summary>Out of a bucket that stands on the ground.</summary>
+    public void DrinkFromBucket(BlockPos place)
+    {
+        if (entity.World.BlockAccessor.GetBlock(place) is not BlockLiquidContainerBase bucket) return;
+        int portion = (int)(DrinkingWater.LitresPerPortion * (BlockLiquidContainerBase.GetContainableProps(bucket.GetContent(place))?.ItemsPerLitre ?? 100));
+        while (Data[Trait.Water] < 85 && bucket.TryTakeContent(place, portion) is { StackSize: > 0 }) Data[Trait.Water] += DrinkingWater.PointsPerPortion;
     }
 
     /// <param name="bowl">Null for open water.</param>
@@ -518,7 +606,14 @@ public class CompanionBehavior : EntityBehavior
     public BlockEntityBowl? NearestBowl(double radius, System.Func<BlockEntityBowl, bool> matches)
         => entity.Api.ModLoader.GetModSystem<POIRegistry>()!.GetNearestPoi(entity.Pos.XYZ, (float)radius, poi => poi is BlockEntityBowl bowl && matches(bowl)) as BlockEntityBowl;
 
-    public void PlayEat() => entity.World.PlaySoundAt(new AssetLocation("sounds/creature/animal-eat1"), entity, null, true, 16);
+    /// <param name="food">Crumbs of it fly around. Null for none.</param>
+    public void PlayEat(ItemStack? food = null)
+    {
+        entity.World.PlaySoundAt(new AssetLocation("sounds/creature/animal-eat1"), entity, null, true, 16);
+        if (food == null) return;
+        var mouth = entity.Pos.AheadCopy(entity.SelectionBox.XSize * 0.6).XYZ.Add(0, entity.SelectionBox.Y2 * 0.25, 0);
+        entity.World.SpawnCubeParticles(mouth, food, 0.15f, 8, 0.5f);
+    }
 
     // ---- Fights ----
 
@@ -527,7 +622,9 @@ public class CompanionBehavior : EntityBehavior
         if (source.Type == EnumDamageType.Heal || Module == null) return damage;
         if (!Data.IsTame)
         {
-            if (source.GetCauseEntity() is EntityPlayer) Data.CalmUntil = 0; // Whoever hits it loses its patience.
+            if (source.GetCauseEntity() is not EntityPlayer) return damage;
+            Data.CalmUntil = 0; // Whoever hits it loses its patience, and some of its trust.
+            if (Data.Taming > 0) Data.Taming = Math.Max(0, Data.Taming - LostByHitting);
             return damage;
         }
 
@@ -540,6 +637,7 @@ public class CompanionBehavior : EntityBehavior
         Mind.HurtBy(attacker);
         if (attacker != null && entity.World.Rand.NextDouble() < DodgeChance) return 0;
         damage *= 1 - Data[Trait.Instinct] * 0.003f;
+        if (Has(PerkId.ProtectiveBond) && Mind.ProtectsOwner) damage *= 0.8f;
         if (Module.Config.CanDie || health == null || health.Health > damage) return damage;
         BecomeBadlyHurt();
         return 0;
@@ -552,11 +650,8 @@ public class CompanionBehavior : EntityBehavior
         if (victim.Alive) return;
         Learn(Trait.Strength, 1.5);
         if (Work.Prey == victim) Work.OnKill(victim);
-        else if (Mind.IsHunting)
-        {
-            Data[Trait.Food] += 70;
-            Data.Digesting += 70;
-        }
+        else if (Mates(40).FirstOrDefault(mate => mate.Work.Prey == victim) is { } hunter) hunter.Work.OnKill(victim); // It only helped.
+        else if (Mind.IsHunting) Mind.GoEat(victim);
         else Learn(Trait.Instinct, 1.5);
         Mind.Forget();
     }
@@ -747,6 +842,11 @@ public class CompanionBehavior : EntityBehavior
             if (Data.Carried is { } carried) text.AppendLine(CompanionClient.Text("companion-info-carries", carried.StackSize, carried.GetName()));
             if (Data.IsBadlyHurt) text.AppendLine(CompanionClient.Text("companion-info-hurt", Math.Ceiling(Data.HurtUntil - Now)));
         }
-        else if (Data.Taming > 0) text.AppendLine(CompanionClient.Text("companion-info-taming", (int)Data.Taming));
+        else if (entity.Api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.IsOnForPlayer == true)
+        {
+            text.AppendLine(CompanionClient.Text("companion-info-level", CompanionClient.Text("companion-taming-" + Species.Taming.ToString().ToLowerInvariant())));
+            if (Data.Taming > 0) text.AppendLine(CompanionClient.Text("companion-info-taming", (int)Data.Taming));
+        }
+        if (Data.Temperament != Temperament.Unknown) text.AppendLine(CompanionClient.Text("companion-info-temperament", CompanionClient.Text("companion-temperament-" + Data.Temperament.ToString().ToLowerInvariant())));
     }
 }

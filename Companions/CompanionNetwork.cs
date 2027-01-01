@@ -111,6 +111,19 @@ public class CompanionInfo
     /// <summary>Small enough for a pet backpack.</summary>
     [ProtoMember(19)] public bool CanBeCarried { get; set; }
 
+    [ProtoMember(20)] public Temperament Temperament { get; set; }
+
+    /// <summary>All perks of its kind, as numbers of PerkId.</summary>
+    [ProtoMember(21)] public List<int> Perks { get; set; } = new();
+
+    /// <summary>One bit for each perk it has.</summary>
+    [ProtoMember(22)] public int LearnedPerks { get; set; }
+
+    /// <summary>Where it is, or where it was seen last. 0 and 0 if nobody knows.</summary>
+    [ProtoMember(23)] public int X { get; set; }
+    [ProtoMember(24)] public int Z { get; set; }
+    [ProtoMember(25)] public int Dimension { get; set; }
+
     public int this[Trait trait] => (int)trait < Traits.Count ? Traits[(int)trait] : 0;
 }
 
@@ -128,6 +141,8 @@ public class CompanionList
 
     /// <summary>Whether companions run after sticks.</summary>
     [ProtoMember(6)] public bool CanPlay { get; set; }
+
+    [ProtoMember(7)] public bool ShowsOnMap { get; set; }
 }
 
 /// <summary>The answer to a click, already in the language of the player.</summary>

@@ -4,12 +4,16 @@
 
 First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core), works in single player and on servers, and **every player needs it in their own game**.
 
-- New: tame wolves and raccoons, also their pups. Put food on the ground, then the animal gets calm. After that, feed it from your hand with the right mouse button until it trusts you. Pups need fewer meals.
-- New: up to two companions for each player. They follow you, wait, roam freely, guard a place or a whole claim, help you in fights and warn you of danger. When nothing happens they walk around, visit each other and hunt when they are hungry.
+- New: tame wolves and raccoons, also their pups. Put food on the ground, then the animal gets calm. After that, feed it from your hand with the right mouse button until it trusts you. Raccoons are easy to tame, wolves take more patience, pups need half the meals. Sneaking helps.
+- New: up to two companions for each player. They follow you, wait, roam freely, guard a place or a whole claim, help you in fights and warn you of danger. When nothing happens they walk around, visit each other and hunt when they are hungry. You can watch them eat what they caught.
 - New: a round leather menu for orders, with an icon for each one. Press 4 on the number pad. Point at an order and the middle explains it. "Condition and name" shows how your companion feels and what it has learned, and there you can rename it, share it or let it go.
-- New: the window about your companions also opens from the shared window of all TRKS mods, with `Keypad 0` or `/trks`, and has the same soft leather look. It has tabs for condition, skills, gear and settings. This needs TRKS Core 0.2.0.
+- New: the window about your companions also opens from the shared window of all TRKS mods, with `Keypad 0` or `/trks`, and has the same soft leather look. It has tabs for condition, skills, character, gear and settings. This needs TRKS Core 0.2.0.
 - New: companions can work. "Work" in the menu opens a second wheel: search, gather, dig, hunt. They search for food, animals, danger, resin or ore and lead you there, and bring what they gather or dig up. A wolf carries 16 pieces, a raccoon 4. Now and then they also notice something on their own and tell you in the chat.
 - New: companions need food, water and sleep, and they learn. Trust, obedience, strength, endurance, agility, sense and more grow with what you do together. Each skill has six levels, from Untrained to Master. Sparkles and a message show when your companion reaches a new one.
+- New: every companion has its own temperament, one of eight: loyal, curious, playful, cautious, brave, social, independent or cheeky. Each one has a good and a bad side.
+- New: perks, special abilities of each kind. Wolves smell farther, hunt together, warn you early and protect you. Raccoons gather better, dig up treasures, remember good places and know when to run. Some are inborn, most are learned. The window has a new tab for them, or type `/companion character`.
+- New: you see your companions on the map and the minimap, also where you last saw them.
+- New: a hungry raccoon or a cheeky companion takes food from open shelves or from the ground. Chests and claims of others are safe, and trust and obedience help against it.
 - New: pet your companion with the right mouse button. Hearts show that it likes it.
 - New: put a collar on your companion, in five colors. It then listens a little better.
 - New: a small bag with three places for grown wolves. What they gather goes in there first.
@@ -19,7 +23,7 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: in a fight companions do not die, they are badly hurt and recover at their sleeping place. You get a message when that happens.
 - New: a small display at the edge of the screen shows the health of your companions. Move it with the mouse, change its size and background, make it compact, or hide it.
 - New: bowl for food or water, sleeping place, and a live trap that catches animals without hurting them. You can also carry your companion in it.
-- New: hold a bucket of water out to your companion and it drinks.
+- New: hold a bucket of water out to your companion and it drinks. It also drinks from a bucket that stands nearby.
 - New: four kinds of pet food. Power food and complete food make your companion healthier, calmer, tougher and faster, as long as it gets them regularly.
 - New: companions leave dung outside after eating. It is a weak fertilizer for your fields, and you can pile it up on the ground.
 - New: companions that follow you and are near come along when you teleport, for example with `/home` of TRKS Essentials.

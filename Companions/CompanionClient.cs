@@ -26,6 +26,7 @@ public class CompanionClient : IDisposable
     private RadialMenu? menu;
     private CompanionDialog? dialog;
     private UiHudDialog? hudDialog;
+    private CompanionMap? map;
 
     public CompanionClient(ICoreClientAPI api)
     {
@@ -37,6 +38,8 @@ public class CompanionClient : IDisposable
     /// <summary>Whether companions run after sticks on this server.</summary>
     public bool CanPlay => list.CanPlay;
 
+    public bool IsOn => list.IsOn;
+
     private CompanionHud Hud => hud ??= new CompanionHud(api);
 
     public void Start()
@@ -45,6 +48,9 @@ public class CompanionClient : IDisposable
         foreach (var type in CompanionNetwork.MessageTypes) channel.RegisterMessageType(type);
         channel.SetMessageHandler<CompanionList>(OnList);
         channel.SetMessageHandler<CompanionReply>(OnReply);
+
+        map = new CompanionMap(api);
+        map.Start();
 
         TrksWindow.AddButton(api, TrksCompanionsModSystem.LangDomain, () => Text("companion-window-button"), () => Text("companion-window-button-about"), () => OpenWindow(""), () => channel.Connected && list.IsOn);
         TrksWindow.AddSwitch(api, TrksCompanionsModSystem.LangDomain, () => Text("companion-hud-switch"), () => Hud.Visible, on => Hud.Visible = on, () => channel.Connected && list.IsOn);
@@ -56,6 +62,7 @@ public class CompanionClient : IDisposable
 
     public void Dispose()
     {
+        map?.Dispose();
         menu?.Dispose();
         dialog?.Dispose();
         hudDialog?.Dispose();
@@ -67,6 +74,7 @@ public class CompanionClient : IDisposable
         list = newList;
         Hud.Companions = newList.Companions.Where(info => info.IsMine).ToList();
         Hud.Refresh();
+        map?.Update(newList);
         menu?.Update(newList);
         dialog?.Update(newList);
     }

@@ -79,11 +79,11 @@ Wolves and raccoons can become your companions, grown up or as pups. You can hav
 
 1. Drop food on the ground near the animal and keep your distance. Once it has eaten, it leaves you alone for a few hours.
 2. Go there with food in your hand and give it with the right mouse button. The display above the animal shows how much it trusts you.
-3. Wait until it is hungry again and repeat. A raccoon pup needs 3 meals, a wolf pup 4, a grown raccoon 6 and a grown wolf 8. Pet food counts one and a half times.
+3. Wait until it is hungry again and repeat. A raccoon pup needs about 3 meals, a wolf pup 5, a grown raccoon 6 and a grown wolf 10. Pet food counts one and a half times. The temperament makes a difference too, and it helps to sneak while you feed. Hitting the animal costs part of its trust.
 
 A live trap makes it easier: put food in, wait, carry the animal home and tame it there.
 
-**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Point at an order and the middle of the menu explains it, click it to give it. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with the tabs Condition, Skills, Gear and Settings.
+**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Point at an order and the middle of the menu explains it, click it to give it. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with the tabs Condition, Skills, Character, Gear and Settings.
 
 | Order | What it does |
 |---|---|
@@ -124,11 +124,43 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 
 **Fetch.** Take a stick, hold the right mouse button and let go. Your companion brings it back and learns from it. After a game it takes a while until it learns from playing again.
 
-**What it needs.** Food, water and sleep. It eats and drinks from a bowl nearby and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own. The more it trusts you, the longer it stays calm in temporally unstable places.
+**On the map.** A paw on the map and the minimap shows where your companions are. A red edge means badly hurt, a pale paw means it was last seen there. Only you see your companions. You can hide them in the tab "Companions" of the map.
+
+**What it needs.** Food, water and sleep. It eats and drinks from a bowl nearby, also drinks from buckets that stand around, and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own and eat them on the spot. The more it trusts you, the longer it stays calm in temporally unstable places.
 
 **Skills.** What it does often, it learns: obedience, strength, attention and more. That goes fast at first and slower later. The companions window tells you for every skill how to train it and what it is good for. The levels are Untrained, Beginner (from 20 %), Experienced (40 %), Skilled (60 %), Advanced (80 %) and Master (95 %). When your companion reaches a new level, you see sparkles around it and get a message.
 
 **Good food.** What your companion eats shows in "Nutrition". From 50 % on it helps: up to a quarter more health, more endurance and stability, it dodges more often and trusts faster. Raw food alone is not enough for that. Without good food it sinks again within some days.
+
+**Snatching food.** A hungry raccoon sometimes takes a piece of food that lies open on a shelf or on the ground, at most every 8 hours of the game. It does that only near its sleeping place or near you. Chests and other closed containers are safe, and so are claims where you may not use anything. A full bowl, more trust and more obedience help against it.
+
+**Temperament.** Every animal has one of eight temperaments by nature. It never changes, and each one has a good and a difficult side. Some are more common among wolves or raccoons.
+
+| Temperament | What it means |
+|---|---|
+| Loyal | Stays close to you, trusts faster and is a little easier to tame. In return it roams less and rarely finds something on its own. |
+| Curious | Notices something on its own twice as often, learns Sense faster and roams farther. In return it ignores you a little more often. |
+| Playful | Learns twice as much from fetching a stick, gets agile faster and visits other companions often. In return it gets tired faster. |
+| Cautious | Notices danger 6 blocks earlier and dodges more often. In return it stops fighting sooner and takes longer to tame. Sneak when you go to it. |
+| Brave | Bites harder, gives up late in a fight and gets strong faster. In return it learns Obedience more slowly. |
+| Social | Likes to visit other companions, learns Social behaviour faster and is a little easier to tame. In return it learns more slowly with neither you nor another companion nearby. |
+| Independent | Roams farther and gets tired more slowly. In return it keeps more distance when it follows, trusts more slowly and takes longer to tame. |
+| Cheeky | Finds something more often when it digs. In return it ignores you more often and takes food from open shelves and from the ground even when it is hardly hungry. |
+
+**Perks.** These are special abilities of a kind. Some are there in every grown animal, the others it learns as soon as a skill is high enough. The companions window shows under "Character" what is still missing.
+
+| Kind | Perk | From | What it does |
+|---|---|---|---|
+| Wolf | Predator's Scent | by nature | Smells animals, prey and danger from half again as far. |
+| Wolf | Pack Coordination | Social behaviour 40 % | Helps your second companion to hunt and fight if it is at most 24 blocks away. |
+| Wolf | Guardian's Vigil | Guard instinct 40 % | Tells you where dangerous animals and monsters are before they attack. |
+| Wolf | Protective Bond | Trust 80 % | Deals first with everything that attacks you, and takes a fifth less damage while it does. |
+| Raccoon | Natural Forager | by nature | Notices food and things to gather from half again as far. |
+| Raccoon | Self-Preservation | by nature | Stops fighting sooner and runs to you when it is in bad shape. |
+| Raccoon | Curious Paws | Sense 20 % | Gathers only what you chose under "Looks for". For resin it harvests trees, for ore it takes loose pieces. |
+| Raccoon | Hidden Treasures | Sense 40 % | Sometimes digs up something special: silver, gold, gems, quartz and gears. |
+| Raccoon | Resource Memory | Sense 60 % | Remembers the last six places with food, resin or ore for 30 days. When a search finds nothing new, it leads you back there. |
+| Raccoon | Faithful Collector | Trust 80 % | Gathers twice as long and brings you its finds even when you are up to 100 blocks away. |
 
 **Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
@@ -162,6 +194,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Starts a work or ends it. |
 | `/companion carry` | Puts it into your pet backpack or sets it down. |
+| `/companion character {name}` | Shows temperament and perks. |
 | `/companion name {old} {new}` | Renames one. |
 | `/companion share {name} {nobody\|guild\|everybody}` | Chooses who else may give orders. |
 | `/companion release {name}` | Lets it go for good, after you confirm it. |
@@ -171,6 +204,8 @@ All of them also work as `/trks-companions {word}`, for example `/trks-companion
 |---|---|---|
 | `/op-trks companions` | Admins | Lists the settings. With `{setting} {value}` behind it, it changes one. |
 | `/op-trks companions tame` | Admins | Makes the wolf or raccoon you look at your companion at once, for trying it out. |
+| `/op-trks companions teach {0-100}` | Admins | Sets all skills of the companion you look at to this value, for trying things out. |
+| `/op-trks companions temperament {temperament}` | Admins | Gives it another temperament, for trying things out. |
 | `/op-trks reload companions` | Admins | Reads the settings file again without a restart. |
 | `/help companions`, `/trks-companions` | Everyone | Lists the commands you may use. |
 
@@ -196,6 +231,8 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `DieOfOldAge` | `false` | Companions die when they reach the highest age of their kind. |
 | `PlayersCanHurt` | `false` | Players can hurt companions. |
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
+| `StealFood` | `true` | Hungry companions sometimes take food from open shelves and from the ground. |
+| `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |
 | `Work` | `true` | Companions can search, gather, dig and hunt on order. |
 | `Play` | `true` | Companions bring back a thrown stick. |
 | `FindAlone` | `true` | Companions sometimes notice something on their own and say so in the chat. |

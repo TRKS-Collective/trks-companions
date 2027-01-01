@@ -15,6 +15,12 @@ public class CompanionMind
 {
     public const double FollowDistance = 4;
 
+    private const int FleeMs = 8000;
+
+    /// <summary>How near its sleeping place or its owner food has to be that it takes without being asked, and the hours until it does that again.</summary>
+    private const double TheftArea = 16, HoursBetweenThefts = 8;
+    private const int TheftRadius = 9;
+
     /// <summary>Between these two the companion jumps to its owner, because it will not find a way any more. Farther away it stays behind.</summary>
     private const double CatchUpFrom = 40, CatchUpTo = 100;
 
@@ -31,13 +37,17 @@ public class CompanionMind
 
     // Searching for places costs time, so after a search without a result it waits a while.
     private readonly Dictionary<string, long> notBefore = new();
-    private long nextStrollMs;
+    private long nextStrollMs, nextWatchMs;
     private bool isHunting;
     private long preyRestsUntilMs;
 
     // Who hurt it last, for a while.
     private Entity? attacker;
-    private long attackedMs;
+    private long attackedMs = -FleeMs;
+
+    // What it hunted for itself and wants to eat now, for a while.
+    private Entity? prey;
+    private long preyUntilMs;
 
     public CompanionMind(CompanionBehavior companion, EntityAgent animal)
     {
@@ -72,6 +82,7 @@ public class CompanionMind
         if (!Module.IsOn) return null;
         if (!Data.IsTame) return LureGoal();
         if (Data.IsBadlyHurt || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
+        if (FleeGoal() is { } flees) return flees;
         if (EnjoyGoal() is { } enjoys) return enjoys;
         if (companion.Leash.Middle != null)
         {
@@ -84,7 +95,7 @@ public class CompanionMind
             var work = companion.Work.NextGoal() ?? DeliverGoal();
             if (work != null || companion.Work.IsActive) return work;
         }
-        return DeliverGoal() ?? FollowGoal() ?? BackToPostGoal() ?? DrinkGoal() ?? EatGoal() ?? SleepGoal() ?? StrollGoal();
+        return DeliverGoal() ?? PreyGoal() ?? FollowGoal() ?? BackToPostGoal() ?? DrinkGoal() ?? EatGoal() ?? TheftGoal() ?? SleepGoal() ?? StrollGoal();
     }
 
     // ---- On the leash ----
@@ -126,13 +137,13 @@ public class CompanionMind
     {
         if (!IsFollowing || Owner is not { } owner) return null;
         double distance = animal.Pos.DistanceTo(owner.Pos);
-        if (distance <= FollowDistance + (IsOwnerResting(owner) ? 3 : 0) || distance > CatchUpTo) return null;
+        if (distance <= companion.Character.FollowDistance + (IsOwnerResting(owner) ? 3 : 0) || distance > CatchUpTo) return null;
         if (distance > CatchUpFrom)
         {
             companion.JumpTo(owner.Pos.XYZ);
             return null;
         }
-        return new Goal(() => IsFollowing && owner.Alive ? owner.Pos.XYZ : null, 2.5)
+        return new Goal(() => IsFollowing && owner.Alive ? owner.Pos.XYZ : null, companion.Character.FollowDistance * 0.625)
         {
             Fast = distance > 7,
             Failed = () => { if (animal.Pos.DistanceTo(owner.Pos) > 12 && owner.OnGround) companion.JumpTo(owner.Pos.XYZ); }
@@ -142,7 +153,7 @@ public class CompanionMind
     /// <summary>Brings its owner what it has in its mouth.</summary>
     public Goal? DeliverGoal()
     {
-        if (Data.Carried == null || Owner is not { } owner || animal.Pos.DistanceTo(owner.Pos) > CompanionModule.HearingDistance) return null;
+        if (Data.Carried == null || Owner is not { } owner || animal.Pos.DistanceTo(owner.Pos) > (companion.Has(PerkId.FaithfulCollector) ? CatchUpTo : CompanionModule.HearingDistance)) return null;
         return new Goal(() => owner.Alive ? owner.Pos.XYZ : null, 2.5) { Fast = true, Done = () => Module.HandOver(companion) };
     }
 
@@ -173,7 +184,8 @@ public class CompanionMind
     {
         if (Data[Trait.Water] > 60 || !MayLookAfterItself || !IsTimeFor("water")) return null;
         var bowl = companion.NearestBowl(BowlRadius, bowl => bowl.HasWater);
-        Vec3d? place = bowl?.Position ?? OpenWater();
+        var (water, bucket) = bowl != null ? (null, null) : OpenWater();
+        Vec3d? place = bowl?.Position ?? water;
         if (place == null)
         {
             Wait("water", 20);
@@ -184,7 +196,11 @@ public class CompanionMind
             Animation = companion.Species.EatAnimation,
             Seconds = 2.5,
             StopIf = OwnerLeaves,
-            Done = () => companion.Drink(bowl),
+            Done = () =>
+            {
+                if (bucket != null) companion.DrinkFromBucket(bucket);
+                else companion.Drink(bowl);
+            },
             Failed = () => Wait("water", 60)
         };
     }
@@ -246,7 +262,7 @@ public class CompanionMind
         nextStrollMs = world.ElapsedMilliseconds + (isFree ? 2000 + random.Next(6000) : 4000 + random.Next(9000));
         if (IsFollowing && companion.Leash.Middle == null && (Owner == null || !IsOwnerResting(Owner))) return null;
 
-        if (companion.Mates(12).FirstOrDefault(other => other.entity.Pos.DistanceTo(animal.Pos) > 3) is { } mate && random.NextDouble() < 0.2 + Data[Trait.Social] / 200)
+        if (companion.Mates(12).FirstOrDefault(other => other.entity.Pos.DistanceTo(animal.Pos) > 3) is { } mate && random.NextDouble() < 0.2 + Data[Trait.Social] / 200 + companion.Character.Visits)
         {
             return new Goal(() => mate.entity.Alive ? mate.entity.Pos.XYZ : null, 1.8) { Animation = "sit", Seconds = 4, StopIf = OwnerLeaves, Done = () => companion.Visit(mate) };
         }
@@ -269,8 +285,8 @@ public class CompanionMind
         CompanionOrder.Follow => 5,
         CompanionOrder.Stay => 2.5,
         CompanionOrder.Guard => companion.GuardRadius * 0.6,
-        CompanionOrder.Roam => 16,
-        _ => 12
+        CompanionOrder.Roam => 16 * companion.Character.StrollRadius,
+        _ => 12 * companion.Character.StrollRadius
     };
 
     /// <summary>The middle of the area it lives in at the moment.</summary>
@@ -299,21 +315,134 @@ public class CompanionMind
     private EntityItem? FoodOnGround(double radius)
         => world.GetNearestEntity(animal.Pos.XYZ, (float)radius, 4, other => other is EntityItem { Alive: true } item && companion.Species.Eats(item.Itemstack)) as EntityItem;
 
-    private Vec3d? OpenWater()
+    /// <summary>The nearest water, in the world or in a bucket that stands around. The place of the bucket comes second.</summary>
+    private (Vec3d? Place, BlockPos? Bucket) OpenWater()
     {
+        BlockPos? bucket = null;
         var here = animal.Pos.AsBlockPos;
         Vec3d? nearest = null;
         double best = double.MaxValue;
         int radius = (int)WaterRadius;
         world.BlockAccessor.WalkBlocks(here.AddCopy(-radius, -3, -radius), here.AddCopy(radius, 2, radius), (block, x, y, z) =>
         {
-            if (!DrinkingWater.Is(block)) return;
+            bool isBucket = block is BlockBucket;
+            if (!isBucket && !DrinkingWater.Is(block)) return;
             double distance = here.DistanceSqTo(x, y, z);
-            if (distance >= best) return;
+            if (distance >= best || (isBucket && !IsGoodBucket(new BlockPos(x, y, z, here.dimension)))) return;
             best = distance;
-            nearest = new Vec3d(x + 0.5, y + 1, z + 0.5);
+            bucket = isBucket ? new BlockPos(x, y, z, here.dimension) : null;
+            nearest = new Vec3d(x + 0.5, isBucket ? y : y + 1, z + 0.5);
         }, centerOrder: false);
-        return nearest;
+        return (nearest, bucket);
+    }
+
+    private bool IsGoodBucket(BlockPos place)
+        => world.BlockAccessor.GetBlock(place) is BlockLiquidContainerBase bucket && bucket.GetContent(place) is { } content && DrinkingWater.IsWater(content) && DrinkingWater.IsGood(content.Collectible.Code) && MayUse(place);
+
+    /// <summary>Claims count for an animal as for its owner.</summary>
+    private bool MayUse(BlockPos place) => world.PlayerByUid(Data.OwnerUid) is { } owner && world.Claims.TestAccess(owner, place, EnumBlockAccessFlags.Use) == EnumWorldAccessResponse.Granted;
+
+    // ---- Its own prey ----
+
+    /// <summary>It killed something because it was hungry.</summary>
+    public void GoEat(Entity killed)
+    {
+        prey = killed;
+        preyUntilMs = world.ElapsedMilliseconds + 60000;
+    }
+
+    /// <summary>Everybody can see how it eats what it hunted.</summary>
+    private Goal? PreyGoal()
+    {
+        if (prey is not { } meal) return null;
+        bool isThere() => world.GetEntityById(meal.EntityId) != null && meal.GetBehavior<EntityBehaviorHarvestable>()?.IsHarvested != true;
+        // A hunt often ends far away from the owner. It may stay there as long as its owner does not walk on.
+        bool isCalled() => Target != null || (!MayLookAfterItself && OwnerLeaves());
+        if (world.ElapsedMilliseconds > preyUntilMs || !isThere() || isCalled())
+        {
+            prey = null;
+            return null;
+        }
+        return new Goal(() => isThere() ? meal.Pos.XYZ : null, 1.5)
+        {
+            Animation = companion.Species.EatAnimation,
+            Seconds = 7,
+            EverySecond = () =>
+            {
+                // One bite is a short animation, a whole hare takes several.
+                companion.PlayEat(PreyCrumbs);
+                if (companion.Species.EatAnimation is { Length: > 0 } bite && !animal.AnimManager.IsAnimationActive(bite)) animal.AnimManager.StartAnimation(bite);
+            },
+            StopIf = isCalled,
+            Done = () =>
+            {
+                prey = null;
+                companion.EatPrey(meal);
+            },
+            Failed = () => prey = null
+        };
+    }
+
+    private ItemStack? PreyCrumbs => world.GetItem(new AssetLocation("game:bushmeat-raw")) is { } meat ? new ItemStack(meat) : null;
+
+    // ---- Food that is not meant for it ----
+
+    /// <summary>A hungry animal without manners helps itself to food that lies open, one piece at a time. Chests and everything closed are safe.</summary>
+    private Goal? TheftGoal()
+    {
+        double boldness = companion.Character.Steals;
+        if (!Module.Config.StealFood || companion.Species.IsYoung || (!companion.Species.Steals && boldness <= 0) || Data.Order == CompanionOrder.Guard || !MayLookAfterItself) return null;
+        if (Data[Trait.Food] > (boldness > 0 ? 80 : 45) || world.Calendar.TotalHours - Data.LastTheft < HoursBetweenThefts || !IsTimeFor("theft")) return null;
+        Wait("theft", 60);
+        Vec3d here = animal.Pos.XYZ;
+        bool isAtHome = companion.BedPlace is { } bed && bed.DistanceTo(here) < TheftArea, isWithOwner = Owner is { } owner && owner.Pos.DistanceTo(animal.Pos) < TheftArea;
+        if (!isAtHome && !isWithOwner) return null;
+
+        // An animal that listens and trusts its owner leaves things alone.
+        double manners = (Data[Trait.Obedience] + Data[Trait.Trust]) / 200;
+        if (random.NextDouble() > 0.9 - manners + boldness) return null;
+        if (OpenFood() is not { } food) return null;
+        return new Goal(() => food.Slot.Empty ? null : food.Place, 1.2)
+        {
+            Animation = companion.Species.EatAnimation,
+            Seconds = 1.5,
+            StopIf = OwnerLeaves,
+            Done = () => companion.Steal(food.Slot, food.Holder)
+        };
+    }
+
+    /// <summary>The nearest shelf or pile on the ground with something it likes, and where to stand for it.</summary>
+    private (ItemSlot Slot, BlockEntity Holder, Vec3d Place)? OpenFood()
+    {
+        var here = animal.Pos.AsBlockPos;
+        var found = new List<BlockEntity>();
+        world.BlockAccessor.WalkBlocks(here.AddCopy(-TheftRadius, -2, -TheftRadius), here.AddCopy(TheftRadius, 3, TheftRadius), (block, x, y, z) =>
+        {
+            if (block.EntityClass != null && world.BlockAccessor.GetBlockEntity(new BlockPos(x, y, z, here.dimension)) is { } holder and (BlockEntityGroundStorage or BlockEntityShelf)) found.Add(holder);
+        });
+        foreach (var holder in found.OrderBy(one => one.Pos.DistanceTo(here)))
+        {
+            var inventory = holder is BlockEntityGroundStorage pile ? pile.Inventory : holder.GetBehavior<BEBehaviorDisplay>()?.Inventory;
+            var slot = inventory?.FirstOrDefault(one => one is { Empty: false } && one.Itemstack!.Collectible is not BlockContainer && companion.Species.Eats(one.Itemstack));
+            if (slot != null && MayUse(holder.Pos) && PlaceBeside(holder.Pos) is { } place) return (slot, holder, place);
+        }
+        return null;
+    }
+
+    /// <summary>Free ground next to a block, at most two blocks below it.</summary>
+    private Vec3d? PlaceBeside(BlockPos block)
+    {
+        Vec3d? best = null;
+        foreach (var side in BlockFacing.HORIZONTALS)
+        {
+            var place = block.AddCopy(side);
+            if (IsSolid(place)) continue;
+            for (int step = 0; step < 2 && !IsSolid(place.DownCopy()); step++) place.Down();
+            if (!IsSolid(place.DownCopy()) || IsSolid(place)) continue;
+            var middle = Middle(place)!;
+            if (IsInReach(middle) && (best == null || middle.SquareDistanceTo(animal.Pos) < best.SquareDistanceTo(animal.Pos))) best = middle;
+        }
+        return best;
     }
 
     // ---- What to fight ----
@@ -327,9 +456,9 @@ public class CompanionMind
             return;
         }
 
-        bool isStrongEnough = companion.Species.Damage > 0 && companion.HealthShare > 0.3 && Data[Trait.Energy] > 5;
+        bool isStrongEnough = companion.Species.Damage > 0 && companion.HealthShare > GivesUpBelow && Data[Trait.Energy] > 5;
         if (Target != null && (!Target.Alive || !isStrongEnough || IsTooFar(Target))) Target = null;
-        if (Target != null && !isHunting) return;
+        if (Target != null && !isHunting && !(companion.Has(PerkId.ProtectiveBond) && !ProtectsOwner)) return;
 
         if (NearestThreat() is { } threat)
         {
@@ -341,8 +470,47 @@ public class CompanionMind
             }
             return;
         }
-        if (Target != null) TirePrey(Target);
-        else if (isStrongEnough && !companion.Work.IsActive && companion.Leash.Middle == null) LookForPrey();
+        if (Target != null)
+        {
+            if (isHunting) TirePrey(Target);
+        }
+        else if (isStrongEnough && !companion.Work.IsActive && companion.Leash.Middle == null && !HuntAlong()) LookForPrey();
+        KeepWatch();
+    }
+
+    /// <summary>Below this share of its health it stops fighting.</summary>
+    private double GivesUpBelow => companion.Character.GivesUpBelow + (companion.Has(PerkId.SelfPreservation) ? 0.2 : 0);
+
+    /// <summary>It fights something that is after its owner right now.</summary>
+    public bool ProtectsOwner => Target != null && !isHunting && Owner is { } owner && IsAfter(Target, owner);
+
+    /// <summary>With the perk PackCoordination it joins another companion of its owner that hunts on order.</summary>
+    private bool HuntAlong()
+    {
+        if (!companion.Has(PerkId.PackCoordination) || Data.Order is CompanionOrder.Guard or CompanionOrder.Stay) return false;
+        if (companion.Mates(24).FirstOrDefault(mate => mate.Work is { Kind: WorkKind.Hunt, Prey.Alive: true }) is not { } hunter) return false;
+        HuntDown(hunter.Work.Prey!);
+        return true;
+    }
+
+    /// <summary>With the perk GuardiansVigil it tells its owner about dangerous animals before they attack.</summary>
+    private void KeepWatch()
+    {
+        if (!companion.Has(PerkId.GuardiansVigil) || world.ElapsedMilliseconds < nextWatchMs || Owner is not { } owner || owner.Pos.DistanceTo(animal.Pos) > 30) return;
+        nextWatchMs = world.ElapsedMilliseconds + 5000;
+        const float radius = 28;
+        if (world.GetNearestEntity(animal.Pos.XYZ, radius, 10, other => other is EntityAgent { Alive: true } && IsHostileKind(other) && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true) is { } danger) Module.WarnEarly(companion, danger);
+    }
+
+    /// <summary>With the perk SelfPreservation it runs to its owner when it gets hurt badly, or away.</summary>
+    private Goal? FleeGoal()
+    {
+        if (!companion.Has(PerkId.SelfPreservation) || attacker is not { Alive: true } enemy || world.ElapsedMilliseconds - attackedMs > FleeMs || companion.HealthShare > GivesUpBelow || companion.Leash.Middle != null) return null;
+        bool runsToOwner = Owner is { } owner && owner.Pos.DistanceTo(animal.Pos) is > 3 and < CatchUpFrom;
+        Vec3d away = animal.Pos.XYZ.SubCopy(enemy.Pos.XYZ);
+        away.Y = 0;
+        var place = animal.Pos.XYZ.Add(away.Normalize() * 10);
+        return new Goal(() => runsToOwner ? Owner?.Pos.XYZ : place, 2) { Fast = true };
     }
 
     public void HurtBy(Entity? other)
@@ -359,17 +527,22 @@ public class CompanionMind
         if (companion.Leash.Middle != null) return !IsInReach(other.Pos.XYZ);
         Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : Middle(Data.Post)) ?? animal.Pos.XYZ;
         double allowed = Data.Order == CompanionOrder.Guard ? companion.GuardRadius : AlertRadius;
-        return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : allowed + 12) && !IsOnGuardedClaim(other);
+        return other.Pos.DistanceTo(middle) > (isHunting ? HuntingDistance : allowed + 12 + companion.Character.AlertRadius) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
     }
 
     private Entity? NearestThreat()
     {
         bool isGuard = Data.Order == CompanionOrder.Guard;
         Vec3d middle = (isGuard ? Middle(Data.Post) : IsFollowing ? Owner?.Pos.XYZ : null) ?? animal.Pos.XYZ;
-        float radius = (float)(isGuard ? Math.Max(companion.GuardRadius, companion.GuardedClaim != null ? CompanionBehavior.MaxClaimDistance : 0) : AlertRadius);
+        double alert = (isGuard ? companion.GuardRadius : AlertRadius) + companion.Character.AlertRadius;
+        float radius = (float)(isGuard ? Math.Max(alert, companion.GuardedClaim != null ? CompanionBehavior.MaxClaimDistance : 0) : alert);
+
+        // With the perk ProtectiveBond its owner comes first, even if it was not following.
+        if (companion.Has(PerkId.ProtectiveBond) && Data.Order is not (CompanionOrder.Guard or CompanionOrder.Stay) && Owner is { } friend && friend.Pos.DistanceTo(animal.Pos) < 32
+            && world.GetNearestEntity(friend.Pos.XYZ, 20, 10, other => other is EntityAgent { Alive: true } and not EntityPlayer && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true && IsAfter(other, friend)) is { } enemy) return enemy;
 
         return world.GetEntitiesAround(middle, radius, radius, other => other is EntityAgent { Alive: true } and not EntityPlayer && other != animal && IsThreat(other))
-            .Where(other => !isGuard || other.Pos.DistanceTo(middle) <= companion.GuardRadius || IsOnGuardedClaim(other))
+            .Where(other => !isGuard || other.Pos.DistanceTo(middle) <= alert || IsOnGuardedClaim(other))
             .MinBy(other => other.Pos.SquareDistanceTo(animal.Pos));
     }
 
@@ -378,6 +551,7 @@ public class CompanionMind
         if (other.GetBehavior<CompanionBehavior>()?.Data.IsTame == true) return false;
         if (other == attacker && world.ElapsedMilliseconds - attackedMs < 15000) return true;
         if (Owner is { } owner && (IsAfter(other, owner) || (IsFollowing && Module.IsFightOf(Data.OwnerUid, other)))) return true;
+        if (companion.Has(PerkId.PackCoordination) && companion.Mates(24).Any(mate => mate.Mind is { Target: { } target, IsHunting: false } && target == other)) return true;
         return IsAfter(other, animal) || (Data.Order == CompanionOrder.Guard && IsHostileKind(other));
     }
 

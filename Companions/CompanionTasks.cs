@@ -29,6 +29,9 @@ public record Goal(System.Func<Vec3d?> Place, double Reach)
     /// <summary>As soon as it is there.</summary>
     public Action? Arrived { get; init; }
 
+    /// <summary>Once per second while it stays there.</summary>
+    public Action? EverySecond { get; init; }
+
     /// <summary>After it arrived and stayed there.</summary>
     public Action? Done { get; init; }
 
@@ -85,6 +88,7 @@ public class CompanionWalk : AiTaskBase
         if (goal?.Place() is not { } place || goal.StopIf?.Invoke() == true) return false;
         if (isThere)
         {
+            if (goal.EverySecond != null && (int)(stayed + dt) > (int)stayed) goal.EverySecond();
             stayed += dt;
             if (stayed < goal.Seconds || goal.StayWhile?.Invoke() == true) return true;
             goal.Done?.Invoke();

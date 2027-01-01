@@ -16,9 +16,12 @@ public class CompanionCommands
     public const string Command = "companion";
 
     private static readonly string[] Orders = ["follow", "stay", "guard", "roam", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "stop", "carry"];
-    private static readonly string[] Words = ["list", .. Orders, "name", "share", "release"];
+    private static readonly string[] Words = ["list", .. Orders, "character", "name", "share", "release"];
     private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore"];
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];
+
+    private static readonly string[] AdminWords = ["tame", "teach", "temperament"];
+    private static readonly string[] TemperamentWords = Enum.GetValues<Temperament>().Where(one => one != Temperament.Unknown).Select(one => one.ToString().ToLowerInvariant()).ToArray();
 
     private readonly ICoreServerAPI api;
     private readonly CompanionModule companions;
@@ -38,10 +41,28 @@ public class CompanionCommands
         commands.AddShortcut(Command, commands.Main, () => AddHandler(api.ChatCommands.Create(Command), "help-companion"), Suggest);
         commands.AddHelp(new(Command, commands.Main, Command, $"{commands.Main} list"));
 
-        if (commands.AddAdmin(area, (player, arguments) => arguments.Length == 0 ? [KeyValuePair.Create("tame", player.Translate("admin-tame-description"))] : []) is not { } admin) return;
+        if (commands.AddAdmin(area, (player, arguments) => arguments.Length == 0 ? AdminWords.Select(word => KeyValuePair.Create(word, player.Translate($"admin-{word}-description"))) : arguments is ["temperament"] ? TemperamentWords.Select(word => KeyValuePair.Create(word, "")) : []) is not { } admin) return;
         admin.BeginSubCommand("tame")
             .WithDescription(PlayerText.Texts.Local("admin-tame-description"))
             .HandleWith(args => ToResult(TameNearest(args.Caller.Player as IServerPlayer, PlayerText.LanguageOf(args.Caller))))
+            .EndSubCommand();
+        admin.BeginSubCommand("teach")
+            .WithDescription(PlayerText.Texts.Local("admin-teach-description"))
+            .WithArgs(api.ChatCommands.Parsers.IntRange("points", 0, 100))
+            .HandleWith(args => ToResult(ForNearest(args, (companion, language) =>
+            {
+                companions.Teach(companion, (int)args[0]);
+                return PlayerText.In(language, "admin-teach-done", companion.Data.Name, args[0]);
+            })))
+            .EndSubCommand();
+        admin.BeginSubCommand("temperament")
+            .WithDescription(PlayerText.Texts.Local("admin-temperament-description"))
+            .WithArgs(api.ChatCommands.Parsers.WordRange("temperament", TemperamentWords))
+            .HandleWith(args => ToResult(ForNearest(args, (companion, language) =>
+            {
+                companion.Data.Temperament = Enum.Parse<Temperament>((string)args[0], ignoreCase: true);
+                return PlayerText.In(language, "admin-temperament-done", companion.Data.Name, PlayerText.In(language, "companion-temperament-" + args[0]));
+            })))
             .EndSubCommand();
         AdminCommands.ListSubcommands(admin, area, (language, name) => PlayerText.In(language, $"admin-{name}-description"));
     }
@@ -106,6 +127,13 @@ public class CompanionCommands
             return companions.Run(player, request);
         }
 
+        if (word == "character")
+        {
+            var shown = Own(player).Where(info => found == null || info.Id == found.Id).ToList();
+            if (rest != "" && found == null) return (false, player.Translate("companion-unknown", rest));
+            return (true, shown.Count == 0 ? player.Translate("companion-none") : string.Join("\n", shown.Select(info => Describe(player, info))));
+        }
+
         if (word is not ("name" or "share" or "release")) return (false, player.Translate("companion-usage"));
         if (found == null) return (false, player.Translate("companion-unknown", rest));
         switch (word)
@@ -128,6 +156,14 @@ public class CompanionCommands
         return lines.Count == 0 ? (true, player.Translate("companion-none")) : (true, string.Join("\n", lines));
     }
 
+    private static string Describe(IServerPlayer player, CompanionInfo info)
+    {
+        string temperament = "companion-temperament-" + info.Temperament.ToString().ToLowerInvariant();
+        var perks = info.Perks.Select(number => Perk.Of((PerkId)number)).Select(perk => player.Translate((info.LearnedPerks & perk.Bit) != 0 ? "companion-perk-line" : "companion-perk-line-missing",
+            player.Translate("companion-perk-" + perk.Key), player.Translate($"companion-perk-{perk.Key}-hint"), perk.Trait is { } trait ? player.Translate("companion-trait-" + trait.ToString().ToLowerInvariant()) : "", perk.Needed));
+        return string.Join("\n", perks.Prepend(player.Translate("companion-character-line", info.Name, player.Translate(temperament), player.Translate(temperament + "-hint"))));
+    }
+
     /// <summary>One word for what it does, the end of the text keys "companion-state-...".</summary>
     public static string StateOf(CompanionInfo info) => info switch
     {
@@ -138,6 +174,16 @@ public class CompanionCommands
         { Work: not WorkKind.None } => "work-" + info.Work.ToString().ToLowerInvariant(),
         _ => info.Order.ToString().ToLowerInvariant()
     };
+
+    /// <summary>The companion the admin looks at, or the nearest one, no matter whose it is.</summary>
+    private Answer ForNearest(TextCommandCallingArgs args, System.Func<CompanionBehavior, string, string> change)
+    {
+        string language = PlayerText.LanguageOf(args.Caller);
+        if (args.Caller.Player is not IServerPlayer player) return (false, PlayerText.In(language, "debug-needs-player"));
+        var target = player.CurrentEntitySelection?.Entity?.GetBehavior<CompanionBehavior>() is { Data.IsTame: true } looked ? looked
+            : api.World.GetNearestEntity(player.Entity.Pos.XYZ, 12, 6, entity => entity.Alive && entity.GetBehavior<CompanionBehavior>() is { Data.IsTame: true })?.GetBehavior<CompanionBehavior>();
+        return target == null ? (false, PlayerText.In(language, "admin-companion-none")) : (true, change(target, language));
+    }
 
     /// <summary>Tames the animal the admin looks at, or the nearest one.</summary>
     private Answer TameNearest(IServerPlayer? player, string language)

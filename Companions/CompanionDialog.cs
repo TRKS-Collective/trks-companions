@@ -14,7 +14,7 @@ public class CompanionDialog : UiWindow
     private const double Width = 680, Space = 14, RowSpace = 8, FieldHeight = 326, ExplanationHeight = 62, AboutHeight = 30, FooterHeight = 44;
 
     // The tabs. The names are also the end of their text keys.
-    private const string NeedsTopic = "needs", SkillsTopic = "skills", SettingsTopic = "settings";
+    private const string NeedsTopic = "needs", SkillsTopic = "skills", CharacterTopic = "character", SettingsTopic = "settings";
     public const string GearTopic = "gear";
 
     private static readonly Trait[] Needs = [Trait.Food, Trait.Water, Trait.Energy, Trait.Stability, Trait.Nutrition];
@@ -80,6 +80,7 @@ public class CompanionDialog : UiWindow
         {
             NeedsTopic => string.Join(",", Needs.Select(trait => info[trait]).Append(info.Health)),
             SkillsTopic => string.Join(",", CompanionData.Learned.Select(trait => info[trait])),
+            CharacterTopic => $"{info.Temperament} {info.LearnedPerks} {string.Join(",", CompanionData.Learned.Select(trait => info[trait]))}",
             SettingsTopic => $"{info.LooksFor} {info.Sharing} {companions.CanShareWithGuild}",
             _ => ""
         } + $"{info.Age} {CompanionCommands.StateOf(info)} {info.HurtHours}";
@@ -143,12 +144,13 @@ public class CompanionDialog : UiWindow
         string state = info.HurtHours > 0 ? Text("companion-window-hurt", info.HurtHours) : Text("companion-state-" + CompanionCommands.StateOf(info));
         page.Text(0, y, Width, Text("companion-window-about", kind, (info.Age / 10.0).ToString("0.#", CultureOf(Lang.CurrentLocale)), state));
         y += AboutHeight;
-        y += page.Tabs(0, y, Width, new[] { NeedsTopic, SkillsTopic, GearTopic, SettingsTopic }.Select(name => (name, Text("companion-window-tab-" + name))).ToList(), topic, ShowTopic);
+        y += page.Tabs(0, y, Width, new[] { NeedsTopic, SkillsTopic, CharacterTopic, GearTopic, SettingsTopic }.Select(name => (name, Text("companion-window-tab-" + name))).ToList(), topic, ShowTopic);
 
         page.Inset(0, y, Width, FieldHeight);
         switch (topic)
         {
             case SkillsTopic: BuildSkills(page, y + 4, info); break;
+            case CharacterTopic: BuildCharacter(page, y + 4, info); break;
             case GearTopic: BuildGear(page, y + 4, info); break;
             case SettingsTopic: BuildSettings(page, y + 4, info); break;
             default: BuildNeeds(page, y + 4, info); break;
@@ -194,6 +196,39 @@ public class CompanionDialog : UiWindow
         {
             int points = info[trait];
             BuildBar(page, y, height, trait.ToString().ToLowerInvariant(), Text("companion-window-level", Text("companion-level-" + CompanionData.LevelOf(points)), points), points / 100.0, null, 170);
+            y += height;
+        }
+    }
+
+    /// <summary>What it is like, and what it can do that other animals cannot.</summary>
+    private void BuildCharacter(UiPage page, double y, CompanionInfo info)
+    {
+        const double top = 52, height = 44, stateWidth = 210;
+        string temperament = "companion-temperament-" + info.Temperament.ToString().ToLowerInvariant(), hint = Text(temperament + "-hint");
+        page.Row(4, y + 1, Width - 8, top - 2, () => Explain(hint));
+        page.Text(Space, y + 7, 180, Text("companion-window-temperament"), UiLook.Current.Name);
+        page.Muted(Space, y + 27, Width - 2 * Space, Text(temperament + "-about"));
+        page.Text(Width - Space - stateWidth, y + 7, stateWidth, Text(temperament), align: EnumTextOrientation.Right);
+        page.Divider(Space, y + top - 1, Width - 2 * Space);
+        y += top;
+
+        foreach (var perk in info.Perks.Where(number => Enum.IsDefined((PerkId)number)).Select(number => Perk.Of((PerkId)number)))
+        {
+            bool hasIt = (info.LearnedPerks & perk.Bit) != 0;
+            string explanation = Text($"companion-perk-{perk.Key}-hint");
+            page.Row(4, y + 1, Width - 8, height - 2, () => Explain(explanation));
+            page.Text(Space, y + 12, Width - 3 * Space - stateWidth, Text("companion-perk-" + perk.Key), hasIt ? UiLook.Current.Name : UiLook.Current.Muted);
+
+            // A pup has to grow up first.
+            if (hasIt) page.Text(Width - Space - stateWidth, y + 12, stateWidth, Text(perk.Trait == null ? "companion-perk-native" : "companion-perk-learned"), align: EnumTextOrientation.Right);
+            else if (perk.Trait is not { } trait || info.IsYoung) page.Text(Width - Space - stateWidth, y + 12, stateWidth, Text("companion-perk-young"), UiLook.Current.Muted, EnumTextOrientation.Right);
+            else
+            {
+                string key = trait.ToString().ToLowerInvariant();
+                page.Text(Width - Space - stateWidth, y + 3, stateWidth, Text("companion-perk-needs", Text("companion-trait-" + key), info[trait], perk.Needed), UiLook.Current.Muted, EnumTextOrientation.Right);
+                page.Bar(Width - Space - stateWidth, y + 26, stateWidth, Math.Min(1, info[trait] / (double)perk.Needed), height: 9);
+            }
+            page.Divider(Space, y + height - 1, Width - 2 * Space);
             y += height;
         }
     }

@@ -27,6 +27,9 @@ public class Species
 
     public bool IsYoung { get; }
 
+    /// <summary>Decides how many meals it takes and how long the animal wants to be left alone in between.</summary>
+    public TamingLevel Taming { get; }
+
     /// <summary>Meals from the hand until it is tame.</summary>
     public int Meals { get; }
 
@@ -65,6 +68,13 @@ public class Species
     /// <summary>What it hunts on its own, as in "hare-*".</summary>
     public string[] Prey { get; }
 
+    /// <summary>What it has or can learn that other kinds cannot.</summary>
+    public Perk[] Perks { get; }
+
+    /// <summary>Takes food that is not meant for it when it is hungry and not well trained.</summary>
+    public bool Steals { get; }
+
+    private readonly JsonObject temperaments;
     private readonly CreatureDiet diet;
     private readonly CreatureDiet alsoEats;
 
@@ -74,8 +84,11 @@ public class Species
     {
         Kind = config["kind"].AsString("wolf")!;
         IsYoung = config["young"].AsBool();
-        Meals = Math.Max(1, config["meals"].AsInt(8));
-        HoursBetweenMeals = config["hoursBetweenMeals"].AsDouble(6);
+        Taming = GearInfo.ParseOr(config["taming"].AsString(""), TamingLevel.Demanding);
+        (Meals, HoursBetweenMeals) = TamingLevels.Of(Taming, IsYoung);
+        Perks = Perk.Named(config["perks"].AsArray<string>([])!);
+        Steals = config["steals"].AsBool();
+        temperaments = config["temperaments"];
         FoodHours = Math.Max(1, config["foodHours"].AsDouble(48));
         WaterHours = Math.Max(1, config["waterHours"].AsDouble(48));
         Portion = config["portion"].AsFloat(25);
@@ -92,6 +105,8 @@ public class Species
         diet = animal?["creatureDiet"].AsObject<CreatureDiet>() ?? new CreatureDiet();
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();
     }
+
+    public Temperament RollTemperament(Random random) => Character.Roll(temperaments, random);
 
     public bool Eats(ItemStack? stack)
     {

@@ -79,11 +79,11 @@ Wölfe und Waschbären können deine Gefährten werden, erwachsen oder als Welpe
 
 1. Lass in der Nähe des Tieres Futter fallen und halte Abstand. Hat es gefressen, lässt es dich einige Stunden in Ruhe.
 2. Geh mit Futter in der Hand hin und gib es ihm mit der rechten Maustaste. Die Anzeige über dem Tier zeigt, wie sehr es dir vertraut.
-3. Warte, bis es wieder hungrig ist, und wiederhole das. Ein Waschbärwelpe braucht 3 Mahlzeiten, ein Wolfswelpe 4, ein erwachsener Waschbär 6 und ein erwachsener Wolf 8. Tierfutter zählt anderthalbfach.
+3. Warte, bis es wieder hungrig ist, und wiederhole das. Ein Waschbärwelpe braucht etwa 3 Mahlzeiten, ein Wolfswelpe 5, ein erwachsener Waschbär 6 und ein erwachsener Wolf 10. Tierfutter zählt anderthalbfach. Auch das Temperament macht einen Unterschied, und es hilft, wenn du geduckt fütterst. Wer das Tier schlägt, verliert einen Teil seines Vertrauens.
 
 Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nach Hause tragen und dort zähmen.
 
-**Befehle geben.** Drück die `4` auf dem Nummernblock. Die Taste änderst du in den Steuerungseinstellungen des Spiels. Klick auf einen Befehl. Mit einem Klick in die Mitte des Menüs oder mit dem Mausrad wechselst du zwischen deinen Gefährten. „Zustand und Name“ öffnet das Fenster mit den Tabs Zustand, Fähigkeiten, Ausrüstung und Einstellungen.
+**Befehle geben.** Drück die `4` auf dem Nummernblock. Die Taste änderst du in den Steuerungseinstellungen des Spiels. Klick auf einen Befehl. Mit einem Klick in die Mitte des Menüs oder mit dem Mausrad wechselst du zwischen deinen Gefährten. „Zustand und Name“ öffnet das Fenster mit den Tabs Zustand, Fähigkeiten, Charakter, Ausrüstung und Einstellungen.
 
 | Befehl | Was er bewirkt |
 |---|---|
@@ -124,9 +124,41 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 
 **Stöckchen holen.** Nimm einen Stock, halte die rechte Maustaste gedrückt und lass los. Dein Gefährte bringt ihn zurück und lernt dabei. Nach einem Spiel dauert es eine Weile, bis er wieder etwas lernt.
 
-**Was es braucht.** Futter, Wasser und Schlaf. Es frisst und trinkt aus einem Napf in der Nähe und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
+**Auf der Karte.** Auf der Karte und der Minimap zeigt eine Pfote, wo deine Gefährten sind. Ein roter Rand heißt schwer verletzt, eine blasse Pfote heißt: Hier wurde er zuletzt gesehen. Nur du siehst deine Gefährten. Auf der Karte kannst du sie im Tab „Gefährten“ ausblenden.
+
+**Was es braucht.** Futter, Wasser und Schlaf. Es frisst und trinkt aus einem Napf in der Nähe, trinkt auch aus abgestellten Eimern und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere und fressen sie an Ort und Stelle. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
 
 **Fähigkeiten.** Was es oft macht, lernt es: Gehorsam, Stärke, Wachsamkeit und mehr. Am Anfang geht das schnell, später langsamer. Im Gefährtenfenster steht zu jeder Fähigkeit, wie du sie trainierst und was sie bringt. Die Stufen heißen Ungeübt, Anfänger (ab 20 %), Erfahren (40 %), Geübt (60 %), Fortgeschritten (80 %) und Meisterhaft (95 %). Erreicht dein Gefährte eine neue Stufe, siehst du Funken an ihm und bekommst eine Nachricht.
+
+**Essen stibitzen.** Ein hungriger Waschbär nimmt sich manchmal ein Stück Essen, das offen im Regal oder auf dem Boden liegt, höchstens alle 8 Stunden (Spielzeit). Das macht er nur in der Nähe seines Schlafplatzes oder bei dir. Truhen und andere geschlossene Behälter sind sicher, ebenso Grundstücke, auf denen du nichts benutzen darfst. Ein voller Napf, mehr Vertrauen und mehr Gehorsam helfen dagegen.
+
+**Temperament.** Jedes Tier hat von Natur aus eines von acht Temperamenten. Es ändert sich nie, und jedes hat eine gute und eine schwierige Seite. Manche sind bei Wölfen oder Waschbären häufiger.
+
+| Temperament | Was es bedeutet |
+|---|---|
+| Loyal | Bleibt dicht bei dir, fasst schneller Vertrauen und wird etwas leichter zahm. Dafür streift es wenig umher und findet selten von selbst etwas. |
+| Neugierig | Bemerkt doppelt so oft von selbst etwas, lernt Spürsinn schneller und streift weiter umher. Dafür überhört es dich etwas öfter. |
+| Verspielt | Lernt beim Stöckchenholen doppelt so viel, wird schneller agil und besucht andere Gefährten oft. Dafür wird es schneller müde. |
+| Vorsichtig | Bemerkt Gefahr 6 Blöcke früher und weicht öfter aus. Dafür hört es früher auf zu kämpfen und braucht länger, bis es zahm ist. Geh geduckt zu ihm. |
+| Mutig | Beißt stärker zu, gibt im Kampf spät auf und wird schneller stark. Dafür lernt es Gehorsam langsamer. |
+| Gesellig | Besucht andere Gefährten gern, lernt Sozialverhalten schneller und wird etwas leichter zahm. Dafür lernt es langsamer, wenn weder du noch ein anderer Gefährte in der Nähe ist. |
+| Eigenständig | Streift weiter umher und wird langsamer müde. Dafür hält es beim Folgen mehr Abstand, fasst langsamer Vertrauen und braucht länger, bis es zahm ist. |
+| Frech | Findet beim Graben öfter etwas. Dafür überhört es dich öfter und nimmt sich Essen von offenen Regalen und vom Boden, auch wenn es kaum Hunger hat. |
+
+**Perks.** Das sind besondere Fähigkeiten einer Art. Manche hat jedes erwachsene Tier, die anderen lernt es, sobald eine Fähigkeit hoch genug ist. Im Gefährtenfenster unter „Charakter“ siehst du, was noch fehlt.
+
+| Art | Perk | Ab | Was er bewirkt |
+|---|---|---|---|
+| Wolf | Raubtiernase | von Natur aus | Wittert Tiere, Beute und Gefahr aus anderthalbfacher Entfernung. |
+| Wolf | Rudeljagd | Sozialverhalten 40 % | Hilft deinem zweiten Gefährten beim Jagen und Kämpfen, wenn er höchstens 24 Blöcke entfernt ist. |
+| Wolf | Wachsame Augen | Schutzinstinkt 40 % | Sagt dir schon vor einem Angriff, wo gefährliche Tiere und Monster sind. |
+| Wolf | Beschützer | Vertrauen 80 % | Kümmert sich zuerst um alles, was dich angreift. Dabei nimmt es ein Fünftel weniger Schaden. |
+| Waschbär | Geborener Sammler | von Natur aus | Bemerkt Nahrung und Dinge zum Sammeln aus anderthalbfacher Entfernung. |
+| Waschbär | Selbsterhaltung | von Natur aus | Hört früher auf zu kämpfen und läuft schwer angeschlagen zu dir. |
+| Waschbär | Neugierige Pfoten | Spürsinn 20 % | Sammelt nur, was du unter „Sucht nach“ eingestellt hast. Bei Harz erntet es Bäume ab, bei Erzen nimmt es lose Brocken. |
+| Waschbär | Verborgene Schätze | Spürsinn 40 % | Gräbt manchmal Besonderes aus: Silber, Gold, Edelsteine, Quarz und Zahnräder. |
+| Waschbär | Gutes Gedächtnis | Spürsinn 60 % | Merkt sich die letzten sechs Plätze mit Nahrung, Harz oder Erz 30 Tage lang. Findet es beim Suchen nichts Neues, führt es dich dorthin zurück. |
+| Waschbär | Treuer Sammler | Vertrauen 80 % | Sammelt doppelt so lange und bringt dir Funde auch, wenn du bis zu 100 Blöcke weg bist. |
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
@@ -162,6 +194,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 | `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. |
 | `/companion gather`, `dig`, `hunt`, `stop` | Beginnt eine Arbeit oder beendet sie. |
 | `/companion carry` | Setzt es in deinen Tierrucksack oder wieder ab. |
+| `/companion character {Name}` | Zeigt Temperament und Perks. |
 | `/companion name {alt} {neu}` | Benennt einen um. |
 | `/companion share {Name} {nobody\|guild\|everybody}` | Legt fest, wer noch Befehle geben darf. |
 | `/companion release {Name}` | Lässt ihn für immer frei, nachdem du es bestätigt hast. |
@@ -171,6 +204,8 @@ Alle gehen auch als `/trks-companions {Wort}`, zum Beispiel `/trks-companions fo
 |---|---|---|
 | `/op-trks companions` | Admins | Listet die Einstellungen auf. Mit `{Einstellung} {Wert}` dahinter ändert er eine. |
 | `/op-trks companions tame` | Admins | Macht den Wolf oder Waschbären, den du ansiehst, sofort zu deinem Gefährten, zum Ausprobieren. |
+| `/op-trks companions teach {0-100}` | Admins | Setzt alle Fähigkeiten des Gefährten, den du ansiehst, auf diesen Wert, zum Ausprobieren. |
+| `/op-trks companions temperament {Temperament}` | Admins | Gibt ihm ein anderes Temperament, zum Ausprobieren. |
 | `/op-trks reload companions` | Admins | Liest die Einstellungsdatei ohne Neustart neu ein. |
 | `/help companions`, `/trks-companions` | Alle | Listet die Befehle auf, die du benutzen darfst. |
 
@@ -196,6 +231,8 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `DieOfOldAge` | `false` | Gefährten sterben, wenn sie das höchste Alter ihrer Art erreichen. |
 | `PlayersCanHurt` | `false` | Spieler können Gefährten verletzen. |
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
+| `StealFood` | `true` | Hungrige Gefährten nehmen sich manchmal Essen aus offenen Regalen und vom Boden. |
+| `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |
 | `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben und jagen. |
 | `Play` | `true` | Gefährten bringen einen geworfenen Stock zurück. |
 | `FindAlone` | `true` | Gefährten bemerken ab und zu von selbst etwas und sagen es im Chat. |

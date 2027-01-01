@@ -74,6 +74,18 @@ public class CompanionData
 
     public string Name { get => Tree?.GetString("name") ?? ""; set => Set(tree => tree.SetString("name", value)); }
 
+    /// <summary>Unknown until somebody feeds it for the first time.</summary>
+    public Temperament Temperament { get => (Temperament)(Tree?.GetInt("temperament") ?? 0); set => Set(tree => tree.SetInt("temperament", (int)value)); }
+
+    /// <summary>One bit for each perk it learned, see Perk.Bit. What it learned once stays, even if it trusts its owner less later.</summary>
+    public int Perks { get => Tree?.GetInt("perks") ?? 0; set => Set(tree => tree.SetInt("perks", value)); }
+
+    /// <summary>When it last took food that was not meant for it.</summary>
+    public double LastTheft { get => Tree?.GetDouble("lastTheft", -1000) ?? -1000; set => Set(tree => tree.SetDouble("lastTheft", value)); }
+
+    /// <summary>Places with food, resin or ore it found before, see CompanionMemory.</summary>
+    public string Remembers { get => Tree?.GetString("remembers") ?? ""; set => Set(tree => tree.SetString("remembers", value)); }
+
     /// <summary>How tame a wild animal already is, from 0 to 100.</summary>
     public float Taming { get => Tree?.GetFloat("taming") ?? 0; set => Set(tree => tree.SetFloat("taming", value)); }
 

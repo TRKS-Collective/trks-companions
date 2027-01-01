@@ -30,7 +30,7 @@ public sealed class CompanionModule : IDisposable
     public const int PetEveryMs = 1500;
 
     private const double SharedDistance = 30, LostDistance = 100, PetDistance = 5, HoursBetweenPettings = 1, HoursBetweenGames = 0.5;
-    private const int MaxDung = 4;
+    private const int MaxDung = 4, MapStep = 4;
     private const int FightMs = 10000, WarnAgainMs = 90000;
 
     private readonly ICoreServerAPI api;
@@ -143,6 +143,7 @@ public sealed class CompanionModule : IDisposable
         var info = InfoOf(companion);
         info.Place = place;
         var position = companion.entity.Pos;
+        if (place != CompanionPlace.Near) (info.X, info.Z) = ((int)position.X, (int)position.Z);
         store.Set(new() { OwnerUid = companion.Data.OwnerUid, Info = info, X = position.X, Y = position.Y, Z = position.Z });
     }
 
@@ -213,11 +214,12 @@ public sealed class CompanionModule : IDisposable
         }
 
         double meal = companion.Species.PortionOf(slot.Itemstack!) / companion.Species.Portion; // Our own food counts more.
+        companion.GiveTemperament();
         data.OwnerUid = player.PlayerUID;
         data.OwnerName = player.PlayerName;
         data.LastFed = Now;
         data.CalmUntil = Now + companion.Species.HoursBetweenMeals + 2;
-        data.Taming = (isTamedByOther ? 0 : data.Taming) + (float)(100.0 / companion.Species.Meals * Config.TamingSpeed * meal);
+        data.Taming = (isTamedByOther ? 0 : data.Taming) + (float)(100.0 / companion.Species.Meals * Config.TamingSpeed * meal * companion.TamingEase(player.Entity.Controls.Sneak));
         TakeOne(player, companion, slot);
         if (data.Taming >= 99.9) Tame(player, companion);
         else api.SendIngameDiscovery(player, "companion-taming", player.Translate("companion-taming", (int)data.Taming));
@@ -225,12 +227,13 @@ public sealed class CompanionModule : IDisposable
 
     private void TakeOne(IServerPlayer player, CompanionBehavior companion, ItemSlot slot)
     {
+        var food = slot.Itemstack?.Clone();
         if (player.WorldData.CurrentGameMode != EnumGameMode.Creative)
         {
             slot.TakeOut(1);
             slot.MarkDirty();
         }
-        companion.PlayEat();
+        companion.PlayEat(food);
     }
 
     public void Tame(IServerPlayer player, CompanionBehavior companion)
@@ -261,10 +264,13 @@ public sealed class CompanionModule : IDisposable
         data[Trait.Endurance] = 10;
         data[Trait.Agility] = species.IsYoung ? 20 : 10;
         data[Trait.Sense] = 10;
+        companion.GiveTemperament();
         data.RememberLevels(onlyMissing: false);
+        companion.CheckPerks(isQuiet: true);
         companion.Obey(CompanionOrder.Follow, null);
         Add(companion);
         Tell(data, "companion-notice-tamed", data.Name);
+        if (player.ConnectionState == EnumClientState.Playing) player.SendMessage(GlobalConstants.GeneralChatGroup, player.Translate("companion-notice-temperament", data.Name, player.Translate("companion-temperament-" + data.Temperament.ToString().ToLowerInvariant()), player.Translate($"companion-temperament-{data.Temperament.ToString().ToLowerInvariant()}-hint")), EnumChatType.Notification);
         companion.ShowAround(CompanionBehavior.HeartPacket);
     }
 
@@ -308,6 +314,25 @@ public sealed class CompanionModule : IDisposable
         if (companion.Owner is not { ConnectionState: EnumClientState.Playing } owner) return;
         api.World.PlaySoundFor(new AssetLocation("sounds/tutorialstepsuccess"), owner, false, 32, 0.6f);
         Show(owner, owner.Translate("companion-notice-level", companion.Data.Name, owner.Translate("companion-trait-" + trait.ToString().ToLowerInvariant()), owner.Translate("companion-level-" + level)));
+    }
+
+    /// <summary>It can do something now that others cannot.</summary>
+    public void OnPerk(CompanionBehavior companion, Perk perk)
+    {
+        companion.ShowAround(CompanionBehavior.LevelPacket);
+        if (companion.Owner is not { ConnectionState: EnumClientState.Playing } owner) return;
+        api.World.PlaySoundFor(new AssetLocation("sounds/tutorialstepsuccess"), owner, false, 32, 0.6f);
+        Show(owner, owner.Translate("companion-notice-perk", companion.Data.Name, owner.Translate("companion-perk-" + perk.Key), owner.Translate($"companion-perk-{perk.Key}-hint")));
+    }
+
+    /// <summary>For admins who want to try things out: sets everything it learns to this value.</summary>
+    public void Teach(CompanionBehavior companion, int points)
+    {
+        foreach (var trait in CompanionData.Learned) companion.Data[trait] = points;
+        companion.Data.RememberLevels(onlyMissing: false);
+        companion.Data.Perks = 0;
+        companion.CheckPerks(isQuiet: true);
+        Remember(companion, CompanionPlace.Near);
     }
 
     // ---- Gear, leash and pet backpack ----
@@ -430,9 +455,9 @@ public sealed class CompanionModule : IDisposable
         if (Now - data.LastPlayed < HoursBetweenGames) return;
         data.LastPlayed = Now;
         companion.ShowAround(CompanionBehavior.HeartPacket);
-        companion.Learn(Trait.Trust, 1);
+        companion.Learn(Trait.Trust, companion.Character.GainsFromGames);
         companion.Learn(Trait.Obedience, 1);
-        companion.Learn(Trait.Agility, 1);
+        companion.Learn(Trait.Agility, companion.Character.GainsFromGames);
         companion.Learn(Trait.Endurance, 0.5);
     }
 
@@ -725,6 +750,15 @@ public sealed class CompanionModule : IDisposable
         if (companion.Owner is { } owner) Tell(companion.Data, "companion-notice-threat", companion.Data.Name, Lang.GetL(owner.LanguageCode, threat.Code.Domain + ":item-creature-" + threat.Code.Path));
     }
 
+    /// <summary>For the perk GuardiansVigil: says where the danger is before it attacks.</summary>
+    public void WarnEarly(CompanionBehavior companion, Entity danger)
+    {
+        long now = api.World.ElapsedMilliseconds;
+        if (now < nextWarningMs.GetValueOrDefault(companion.Data.Id) || IsFightOf(companion.Data.OwnerUid, danger)) return;
+        nextWarningMs[companion.Data.Id] = now + WarnAgainMs;
+        ReportFind(companion, new Find(FindKind.Danger, danger, null, TrksCompanions.Find.NameKeyOf(danger)), isQuiet: false, "companion-notice-vigil");
+    }
+
     public void OnBadlyHurt(CompanionBehavior companion)
         => Tell(companion.Data, companion.BedPlace != null ? "companion-notice-hurt" : "companion-notice-hurt-nobed", companion.Data.Name, Math.Ceiling(Config.RecoveryHours));
 
@@ -790,7 +824,7 @@ public sealed class CompanionModule : IDisposable
 
     public CompanionList ListFor(IServerPlayer player)
     {
-        var list = new CompanionList { CanPlay = IsOn && Config.Play, IsOn = IsOn, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
+        var list = new CompanionList { CanPlay = IsOn && Config.Play, ShowsOnMap = IsOn && Config.ShowOnMap, IsOn = IsOn, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
         foreach (var record in store.Of(player.PlayerUID).OrderBy(record => record.Info.Id))
         {
             record.Info.IsMine = true;
@@ -824,7 +858,15 @@ public sealed class CompanionModule : IDisposable
             LooksFor = data.LooksFor,
             CanHunt = companion.Species.CanHunt,
             EntityId = companion.entity.EntityId,
-            CanBeCarried = companion.Species.FitsIntoBackpack
+            CanBeCarried = companion.Species.FitsIntoBackpack,
+            Temperament = data.Temperament,
+            Perks = companion.Species.Perks.Select(perk => (int)perk.Id).ToList(),
+            LearnedPerks = companion.Species.Perks.Where(perk => companion.Has(perk.Id)).Sum(perk => perk.Bit),
+
+            // Not every step, because each change goes to the player. Near animals are drawn where the game shows them anyway.
+            X = (int)Math.Floor(companion.entity.Pos.X / MapStep) * MapStep + MapStep / 2,
+            Z = (int)Math.Floor(companion.entity.Pos.Z / MapStep) * MapStep + MapStep / 2,
+            Dimension = companion.entity.Pos.Dimension
         };
     }
 
@@ -886,6 +928,7 @@ public sealed class CompanionModule : IDisposable
             Sample("threat", wolf);
             Sample("hurt", Config.RecoveryHours);
             Sample("recovered");
+            Sample("perk", player.Translate("companion-perk-guardiansvigil"), player.Translate("companion-perk-guardiansvigil-hint"));
             Sample("level", player.Translate("companion-trait-trust"), player.Translate("companion-level-3"));
             Sample("behind");
             string ore = Lang.GetMatchingL(player.LanguageCode, "game:block-ore-medium-nativecopper-granite");

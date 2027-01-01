@@ -34,6 +34,7 @@ public class CompanionWork
 
     private const int MaxSeconds = 300, WaitAtFindMs = 60000, MaxRounds = 8, MaxStored = 40, MaxPreys = 3, Spots = 3, FlyingMs = 4000;
     private const double DigRadius = 8, HoursUntilDugAgain = 24;
+    private const double MemoryRadius = 100;
     private const int PreyRadius = 32, MoreOfTheSameRadius = 10;
 
     /// <summary>What an animal digs up, and how often compared with the others. What the game does not know is left out.</summary>
@@ -70,6 +71,13 @@ public class CompanionWork
     private CompanionModule Module => companion.Module!;
 
     private CompanionData Data => companion.Data;
+
+    /// <summary>With the perk HiddenTreasures it also finds these, in about every third successful dig.</summary>
+    private static readonly (string Code, int Most, int Weight)[] RareTreasures =
+    [
+        ("game:gear-rusty", 2, 30), ("game:nugget-nativesilver", 2, 20), ("game:clearquartz", 2, 20), ("game:nugget-nativegold", 1, 12), ("game:gem-olivine_peridot-rough", 1, 8), ("game:gem-emerald-rough", 1, 5), ("game:gem-diamond-rough", 1, 3),
+        ("game:gear-temporal", 1, 2)
+    ];
 
     // ---- Start and end ----
 
@@ -143,7 +151,7 @@ public class CompanionWork
         }
         if (Data[Trait.Energy] < 5) return End("companion-work-tired");
         if (Data.Carried != null && !(Kind == WorkKind.Gather && HasRoom)) return null; // First it brings what it has.
-        if (world.ElapsedMilliseconds - startedMs > MaxSeconds * 1000) return End("companion-work-done");
+        if (world.ElapsedMilliseconds - startedMs > MaxSeconds * 1000 * Persistence) return End("companion-work-done");
 
         return Kind switch
         {
@@ -156,11 +164,20 @@ public class CompanionWork
         };
     }
 
+    /// <summary>With the perk FaithfulCollector it gathers twice as long.</summary>
+    private int Persistence => Kind == WorkKind.Gather && companion.Has(PerkId.FaithfulCollector) ? 2 : 1;
+
     private bool HasRoom => Data.Carried is not { } carried || carried.StackSize < Math.Min(companion.Species.Carry, carried.Collectible.MaxStackSize);
 
     private Goal? SearchGoal()
     {
-        if (companion.Senses.Nearest(lookFor, companion.Senses.Radius) is not { } found) return End("companion-find-nothing", Trait.Sense);
+        if (companion.Senses.Nearest(lookFor, companion.Senses.Radius) is not { } found)
+        {
+            if (companion.Senses.Recall(lookFor, MemoryRadius) is not { } old) return End("companion-find-nothing", Trait.Sense);
+            companion.Senses.Remember(old);
+            Show(old, "companion-find-remembers");
+            return null;
+        }
         companion.Senses.Remember(found);
 
         // Animals would run away, and danger is better looked at from afar.
@@ -184,20 +201,21 @@ public class CompanionWork
 
     private long shownMs;
 
-    private void Show(Find found)
+    private void Show(Find found, string key = "companion-find")
     {
+        companion.Senses.Memorize(found);
         Stop();
         shownMs = world.ElapsedMilliseconds;
         companion.Learn(Trait.Sense, 2);
-        Module.ReportFind(companion, found, isQuiet: false);
+        Module.ReportFind(companion, found, isQuiet: false, key);
     }
 
     private Goal? GatherGoal(IServerPlayer owner)
     {
         bool IsPossible(Vec3d place) => !unreachable.Contains(place.AsBlockPos);
         var carried = Data.Carried;
-        if (carried == null && (rounds >= MaxRounds || stored >= MaxStored)) return End(stored > 0 ? "companion-work-gathered-bag" : "companion-work-gathered", Trait.Sense);
-        var next = companion.Senses.NearestToCarry(carried != null ? MoreOfTheSameRadius : companion.Senses.Radius, owner, carried, IsPossible);
+        if (carried == null && (rounds >= MaxRounds * Persistence || stored >= MaxStored)) return End(stored > 0 ? "companion-work-gathered-bag" : "companion-work-gathered", Trait.Sense);
+        var next = companion.Senses.NearestToCarry(carried != null ? MoreOfTheSameRadius : companion.Senses.Radius, owner, carried, companion.Has(PerkId.CuriousPaws) ? Data.LooksFor : FindKind.Anything, IsPossible);
         if (next != null) return PickUpGoal(next, () => unreachable.Add((next.Entity?.Pos.XYZ ?? next.Block!.ToVec3d()).AsBlockPos));
         if (carried != null) return companion.Mind.DeliverGoal();
         return End(stored > 0 ? "companion-work-gathered-bag" : rounds > 0 ? "companion-work-gathered" : "companion-work-nothing", Trait.Sense);
@@ -227,6 +245,7 @@ public class CompanionWork
         {
             var carried = Data.Carried;
             int room = companion.Species.Carry - (carried?.StackSize ?? 0);
+            companion.Senses.Memorize(thing);
             if (companion.Senses.Take(thing, room) is { } taken)
             {
                 if (carried == null && Kind == WorkKind.Gather && companion.Gear.Store(taken))
@@ -311,8 +330,9 @@ public class CompanionWork
     /// <summary>A good nose finds something more often.</summary>
     private ItemStack? Treasure()
     {
-        if (world.Rand.NextDouble() > 0.35 + Data[Trait.Sense] * 0.003) return null;
-        var known = Treasures.Select(entry => (Thing: (CollectibleObject?)world.GetItem(new AssetLocation(entry.Code)), entry.Most, entry.Weight)).Where(entry => entry.Thing != null).ToList();
+        if (world.Rand.NextDouble() > 0.35 + Data[Trait.Sense] * 0.003 + companion.Character.DigLuck) return null;
+        var pool = companion.Has(PerkId.HiddenTreasures) && world.Rand.NextDouble() < 0.35 ? RareTreasures : Treasures;
+        var known = pool.Select(entry => (Thing: (CollectibleObject?)world.GetItem(new AssetLocation(entry.Code)), entry.Most, entry.Weight)).Where(entry => entry.Thing != null).ToList();
         int pick = world.Rand.Next(known.Sum(entry => entry.Weight));
         foreach (var (thing, most, weight) in known)
         {

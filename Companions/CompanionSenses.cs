@@ -73,16 +73,17 @@ public class CompanionSenses
         if (animal.Pos.Dimension != 0) return null;
         long now = world.ElapsedMilliseconds;
         known.RemoveAll(place => place.UntilMs < now);
+        int noseRadius = companion.Has(PerkId.PredatorsScent) ? radius * 3 / 2 : radius, foodRadius = companion.Has(PerkId.NaturalForager) ? radius * 3 / 2 : radius;
         bool IsNew(FindKind found, Vec3d place) => !known.Exists(old => old.Kind == found && old.Place.DistanceTo(place) < SamePlace);
         bool Wants(FindKind wanted) => kind == FindKind.Anything || kind == wanted;
 
         var finds = new List<Find?>();
-        if (Wants(FindKind.Food)) finds.Add(NearestEntity(radius, FindKind.Food, other => other is EntityItem item && IsFood(item) && IsNew(FindKind.Food, other.Pos.XYZ)));
-        if (Wants(FindKind.Danger)) finds.Add(NearestEntity(radius, FindKind.Danger, other => CompanionMind.IsHostileKind(other) && IsWild(other) && IsNew(FindKind.Danger, other.Pos.XYZ)));
-        if (Wants(FindKind.Animals)) finds.Add(NearestEntity(radius, FindKind.Animals, other => IsAnimal(other) && !CompanionMind.IsHostileKind(other) && IsWild(other) && IsNew(FindKind.Animals, other.Pos.XYZ)));
+        if (Wants(FindKind.Food)) finds.Add(NearestEntity(foodRadius, FindKind.Food, other => other is EntityItem item && IsFood(item) && IsNew(FindKind.Food, other.Pos.XYZ)));
+        if (Wants(FindKind.Danger)) finds.Add(NearestEntity(noseRadius, FindKind.Danger, other => CompanionMind.IsHostileKind(other) && IsWild(other) && IsNew(FindKind.Danger, other.Pos.XYZ)));
+        if (Wants(FindKind.Animals)) finds.Add(NearestEntity(noseRadius, FindKind.Animals, other => IsAnimal(other) && !CompanionMind.IsHostileKind(other) && IsWild(other) && IsNew(FindKind.Animals, other.Pos.XYZ)));
         if (Wants(FindKind.Food) || Wants(FindKind.Resin) || (Wants(FindKind.Ore) && companion.Module!.Config.FindOres))
         {
-            finds.Add(NearestBlock(radius, group => group switch
+            finds.Add(NearestBlock(Wants(FindKind.Food) ? foodRadius : radius, group => group switch
             {
                 BlockGroup.Mushroom or BlockGroup.Bush => Wants(FindKind.Food),
                 BlockGroup.Resin => Wants(FindKind.Resin),
@@ -95,15 +96,32 @@ public class CompanionSenses
 
     /// <summary>The nearest thing it can pick up for its owner.</summary>
     /// <param name="like">Only more of this, because it already has some in its mouth.</param>
-    public Find? NearestToCarry(int radius, IPlayer owner, ItemStack? like, System.Func<Vec3d, bool> isPossible)
+    /// <param name="only">Only things of this kind, for animals with the perk CuriousPaws.</param>
+    public Find? NearestToCarry(int radius, IPlayer owner, ItemStack? like, FindKind only, System.Func<Vec3d, bool> isPossible)
     {
+        if (companion.Has(PerkId.NaturalForager)) radius = radius * 3 / 2;
+        bool IsWantedItem(ItemStack? stack) => only switch
+        {
+            FindKind.Food => stack?.Collectible.NutritionProps != null || companion.Species.Eats(stack),
+            FindKind.Resin => stack?.Collectible.Code.Path == "resin",
+            FindKind.Ore => stack?.Collectible.Code.Path is { } path && (path.StartsWith("nugget-") || path.StartsWith("ore-")),
+            _ => true
+        };
+        bool IsWantedGroup(BlockGroup group) => only switch
+        {
+            FindKind.Food => group is BlockGroup.Mushroom or BlockGroup.Bush,
+            FindKind.Resin => group == BlockGroup.Resin,
+            FindKind.Ore => group == BlockGroup.Loose,
+            _ => group is BlockGroup.Mushroom or BlockGroup.Bush or BlockGroup.Loose
+        };
         if (animal.Pos.Dimension != 0) return null;
         bool Fits(ItemStack? stack) => stack != null && (like == null || like.Equals(world, stack, GlobalConstants.IgnoredStackAttributes));
         bool IsNearPlayer(Entity item) => world.AllOnlinePlayers.Any(player => player.Entity is { } entity && entity.Pos.Dimension == item.Pos.Dimension && entity.Pos.DistanceTo(item.Pos) < 4);
 
-        var item = NearestEntity(radius, FindKind.Anything, other => other is EntityItem { Alive: true } lying && Fits(lying.Itemstack) && !IsNearPlayer(other) && isPossible(other.Pos.XYZ) && MayTake(owner, other.Pos.AsBlockPos, EnumBlockAccessFlags.Use));
-        var block = NearestBlock(radius, group => group is BlockGroup.Mushroom or BlockGroup.Bush or BlockGroup.Loose, place => isPossible(place.ToVec3d().Add(0.5, 0, 0.5))
-            && MayTake(owner, place, GroupOf(place) == BlockGroup.Bush ? EnumBlockAccessFlags.Use : EnumBlockAccessFlags.BuildOrBreak)
+        var item = NearestEntity(radius, FindKind.Anything, other => other is EntityItem { Alive: true } lying && Fits(lying.Itemstack) && IsWantedItem(lying.Itemstack) && !IsNearPlayer(other) && isPossible(other.Pos.XYZ) && MayTake(owner, other.Pos.AsBlockPos, EnumBlockAccessFlags.Use));
+        var block = NearestBlock(radius, IsWantedGroup, place => isPossible(place.ToVec3d().Add(0.5, 0, 0.5))
+            && (only != FindKind.Ore || world.BlockAccessor.GetBlock(place).Code.Path.StartsWith("looseores-"))
+            && MayTake(owner, place, GroupOf(place) is BlockGroup.Bush or BlockGroup.Resin ? EnumBlockAccessFlags.Use : EnumBlockAccessFlags.BuildOrBreak)
             && (like == null || Fits(DropOf(place))));
         if (item == null || block == null) return item ?? block;
         return item.Place.SquareDistanceTo(animal.Pos.XYZ) <= block.Place.SquareDistanceTo(animal.Pos.XYZ) ? item : block;
@@ -126,7 +144,7 @@ public class CompanionSenses
 
     /// <summary>A wild animal it may attack: not bred by players and not on a claim.</summary>
     public Entity? NearestPrey(float radius)
-        => world.GetNearestEntity(animal.Pos.XYZ, radius, 8, other => other is EntityAgent { Alive: true } && companion.Species.Hunts(other.Code) && MayHunt(other));
+        => world.GetNearestEntity(animal.Pos.XYZ, companion.Has(PerkId.PredatorsScent) ? radius * 1.5f : radius, 8, other => other is EntityAgent { Alive: true } && companion.Species.Hunts(other.Code) && MayHunt(other));
 
     public bool MayHunt(Entity other) => IsWild(other) && (CompanionMind.IsHostileKind(other) || world.Claims.Get(other.Pos.AsBlockPos) is not { Length: > 0 });
 
@@ -137,6 +155,33 @@ public class CompanionSenses
     private bool IsFood(EntityItem item) => item is { Alive: true, Itemstack: { } stack } && (stack.Collectible.NutritionProps != null || companion.Species.Eats(stack));
 
     private bool MayTake(IPlayer owner, BlockPos place, EnumBlockAccessFlags access) => world.Claims.TestAccess(owner, place, access) == EnumWorldAccessResponse.Granted;
+
+    // ---- Memory ----
+
+    /// <summary>With the perk ResourceMemory it keeps places in mind where something grows again or is left.</summary>
+    public void Memorize(Find find)
+    {
+        if (find.Block is not { } place || !companion.Has(PerkId.ResourceMemory)) return;
+        CompanionMemory.Add(companion.Data, KindOf(place) is var kind and not FindKind.Anything ? kind : find.Kind, place, find.NameKey, world.Calendar.TotalHours, world.Calendar.HoursPerDay);
+    }
+
+    /// <summary>The nearest place it remembers where there is probably something again.</summary>
+    public Find? Recall(FindKind wanted, double radius)
+    {
+        if (!companion.Has(PerkId.ResourceMemory) || animal.Pos.Dimension != 0) return null;
+        foreach (var old in CompanionMemory.Read(companion.Data, world.Calendar.TotalHours).Where(old => wanted == FindKind.Anything || old.Kind == wanted).OrderBy(old => old.Place.DistanceTo(animal.Pos.AsBlockPos)))
+        {
+            if (old.Place.DistanceTo(animal.Pos.AsBlockPos) > radius) break;
+            var found = new Find(old.Kind, null, old.Place, old.NameKey);
+            if (known.Exists(told => told.Kind == old.Kind && told.Place.DistanceTo(old.Place.ToVec3d()) < SamePlace)) continue;
+            if (world.BlockAccessor.GetChunkAtBlockPos(old.Place) == null) return found; // Nobody is there to check, so it goes by its memory.
+            var group = GroupOf(old.Place);
+            if (group == BlockGroup.Bush && RipeBush(old.Place) == null) continue; // Not ripe yet.
+            if (group != BlockGroup.None && KindOf(group) == old.Kind) return found;
+            CompanionMemory.Forget(companion.Data, old.Place, world.Calendar.TotalHours);
+        }
+        return null;
+    }
 
     // ---- Taking it ----
 
@@ -167,6 +212,15 @@ public class CompanionSenses
             bush.BState.TransitionHoursLeft = bush.GetHoursForNextStage();
             bush.Blockentity.MarkDirty(true);
             world.PlaySoundAt(bush.HarvestableSound, place, 0);
+        }
+        else if (group == BlockGroup.Resin)
+        {
+            // Raccoons climb. The tree makes new resin after some days, as when a player takes it.
+            var tree = world.BlockAccessor.GetBlock(place);
+            if (world.GetItem(new AssetLocation("game:resin")) is not { } resin || world.GetBlock(tree.CodeWithVariant("type", "resinharvested")) is not { } harvested) return null;
+            world.BlockAccessor.SetBlock(harvested.Id, place);
+            world.PlaySoundAt(new AssetLocation("sounds/block/leafy-picking"), place, 0);
+            drops = [new ItemStack(resin)];
         }
         else if (group is BlockGroup.Mushroom or BlockGroup.Loose)
         {
@@ -262,6 +316,7 @@ public class CompanionSenses
 
     private ItemStack? DropOf(BlockPos place)
     {
+        if (GroupOf(place) == BlockGroup.Resin) return world.GetItem(new AssetLocation("game:resin")) is { } resin ? new ItemStack(resin) : null;
         if (RipeBush(place) != null) return world.BlockAccessor.GetBlock(place).GetBehavior<BlockBehaviorFruitingBush>()?.harvestedStacks?.FirstOrDefault()?.ResolvedItemstack;
         return world.BlockAccessor.GetBlock(place).GetDrops(world, place, null)?.FirstOrDefault();
     }

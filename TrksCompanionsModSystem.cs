@@ -27,6 +27,9 @@ public class TrksCompanionsModSystem : ModSystem
     /// <summary>Whether companions run after sticks. The client hears it from the server.</summary>
     public bool IsPlayOn => Companions is { } server ? server.IsOn && server.Config.Play : client?.CanPlay == true;
 
+    /// <summary>On the client: whether the server has the mod and it is switched on.</summary>
+    public bool IsOnForPlayer => client?.IsOn == true;
+
     public void ShowGear(string id) => client?.ShowGear(id);
 
     /// <summary>Everything the game has to know on both sides before it reads the animals and blocks.</summary>

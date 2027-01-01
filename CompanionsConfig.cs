@@ -50,6 +50,14 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public bool HuntAlone { get; set; } = true;
 
+    /// <summary>Hungry companions that do not listen well take a piece of food from open shelves or piles near their owner or sleeping place. Never from chests or on claims of others.</summary>
+    [SettingGroup("life")]
+    public bool StealFood { get; set; } = true;
+
+    /// <summary>Players see their own companions on the map and the minimap.</summary>
+    [SettingGroup("rules")]
+    public bool ShowOnMap { get; set; } = true;
+
     /// <summary>Companions can search, gather, dig and hunt on order.</summary>
     [SettingGroup("work")]
     public bool Work { get; set; } = true;
