@@ -1,0 +1,15 @@
+{
+  "type": "code",
+  "modid": "trkscompanions",
+  "name": "TRKS Companions",
+  "authors": ["TRKS-Collective"],
+  "description": "One sentence about the mod.",
+  "website": "https://github.com/TRKS-Collective/trks-companions",
+  "version": "0.1.0",
+  "side": "Universal",
+  "requiredOnClient": false,
+  "dependencies": {
+    "game": "1.23.0-pre.5",
+    "trkscore": "0.1.0"
+  }
+}

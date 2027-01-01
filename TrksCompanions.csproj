@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin/$(Configuration)/Mods/trkscompanions</OutputPath>
+    <Version>0.1.0</Version>
+    <!-- The game cannot load a second dll with the same name. With the version in it, an update works without a restart of the game. -->
+    <AssemblyName>TrksCompanions-$(Version)</AssemblyName>
+    <TRKS_CORE Condition="'$(TRKS_CORE)' == ''">../trks-core/bin/Release/Mods/trkscore</TRKS_CORE>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- The dll of TRKS Core. Set TRKS_CORE if its folder is not next to this one. -->
+    <Reference Include="TrksCore">
+      <HintPath>$(TRKS_CORE)/TrksCore.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VintagestoryLib">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath>$(VINTAGE_STORY)/Lib/protobuf-net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="cairo-sharp">
+      <HintPath>$(VINTAGE_STORY)/Lib/cairo-sharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(VINTAGE_STORY)/Lib/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tools/**" />
+    <Content Include="modinfo.json;modicon.png;assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The dll of an older version would end up in the zip too. -->
+  <Target Name="RemoveOldVersions" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <OldVersions Include="$(OutputPath)/TrksCompanions*.dll;$(OutputPath)/TrksCompanions*.pdb" Exclude="$(OutputPath)/$(AssemblyName).*" />
+    </ItemGroup>
+    <Delete Files="@(OldVersions)" />
+  </Target>
+
+  <!-- Release builds also produce Releases/trks_companions_v<version>.zip, ready for the Mods folder. -->
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <MakeDir Directories="Releases" />
+    <ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="Releases/trks_companions_v$(Version).zip" Overwrite="true" />
+  </Target>
+
+</Project>
