@@ -52,6 +52,7 @@ public class CompanionWork
     private Find? find;
     private FindKind lookFor;
     private long startedMs;
+    private Vec3d startedAt = new();
     private int rounds, failures, stored;
 
     public CompanionWork(CompanionBehavior companion, EntityAgent animal)
@@ -118,6 +119,7 @@ public class CompanionWork
         Stop();
         Kind = kind;
         startedMs = world.ElapsedMilliseconds;
+        startedAt = animal.Pos.XYZ;
         companion.StopWalking(); // Otherwise it would first finish what it was doing.
     }
 
@@ -279,9 +281,11 @@ public class CompanionWork
         var place = ground.ToVec3d().Add(0.5, 1, 0.5);
         return new Goal(() => place, 1.2)
         {
-            Animation = "Sniff",
+            Fast = true,
+            Animation = companion.Species.EatAnimation, // Nose to the ground. "Sniff" of the wolf looks up into the air.
             Seconds = 4,
             Arrived = () => ShowDigging(ground),
+            EverySecond = () => ShowDigging(ground),
             Done = () =>
             {
                 rounds++;
@@ -295,7 +299,11 @@ public class CompanionWork
                 Data.Carried = treasure;
                 Module.Report(companion, "companion-dig-found", language => [Name(treasure, language)]);
             },
-            Failed = () => Module.DugAt[ground] = world.Calendar.TotalHours + 1
+            Failed = () =>
+            {
+                Module.DugAt[ground] = world.Calendar.TotalHours + 1;
+                if (++failures >= 3) End("companion-dig-noway");
+            }
         };
     }
 
@@ -307,18 +315,18 @@ public class CompanionWork
         world.SpawnCubeParticles(ground, ground.ToVec3d().Add(0.5, 1, 0.5), 0.4f, 12, 0.6f);
     }
 
-    /// <summary>A free piece of soft ground nearby where nobody dug today. Digging does not change it.</summary>
+    /// <summary>A piece of soft ground around the place where it got the order and where nobody dug today. Grass, ferns and flowers may stand on it. Digging does not change it.</summary>
     private BlockPos? DiggingPlace()
     {
         var blocks = world.BlockAccessor;
         for (int attempt = 0; attempt < 20; attempt++)
         {
             double angle = world.Rand.NextDouble() * Math.PI * 2, distance = 1 + world.Rand.NextDouble() * DigRadius;
-            var place = animal.Pos.XYZ.AddCopy(Math.Cos(angle) * distance, 0, Math.Sin(angle) * distance).AsBlockPos;
+            var place = startedAt.AddCopy(Math.Cos(angle) * distance, 0, Math.Sin(angle) * distance).AsBlockPos;
             for (int step = 0; step < 4 && !blocks.GetBlock(place.DownCopy()).SideSolid[BlockFacing.UP.Index]; step++) place.Down();
             for (int step = 0; step < 4 && blocks.GetBlock(place).SideSolid[BlockFacing.UP.Index]; step++) place.Up();
             var ground = place.DownCopy();
-            if (!IsSoil(blocks.GetBlock(ground)) || blocks.GetBlock(place).Replaceable < 6000 || blocks.GetBlock(place, BlockLayersAccess.Fluid).IsLiquid()) continue;
+            if (!IsSoil(blocks.GetBlock(ground)) || blocks.GetBlock(place).GetCollisionBoxes(blocks, place) is { Length: > 0 } || blocks.GetBlock(place, BlockLayersAccess.Fluid).IsLiquid()) continue;
             if (!Module.DugAt.TryGetValue(ground, out double until) || world.Calendar.TotalHours >= until) return ground;
         }
         return null;

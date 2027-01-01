@@ -69,6 +69,7 @@
   "companion-find-nothing": "{0} findet hier nichts Neues. Geh ein Stück weiter und versuch es dort.",
   "companion-dig-found": "{0} hat etwas ausgegraben: {1}.",
   "companion-dig-nothing": "{0} hat gegraben, aber nichts gefunden.",
+  "companion-dig-noway": "{0} kommt an keine Stelle zum Graben heran.",
   "companion-dig-noground": "{0} findet hier keinen weichen Boden, an dem heute noch niemand gegraben hat.",
   "companion-hunt-done": "{0} hat ein Tier erlegt: {1}, {2} Blöcke im {3}.",
   "companion-hunt-nothing": "{0} wittert hier keine Beute.",

@@ -95,7 +95,7 @@ public class CompanionWalk : AiTaskBase
             return false;
         }
 
-        if (entity.Pos.SquareDistanceTo(place) <= goal.Reach * goal.Reach)
+        if (IsNear(place))
         {
             Arrive();
             return true;
@@ -110,6 +110,16 @@ public class CompanionWalk : AiTaskBase
         }
         if (noWay || walkingTo.SquareDistanceTo(place) > 4 || !pathTraverser.Active) Walk(place);
         return true;
+    }
+
+    /// <summary>
+    /// Counts one step up or down as near, like the game does when it ends a walk. Otherwise the animal would stand below a place on
+    /// a slope: the game says it is there, and it would be sent off again and again.
+    /// </summary>
+    private bool IsNear(Vec3d place)
+    {
+        double x = entity.Pos.X - place.X, y = entity.Pos.Y - place.Y, z = entity.Pos.Z - place.Z;
+        return x * x + z * z + Math.Max(0, y * y - (y > 0 ? 1 : 0.5)) <= goal!.Reach * goal.Reach;
     }
 
     /// <summary>While the way is still being searched there is nothing to continue.</summary>

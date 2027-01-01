@@ -69,6 +69,7 @@
   "companion-find-nothing": "{0} finds nothing new here. Go on a little and try it there.",
   "companion-dig-found": "{0} dug something up: {1}.",
   "companion-dig-nothing": "{0} dug, but found nothing.",
+  "companion-dig-noway": "{0} cannot get to any place where it could dig.",
   "companion-dig-noground": "{0} finds no soft ground here where nobody dug today.",
   "companion-hunt-done": "{0} killed an animal: {1}, {2} blocks to the {3}.",
   "companion-hunt-nothing": "{0} smells no prey here.",
