@@ -83,7 +83,7 @@ Wolves and raccoons can become your companions, grown up or as pups. You can hav
 
 A live trap makes it easier: put food in, wait, carry the animal home and tame it there.
 
-**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Click an order. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with the tabs Condition, Skills, Gear and Settings.
+**Orders.** Press `4` on the number pad. You can change the key in the controls settings of the game. Point at an order and the middle of the menu explains it, click it to give it. A click in the middle of the menu, or the mouse wheel, switches between your companions. "Condition and name" opens the window with the tabs Condition, Skills, Gear and Settings.
 
 | Order | What it does |
 |---|---|
