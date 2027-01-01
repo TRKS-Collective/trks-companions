@@ -35,6 +35,7 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterEntityBehaviorClass(CompanionBehavior.Code, typeof(CompanionBehavior));
         api.RegisterBlockClass("TrksBowl", typeof(BlockBowl));
         api.RegisterBlockEntityClass("TrksBowl", typeof(BlockEntityBowl));
+        api.RegisterBlockClass("TrksDung", typeof(BlockDung));
         api.RegisterBlockClass("TrksCompanionBed", typeof(BlockCompanionBed));
         api.RegisterBlockClass("TrksLiveTrap", typeof(BlockLiveTrap));
         api.RegisterBlockBehaviorClass(LiveTrapBehavior.Code, typeof(LiveTrapBehavior));

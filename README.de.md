@@ -130,7 +130,7 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
-**Dung.** Nach dem Fressen hinterlassen Gefährten draußen Dung. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit Umschalttaste und Strg stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
+**Dung.** Nach dem Fressen hinterlassen Gefährten draußen Dung. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
 **Mit der Mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** Der Napf nimmt auch ihr Wasser: abgekochtes, Regen-, destilliertes und Brunnenwasser. Salziges, verunreinigtes oder vergiftetes Wasser trinken die Tiere nicht.
 

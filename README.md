@@ -130,7 +130,7 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 
 **Good food.** What your companion eats shows in "Nutrition". From 50 % on it helps: up to a quarter more health, more endurance and stability, it dodges more often and trusts faster. Raw food alone is not enough for that. Without good food it sinks again within some days.
 
-**Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and Ctrl you pile dung up on the ground, up to 32 in one place.
+**Dung.** After eating, companions leave dung outside. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
 **With the mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** The bowl also takes its water: boiled, rain, distilled and well water. Animals do not drink salty, tainted or poisoned water.
 

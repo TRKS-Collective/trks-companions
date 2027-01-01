@@ -386,3 +386,71 @@ public class LiveTrapBehavior : BlockBehavior
         back.MarkDirty();
     }
 }
+
+/// <summary>
+/// Dung on the ground. A single piece is this block. With Shift more pieces go on top, then it becomes a heap of the kind the game
+/// uses for stones and bricks. How that looks is set in dung.json, "GroundStorable".
+/// </summary>
+public class BlockDung : Block
+{
+    private static bool HasGround(IWorldAccessor world, BlockPos place)
+    {
+        var below = place.DownCopy();
+        return world.BlockAccessor.GetBlock(below).SideIsSolid(world.BlockAccessor, below, BlockFacing.UP.Index);
+    }
+
+    public override bool CanPlaceBlock(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel, ref string failureCode)
+    {
+        if (!base.CanPlaceBlock(world, byPlayer, blockSel, ref failureCode)) return false;
+        if (HasGround(world, blockSel.Position)) return true;
+        failureCode = "requiresolidground";
+        return false;
+    }
+
+    public override void OnNeighbourBlockChange(IWorldAccessor world, BlockPos pos, BlockPos neibpos)
+    {
+        if (world.Side == EnumAppSide.Server && !HasGround(world, pos)) world.BlockAccessor.BreakBlock(pos, null);
+        else base.OnNeighbourBlockChange(world, pos, neibpos);
+    }
+
+    public override void OnHeldInteractStart(ItemSlot itemslot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handHandling)
+    {
+        if (blockSel == null || !byEntity.Controls.ShiftKey || (byEntity as EntityPlayer)?.Player is not { } player || PieceAt(byEntity.World, blockSel) is not { } place)
+        {
+            base.OnHeldInteractStart(itemslot, byEntity, blockSel!, entitySel, firstEvent, ref handHandling);
+            return;
+        }
+
+        // The game would put the new piece into the air above the old one, or a new heap in its place.
+        handHandling = EnumHandHandling.PreventDefault;
+        if (byEntity.World.Side == EnumAppSide.Server) StackOnto(player, itemslot, blockSel, place);
+    }
+
+    /// <summary>The single piece the player means: the one they look at, or the one on the ground they look at.</summary>
+    private BlockPos? PieceAt(IWorldAccessor world, BlockSelection looksAt)
+    {
+        if (world.BlockAccessor.GetBlock(looksAt.Position).Id == Id) return looksAt.Position;
+        var above = looksAt.Position.UpCopy();
+        return looksAt.Face == BlockFacing.UP && world.BlockAccessor.GetBlock(above).Id == Id ? above : null;
+    }
+
+    private void StackOnto(IPlayer player, ItemSlot slot, BlockSelection looksAt, BlockPos place)
+    {
+        var world = player.Entity.World;
+        if (!HasGround(world, place) || !world.Claims.TryAccess(player, place, EnumBlockAccessFlags.BuildOrBreak) || world.GetBlock(new AssetLocation("groundstorage")) is not { } storage)
+        {
+            slot.MarkDirty();
+            return;
+        }
+        world.BlockAccessor.SetBlock(storage.Id, place);
+        if (world.BlockAccessor.GetBlockEntity(place) is not BlockEntityGroundStorage heap) return;
+        heap.Inventory[0].Itemstack = new ItemStack(this);
+        var onHeap = looksAt.Clone();
+        onHeap.Position = place;
+        heap.OnPlayerInteractStart(player, onHeap);
+        heap.MarkDirty(true);
+    }
+
+    public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer forPlayer)
+        => [.. base.GetPlacedBlockInteractionHelp(world, selection, forPlayer), new WorldInteraction { ActionLangCode = "trkscompanions:dung-help-stack", HotKeyCode = "shift", MouseButton = EnumMouseButton.Right, Itemstacks = [new ItemStack(this)] }];
+}

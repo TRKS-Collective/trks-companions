@@ -2,7 +2,7 @@
 	// What companions leave on the ground. A weak fertilizer: hold it and click farmland or a berry bush that was planted.
 	// Nobody has to clean up, after ten days in the game it is gone.
 	code: "dung",
-	class: "BlockRequireSolidGround",
+	class: "TrksDung",
 	entityClass: "Transient",
 	shape: { base: "trkscompanions:block/dung" },
 	creativeinventory: { "general": ["*"], "trks": ["*"] },
@@ -20,9 +20,9 @@
 	selectionbox: { x1: 0.28, y1: 0, z1: 0.28, x2: 0.72, y2: 0.18, z2: 0.72 },
 	textures: { "dung": { base: "game:block/soil/fertcompost" } },
 	behaviors: [
-		// With shift and ctrl it can be stacked into a heap, like stones.
+		// With shift it can be stacked into a heap, like stones.
 		{ name: "GroundStorable", properties: {
-			layout: "Stacking", ctrlKey: true, placeRemoveSound: "game:sounds/block/dirt", stackingModel: "trkscompanions:block/dung-pile", upSolid: false,
+			layout: "Stacking", placeRemoveSound: "game:sounds/block/dirt", stackingModel: "trkscompanions:block/dung-pile", upSolid: false,
 			stackingCapacity: 32, itemsPerModel: 2, cuboidsPerModel: 1, transferQuantity: 2, bulkTransferQuantity: 8,
 			collisionBox: { x1: 0.1, y1: 0, z1: 0.1, x2: 0.9, y2: 0.14, z2: 0.9 }, cbScaleYByLayer: 0.11
 		} },
