@@ -1,0 +1,106 @@
+{
+	// The game has bears, but no cubs. This is a small bear with the model of its parents, built like the young raccoon of the game.
+	// It gets its traits as a companion in patches/companions.json and grows into a bear of the game.
+	code: "bear",
+	class: "EntityAgent",
+	tags: ["animal", "huntable", "habitat-land"],
+	debugColor: "#b3632b",
+	weightByType: { "bear-sun-*": 8, "bear-panda-*": 12, "*": 20 },
+	variantgroups: [
+		{ code: "type", states: ["black", "brown", "sun", "panda", "polar"] },
+		{ code: "age", states: ["baby"] },
+		{ code: "gender", states: ["male", "female"] }
+	],
+	hitboxSize: { x: 0.65, y: 0.7 },
+	deadHitboxSize: { x: 0.65, y: 0.4 },
+	eyeHeight: 0.6,
+	attributes: {
+		creatureDietByType: {
+			"bear-panda-*": { weightedFoodTags: [{ weight: 1, code: "tastyvegetable" }] },
+			"bear-sun-*": { foodCategories: ["Fruit"], weightedFoodTags: [{ weight: 1, code: "fruit" }, { weight: 1, code: "lootableSweet" }, { weight: 1, code: "sweetBerryBush" }] },
+			"*": { weightedFoodTags: [{ weight: 1, code: "meat" }] }
+		},
+		handbook: { exclude: true }
+	},
+	drops: [],
+	behaviorConfigs: {
+		health: { maxhealth: 12 },
+		controlledphysics: { stepHeight: 1.1251 },
+		floatupwhenstuck: { onlyWhenDead: true },
+		ropetieable: { minGeneration: 2 },
+		despawn: { minPlayerDistance: 8, belowLightLevel: 8, minSeconds: 300 },
+		deaddecay: { hoursToDecay: 96, decayedBlock: "game:carcass-small" },
+		harvestable: { drops: [] },
+		grow: { hoursToGrow: 672, orPortionsEatenForGrowing: 14, adultEntityCodes: ["game:bear-{type}-adult-{gender}"] },
+		gait: {
+			navigateUsingGaits: true,
+			idleGaits: { "Land": "idle", "Sea": "swimidle" },
+			gaits: {
+				idle: { animation: "idle", blendMode: "AddAverage", easeOutSpeed: 4 },
+				walk: { movespeed: 0.01, yawMultiplier: 1.4, animation: "Walk", animationSpeed: 2, suppressDefaultAnimation: true, blendMode: "Average" },
+				gallop: { movespeed: 0.035, yawMultiplier: 0.9, fallbackGaitCode: "walk", animation: "Run", animationSpeed: 1.6, suppressDefaultAnimation: true, blendMode: "Average" },
+				swimidle: { movespeed: 0.0, environment: "Sea", animation: "Walk", animationSpeed: 1, suppressDefaultAnimation: true, blendMode: "Average" },
+				swimforth: { movespeed: 0.012, environment: "Sea", animation: "Walk", animationSpeed: 1.6, suppressDefaultAnimation: true, blendMode: "Average" }
+			}
+		},
+		taskai: {
+			aiCreatureType: "LandCreature",
+			aitasks: [
+				{ code: "fleeentity", instafleeOnDamageChance: 1, entityCodes: ["player", "wolf-*", "cat-*", "hyena-*"], priority: 1.5, fastestGait: "gallop", seekingRange: 8 },
+				{ code: "followleadholder", minGeneration: 2, priority: 1.47 },
+				{ code: "getoutofwater", priority: 1.45, preferredGait: "swimforth" },
+				{ code: "stayclosetoentity", priority: 1.4, entityCodes: ["bear-{type}-adult-female"], fastestGait: "gallop", arrivalDistance: 2, maxDistance: 6, searchRange: 25 },
+				{ code: "seekfoodandeat", priority: 1.35, eatSound: "creature/animal-eat-small", eatTime: 1.5, preferredGait: "walk", doConsumePortion: false, mincooldownHours: 1, maxcooldownHours: 4 },
+				{ code: "wander", priority: 1.0, priorityForCancel: 1.35, preferredGait: "walk", preferredLightLevel: 24 },
+				{ code: "idle", priority: 0.9, minduration: 5000, maxduration: 30000, mincooldown: 2000, maxcooldown: 120000, priorityForCancel: 1.35, animation: "Sit" },
+				{ code: "lookaround", priority: 0.5 }
+			]
+		}
+	},
+	client: {
+		renderer: "Shape",
+		shape: { base: "game:entity/animal/mammal/bear/{type}-adult" },
+		texture: { base: "game:entity/animal/mammal/bear/{type}-adult*" },
+		sizeByType: { "bear-polar-*": 0.4, "*": 0.45 },
+		sizeGrowthFactor: 0.4,
+		behaviors: [
+			{ code: "repulseagents" },
+			{ code: "controlledphysics" },
+			{ code: "health" },
+			{ code: "floatupwhenstuck" },
+			{ code: "interpolateposition" },
+			{ code: "harvestable" },
+			{ code: "despawn" },
+			{ code: "ropetieable" },
+			{ code: "gait" }
+		],
+		animations: [
+			{ code: "hurt", animation: "hurt", animationSpeed: 2.2, weight: 10, blendMode: "AddAverage" },
+			{ code: "die", animation: "die", animationSpeed: 1.25, weight: 10, blendMode: "Average", triggeredBy: { onControls: ["dead"] } },
+			{ code: "idle", animation: "idle", blendMode: "AddAverage", easeOutSpeed: 4, triggeredBy: { defaultAnim: true } }
+		]
+	},
+	server: {
+		behaviors: [
+			{ code: "ropetieable" },
+			{ code: "repulseagents" },
+			{ code: "controlledphysics" },
+			{ code: "despawn" },
+			{ code: "health" },
+			{ code: "deaddecay" },
+			{ code: "floatupwhenstuck" },
+			{ code: "harvestable" },
+			{ code: "breathe" },
+			{ code: "grow" },
+			{ code: "taskai" },
+			{ code: "entitystatetags" },
+			{ code: "gait" }
+		]
+	},
+	sounds: {
+		hurt: { path: "game:creature/raccoon/pup-hurt", pitch: { avg: 0.7, var: 0.1 } },
+		death: { path: "game:creature/raccoon/pup-death", pitch: { avg: 0.7, var: 0.1 } },
+		idle: { path: "game:creature/raccoon/pup-idle", pitch: { avg: 0.7, var: 0.15 } }
+	},
+	idleSoundChance: 0.01
+}

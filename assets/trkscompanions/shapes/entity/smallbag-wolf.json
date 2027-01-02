@@ -1,0 +1,573 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textureSizes": {},
+	"textures": {
+		"leather": "game:block/leather/plain",
+		"flap": "game:block/leather/orange",
+		"strap": "game:block/leather/black",
+		"metal": "game:block/metal/sheet/tinbronze2"
+	},
+	"elements": [
+		{
+			"name": "BagStrap",
+			"from": [
+				1.6,
+				-0.25,
+				-0.3
+			],
+			"to": [
+				4.4,
+				7.85,
+				5.8999999999999995
+			],
+			"stepParentName": "Midsection",
+			"faces": {
+				"north": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						5.6,
+						16
+					]
+				},
+				"east": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						12.4,
+						16
+					]
+				},
+				"south": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						5.6,
+						16
+					]
+				},
+				"west": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						12.4,
+						16
+					]
+				},
+				"up": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						5.6,
+						12.4
+					]
+				},
+				"down": {
+					"texture": "#strap",
+					"uv": [
+						0,
+						0,
+						5.6,
+						12.4
+					]
+				}
+			}
+		},
+		{
+			"name": "BagBlanket",
+			"from": [
+				0.6,
+				7.0,
+				-0.45
+			],
+			"to": [
+				5.4,
+				8.049999999999999,
+				6.05
+			],
+			"stepParentName": "Midsection",
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						9.6,
+						2.1
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						13.0,
+						2.1
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						9.6,
+						2.1
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						13.0,
+						2.1
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						9.6,
+						13.0
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						9.6,
+						13.0
+					]
+				}
+			}
+		},
+		{
+			"name": "BagL",
+			"from": [
+				0.8999999999999999,
+				2.6,
+				5.8999999999999995
+			],
+			"to": [
+				5.1000000000000005,
+				6.6,
+				7.699999999999999
+			],
+			"stepParentName": "Midsection",
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						8.0
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.6,
+						8.0
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						8.0
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.6,
+						8.0
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						3.6
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						3.6
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "BagLFlap",
+					"from": [
+						-0.15,
+						2.6,
+						-0.15
+					],
+					"to": [
+						4.3500000000000005,
+						4.25,
+						2.0999999999999996
+					],
+					"faces": {
+						"north": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								3.3
+							]
+						},
+						"east": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								4.5,
+								3.3
+							]
+						},
+						"south": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								3.3
+							]
+						},
+						"west": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								4.5,
+								3.3
+							]
+						},
+						"up": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								4.5
+							]
+						},
+						"down": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								4.5
+							]
+						}
+					}
+				},
+				{
+					"name": "BagLBuckle",
+					"from": [
+						1.7000000000000006,
+						2.2,
+						1.9999999999999998
+					],
+					"to": [
+						2.5000000000000004,
+						3.1,
+						2.25
+					],
+					"faces": {
+						"north": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								1.8
+							]
+						},
+						"east": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								0.5,
+								1.8
+							]
+						},
+						"south": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								1.8
+							]
+						},
+						"west": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								0.5,
+								1.8
+							]
+						},
+						"up": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								0.5
+							]
+						},
+						"down": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								0.5
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "BagR",
+			"from": [
+				0.8999999999999999,
+				2.6,
+				-2.1
+			],
+			"to": [
+				5.1000000000000005,
+				6.6,
+				-0.3
+			],
+			"stepParentName": "Midsection",
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						8.0
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.6,
+						8.0
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						8.0
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.6,
+						8.0
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						3.6
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						8.4,
+						3.6
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "BagRFlap",
+					"from": [
+						-0.15,
+						2.6,
+						-0.3
+					],
+					"to": [
+						4.3500000000000005,
+						4.25,
+						1.95
+					],
+					"faces": {
+						"north": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								3.3
+							]
+						},
+						"east": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								4.5,
+								3.3
+							]
+						},
+						"south": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								3.3
+							]
+						},
+						"west": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								4.5,
+								3.3
+							]
+						},
+						"up": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								4.5
+							]
+						},
+						"down": {
+							"texture": "#flap",
+							"uv": [
+								0,
+								0,
+								9.0,
+								4.5
+							]
+						}
+					}
+				},
+				{
+					"name": "BagRBuckle",
+					"from": [
+						1.7000000000000006,
+						2.2,
+						-0.45
+					],
+					"to": [
+						2.5000000000000004,
+						3.1,
+						-0.2
+					],
+					"faces": {
+						"north": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								1.8
+							]
+						},
+						"east": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								0.5,
+								1.8
+							]
+						},
+						"south": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								1.8
+							]
+						},
+						"west": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								0.5,
+								1.8
+							]
+						},
+						"up": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								0.5
+							]
+						},
+						"down": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.6,
+								0.5
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,32 @@
+{
+	// For several companions: four kinds of food at once and water in a compartment of its own. Animals that were born with players also eat from it.
+	code: "trough",
+	class: "TrksBowl",
+	entityClass: "TrksTrough",
+	variantgroups: [{ code: "content", states: ["empty", "water", "food", "both"] }, { code: "side", states: ["ns", "we"] }],
+	shapeByType: {
+		"*-ns": { base: "trkscompanions:block/trough-{content}" },
+		"*-we": { base: "trkscompanions:block/trough-{content}", rotateY: 90 }
+	},
+	attributes: { trksBowl: { food: 16, kinds: 4, water: 40, both: true } },
+	creativeinventory: { "general": ["*-empty-ns"], "trks": ["*-empty-ns"] },
+	blockmaterial: "Wood",
+	drawtype: "json",
+	renderpassByType: { "*-water-*": "BlendNoCull", "*-both-*": "BlendNoCull", "*": "OpaqueNoCull" },
+	replaceable: 700,
+	resistance: 1.5,
+	lightAbsorption: 0,
+	maxstacksize: 8,
+	sideopaque: { all: false },
+	sidesolid: { all: false },
+	sideao: { all: false },
+	collisionSelectionBoxByType: {
+		"*-ns": { x1: 0.17, y1: 0, z1: 0, x2: 0.83, y2: 0.5, z2: 1 },
+		"*-we": { x1: 0, y1: 0, z1: 0.17, x2: 1, y2: 0.5, z2: 0.83 }
+	},
+	behaviors: [{ name: "NWOrientable" }, { name: "UnstableFalling" }],
+	sounds: { place: "game:block/planks", hit: "game:block/planks", break: "game:block/planks", walk: "game:walk/wood" },
+	guiTransform: { rotation: { x: -22.6, y: -45.3, z: 0 }, origin: { x: 0.5, y: 0.25, z: 0.5 }, scale: 1.4 },
+	tpHandTransform: { translation: { x: -1.2, y: -0.4, z: -0.6 }, rotation: { x: 0, y: 90, z: -102 }, scale: 0.46 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3.5 }
+}

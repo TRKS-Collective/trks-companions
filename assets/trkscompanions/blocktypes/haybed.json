@@ -1,0 +1,25 @@
+{
+	// A cheap sleeping place for the first days. trksRest: what an hour of sleep brings and how much longer a badly hurt animal needs, see Rest in the code.
+	code: "haybed",
+	class: "TrksCompanionBed",
+	shape: { base: "trkscompanions:block/haybed" },
+	attributes: { trksRest: { energy: 8, health: 0.06, recovery: 2 } },
+	creativeinventory: { "general": ["*"], "trks": ["*"] },
+	blockmaterial: "Plant",
+	drawtype: "json",
+	replaceable: 700,
+	resistance: 0.5,
+	lightAbsorption: 0,
+	maxstacksize: 8,
+	sideopaque: { all: false },
+	sidesolid: { all: false },
+	sideao: { all: false },
+	collisionbox: { x1: 0, y1: 0, z1: 0, x2: 1, y2: 0.075, z2: 1 },
+	selectionbox: { x1: 0.05, y1: 0, z1: 0.05, x2: 0.95, y2: 0.18, z2: 0.95 },
+	behaviors: [{ name: "UnstableFalling" }],
+	combustibleProps: { burnTemperature: 600, burnDuration: 12 },
+	sounds: { place: "game:block/plant", hit: "game:block/plant", break: "game:block/plant", walk: "game:walk/grass" },
+	guiTransform: { rotation: { x: -22.6, y: -45.3, z: 0 }, origin: { x: 0.5, y: 0.1, z: 0.5 }, scale: 1.5 },
+	tpHandTransform: { translation: { x: -1.2, y: -0.4, z: -0.6 }, rotation: { x: 0, y: 90, z: -102 }, scale: 0.46 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3.5 }
+}

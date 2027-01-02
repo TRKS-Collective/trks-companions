@@ -1,0 +1,130 @@
+[
+	{
+		ingredientPattern: "P_P,PSP",
+		ingredients: { "P": { type: "item", code: "game:plank-*" }, "S": { type: "item", code: "game:stick" } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:bowl-empty", quantity: 1 }
+	},
+	{
+		ingredientPattern: "S_S,SSS",
+		ingredients: { "S": { type: "item", code: "game:stone-*", name: "rock", quantity: 2, allowedVariants: ["andesite", "chalk", "chert", "conglomerate", "limestone", "claystone", "granite", "sandstone", "shale", "basalt", "peridotite", "phyllite", "slate", "bauxite"] } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:stonebowl-{rock}-empty", quantity: 1 }
+	},
+	{
+		ingredientPattern: "P_P,PPP,S_S",
+		ingredients: { "P": { type: "item", code: "game:plank-*", quantity: 2 }, "S": { type: "item", code: "game:stick", quantity: 2 } },
+		width: 3, height: 3,
+		output: { type: "block", code: "trkscompanions:trough-empty-ns", quantity: 1 }
+	},
+	{
+		ingredientPattern: "G_G,GGG",
+		ingredients: { "G": { type: "item", code: "game:drygrass", quantity: 2 } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:haybed", quantity: 1 }
+	},
+	{
+		ingredientPattern: "GGG,PPP",
+		ingredients: { "G": { type: "item", code: "game:drygrass", quantity: 4 }, "P": { type: "item", code: "game:plank-*", quantity: 2 } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:companionbed", quantity: 1 }
+	},
+	{
+		ingredientPattern: "SRS,P_P,SPS",
+		ingredients: {
+			"S": { type: "item", code: "game:stick", quantity: 4 },
+			"P": { type: "item", code: "game:plank-*", quantity: 4 },
+			"R": { type: "item", code: "game:rope", quantity: 2 }
+		},
+		width: 3, height: 3,
+		output: { type: "block", code: "trkscompanions:livetrap", quantity: 1 }
+	},
+	{
+		ingredientPattern: "MGG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:bushmeat-raw" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-meat", quantity: 3 }
+	},
+	{
+		ingredientPattern: "MGG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:redmeat-raw" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-meat", quantity: 4 }
+	},
+	{
+		ingredientPattern: "FGG", shapeless: true,
+		ingredients: { "F": { type: "item", code: "game:fruit-*", quantity: 2 }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-mixed", quantity: 3 }
+	},
+	{
+		ingredientPattern: "MVG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:bushmeat-raw" }, "V": { type: "item", code: "game:vegetable-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-hearty", quantity: 3 }
+	},
+	{
+		ingredientPattern: "MV,FG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:bushmeat-raw" }, "V": { type: "item", code: "game:vegetable-*" }, "F": { type: "item", code: "game:fruit-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 2, height: 2,
+		output: { type: "item", code: "trkscompanions:petfood-complete", quantity: 4 }
+	},
+	{
+		ingredientPattern: "MVG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:redmeat-raw" }, "V": { type: "item", code: "game:vegetable-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-hearty", quantity: 4 }
+	},
+	{
+		ingredientPattern: "MV,FG", shapeless: true,
+		ingredients: { "M": { type: "item", code: "game:redmeat-raw" }, "V": { type: "item", code: "game:vegetable-*" }, "F": { type: "item", code: "game:fruit-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 2, height: 2,
+		output: { type: "item", code: "trkscompanions:petfood-complete", quantity: 5 }
+	},
+	{
+		ingredientPattern: "TLT",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-*", name: "color", allowedVariants: ["plain", "black", "blue", "red", "green"] }, "T": { type: "item", code: "game:flaxtwine" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:collar-{color}", quantity: 1 }
+	},
+	{
+		ingredientPattern: "LTL,L_L",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain" }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 } },
+		width: 3, height: 2,
+		output: { type: "item", code: "trkscompanions:bag-small", quantity: 1 }
+	},
+	{
+		ingredientPattern: "T_T,LGL,LLL",
+		ingredients: {
+			"L": { type: "item", code: "game:leather-normal-plain" },
+			"T": { type: "item", code: "game:flaxtwine", quantity: 2 },
+			"G": { type: "item", code: "game:drygrass", quantity: 4 }
+		},
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:petbackpack", quantity: 1 }
+	},
+	{
+		ingredientPattern: "HGG", shapeless: true,
+		ingredients: { "H": { type: "item", code: "game:drygrass", quantity: 2 }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-hay", quantity: 4 }
+	},
+	{
+		ingredientPattern: "HV,FG", shapeless: true,
+		ingredients: { "H": { type: "item", code: "game:drygrass", quantity: 2 }, "V": { type: "item", code: "game:vegetable-*" }, "F": { type: "item", code: "game:fruit-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 2, height: 2,
+		output: { type: "item", code: "trkscompanions:petfood-muesli", quantity: 5 }
+	},
+	{
+		ingredientPattern: "LTL,LCL,L_L",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain", quantity: 2 }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 }, "C": { type: "block", code: "game:linen-*" } },
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:bag-large", quantity: 1 }
+	},
+	{
+		ingredientPattern: "LLL,TCT,M_M",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain", quantity: 2 }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 }, "C": { type: "block", code: "game:linen-*" }, "M": { type: "item", code: "game:metalnailsandstrips-*" } },
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:saddle", quantity: 1 }
+	}
+]

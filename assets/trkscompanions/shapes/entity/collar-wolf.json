@@ -1,0 +1,221 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textureSizes": {},
+	"textures": {
+		"leather": "game:block/leather/plain",
+		"metal": "game:block/metal/sheet/tinbronze2"
+	},
+	"elements": [
+		{
+			"name": "Collar",
+			"from": [
+				1.9,
+				-0.3,
+				-0.3
+			],
+			"to": [
+				3.4,
+				5.5,
+				5.1
+			],
+			"stepParentName": "Neck",
+			"faces": {
+				"north": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.0,
+						11.6
+					]
+				},
+				"east": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.8,
+						11.6
+					]
+				},
+				"south": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.0,
+						11.6
+					]
+				},
+				"west": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						10.8,
+						11.6
+					]
+				},
+				"up": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.0,
+						10.8
+					]
+				},
+				"down": {
+					"texture": "#leather",
+					"uv": [
+						0,
+						0,
+						3.0,
+						10.8
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "Buckle",
+					"from": [
+						0.30000000000000004,
+						5.78,
+						2.1999999999999997
+					],
+					"to": [
+						1.2000000000000002,
+						5.9799999999999995,
+						3.1999999999999997
+					],
+					"faces": {
+						"north": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.8,
+								0.4
+							]
+						},
+						"east": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								0.4
+							]
+						},
+						"south": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.8,
+								0.4
+							]
+						},
+						"west": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								0.4
+							]
+						},
+						"up": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.8,
+								2.0
+							]
+						},
+						"down": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								1.8,
+								2.0
+							]
+						}
+					}
+				},
+				{
+					"name": "Tag",
+					"from": [
+						-0.25,
+						-1.3,
+						2.1499999999999995
+					],
+					"to": [
+						0.75,
+						0.1,
+						3.25
+					],
+					"faces": {
+						"north": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								2.8
+							]
+						},
+						"east": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.2,
+								2.8
+							]
+						},
+						"south": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								2.8
+							]
+						},
+						"west": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.2,
+								2.8
+							]
+						},
+						"up": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								2.2
+							]
+						},
+						"down": {
+							"texture": "#metal",
+							"uv": [
+								0,
+								0,
+								2.0,
+								2.2
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,495 @@
+[
+	// Every animal in this list can be tamed. A new one needs only a new entry here and its name in the lang files, no code.
+	// The game attaches the behaviour on the server, where it does everything, and on the client, where it shows texts.
+	// "onlyBredByPlayers": in the wild the game gives it no young ones, or not this way.
+	// "kind" is the end of the text keys for its name, "family" the entry in config/hunting.json and in the pet food, if it is not the same.
+	// "taming" is easy, moderate, demanding, hard or veryHard. "size" goes by the weight in the game: small up to 40 kg, medium up to 150 kg, large above.
+	// "mount": own = can be ridden with our saddle, game = the game lets players ride it. "becomes": the tame animal of the game it turns into.
+	// "temperaments" says what is more common, everything else counts 1. Keys with "ByType" are resolved by the game, the first that fits counts.
+	// The animals stay the ones of the game: without this mod they are simply wild again.
+
+	// ---- Wolf ----
+	{ file: "game:entities/animal/mammal/wolf-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "wolf", taming: "demanding", size: "medium",
+		carry: 16,
+		foodHours: 96, waterHours: 48, portion: 25, maxYears: 13,
+		damage: 6, damageTier: 2, attackAnimation: "Attack-High",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "scentRecognition", "bloodTracker", "protectiveBond"],
+		temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/wolf-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/wolf-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/wolf-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "wolf", young: true, taming: "demanding",
+		carry: 4,
+		foodHours: 48, waterHours: 36, portion: 35, maxYears: 13,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["predatorsScent", "packCoordination", "guardiansVigil", "scentRecognition", "bloodTracker", "protectiveBond"],
+		temperaments: { loyal: 3, brave: 3, cautious: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/wolf-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/wolf-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Raccoon, eats everything ----
+	{ file: "game:entities/animal/mammal/raccoon-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "raccoon", taming: "easy",
+		onlyBredByPlayers: true, steals: true,
+		carry: 4,
+		foodHours: 48, waterHours: 48, portion: 30, maxYears: 16,
+		damage: 3, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] },
+		perks: ["naturalForager", "selfPreservation", "curiousPaws", "hiddenTreasures", "resourceMemory", "faithfulCollector"],
+		temperaments: { curious: 3, cheeky: 3, playful: 2, independent: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/raccoon-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/raccoon-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/raccoon-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "raccoon", young: true, taming: "easy",
+		steals: true,
+		carry: 2,
+		foodHours: 36, waterHours: 36, portion: 40, maxYears: 16,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] },
+		perks: ["naturalForager", "selfPreservation", "curiousPaws", "hiddenTreasures", "resourceMemory", "faithfulCollector"],
+		temperaments: { curious: 3, cheeky: 3, playful: 2, independent: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/raccoon-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/raccoon-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	// The game has no young ones from breeding for raccoons and some others below. With this they can have them like wolves. Only in a pen or if players bred them, see Breeding in the code.
+	{ file: "game:entities/animal/mammal/raccoon-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "raccoon-{type}-baby-male" }, { code: "raccoon-{type}-baby-female" }], requiresNearbyEntityCodes: ["raccoon-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 5, spawnQuantityChance: 0.4, pregnancyDays: 11, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 6, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/raccoon-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Foxes ----
+	{ file: "game:entities/animal/mammal/fox-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "fox-{type}", family: "fox", taming: "moderate",
+		steals: true,
+		carry: 4,
+		foodHours: 54, waterHours: 48, portion: 30, maxYears: 12,
+		damage: 3, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Sniff",
+		alsoEats: { foodCategories: ["Fruit"], foodTags: ["fish", "fruit"] },
+		perks: ["curiousPaws", "selfPreservation", "scentRecognition", "hiddenTreasures", "ambush", "faithfulCollector"],
+		temperaments: { cheeky: 3, curious: 3, cautious: 2, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/fox-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/fox-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/fox-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "fox-{type}", family: "fox", young: true, taming: "moderate",
+		steals: true,
+		carry: 2,
+		foodHours: 36, waterHours: 36, portion: 40, maxYears: 12,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEats: { foodCategories: ["Fruit"], foodTags: ["fish", "fruit"] },
+		perks: ["curiousPaws", "selfPreservation", "scentRecognition", "hiddenTreasures", "ambush", "faithfulCollector"],
+		temperaments: { cheeky: 3, curious: 3, cautious: 2, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/fox-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/fox-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Hyenas ----
+	{ file: "game:entities/animal/mammal/hyena-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "hyena-{type}", family: "hyena", taming: "demanding", size: "medium",
+		carry: 16,
+		foodHours: 84, waterHours: 60, portion: 22, maxYears: 20,
+		damage: 7, damageTier: 2, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEats: { foodTags: ["fish"] },
+		perks: ["predatorsScent", "packCoordination", "scentRecognition", "bloodTracker", "thickHide", "protectiveBond"],
+		temperaments: { social: 3, cheeky: 3, brave: 2, independent: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hyena-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hyena-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hyena-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "hyena-{type}", family: "hyena", young: true, taming: "demanding",
+		carry: 4,
+		foodHours: 48, waterHours: 36, portion: 35, maxYears: 20,
+		sleepAnimation: "Sleep", eatAnimation: "Sit",
+		alsoEats: { foodTags: ["fish"] },
+		perks: ["predatorsScent", "packCoordination", "scentRecognition", "bloodTracker", "thickHide", "protectiveBond"],
+		temperaments: { social: 3, cheeky: 3, brave: 2, independent: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hyena-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hyena-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Bears. Their cubs are in entities/bear-cub.json, because the game has none ----
+	// The game does not let anybody tie a rope to them.
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/ropetieable", value: { minGeneration: 2 } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "ropetieable" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "ropetieable" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "bear-{type}", family: "bear", tamingByType: { "bear-sun-*": "hard", "bear-panda-*": "demanding", "*": "veryHard" }, sizeByType: { "bear-sun-*": "medium", "bear-panda-*": "medium", "*": "large" },
+		onlyBredByPlayers: true, mountByType: { "bear-sun-*": "none", "bear-panda-*": "none", "*": "own" },
+		carryByType: { "bear-sun-*": 16, "bear-panda-*": 16, "*": 32 },
+		foodHoursByType: { "bear-sun-*": 60, "bear-panda-*": 30, "*": 54 }, waterHours: 48, portionByType: { "bear-sun-*": 20, "bear-panda-*": 14, "bear-black-*": 11, "bear-brown-*": 9, "*": 8 }, maxYearsByType: { "bear-panda-*": 22, "*": 30 },
+		damageByType: { "bear-sun-*": 5, "bear-panda-*": 5, "bear-black-*": 10, "bear-brown-*": 12, "*": 14 }, damageTier: 3, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEatsByType: { "bear-panda-*": { foodCategories: ["Fruit", "Vegetable"], foodTags: ["fruit"] }, "bear-polar-*": { foodTags: ["fish", "egg"] }, "*": { foodCategories: ["Fruit"], foodTags: ["meat", "fish", "egg", "fruit"] } },
+		perks: ["naturalForager", "thickHide", "hiddenTreasures", "guardiansVigil", "scentRecognition", "protectiveBond"],
+		temperaments: { independent: 3, brave: 3, curious: 2, cautious: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "trkscompanions:entities/bear-cub.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "bear-{type}", family: "bear", young: true, tamingByType: { "bear-sun-*": "hard", "bear-panda-*": "demanding", "*": "veryHard" },
+		carry: 3,
+		foodHours: 36, waterHours: 36, portion: 30, maxYearsByType: { "bear-panda-*": 22, "*": 30 },
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		alsoEatsByType: { "bear-panda-*": { foodCategories: ["Fruit", "Vegetable"], foodTags: ["fruit"] }, "bear-polar-*": { foodTags: ["fish", "egg"] }, "*": { foodCategories: ["Fruit"], foodTags: ["meat", "fish", "egg", "fruit"] } },
+		perks: ["naturalForager", "thickHide", "hiddenTreasures", "guardiansVigil", "scentRecognition", "protectiveBond"],
+		temperaments: { independent: 3, brave: 3, curious: 2, cautious: 2 }
+	} },
+	{ file: "trkscompanions:entities/bear-cub.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "trkscompanions:entities/bear-cub.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "trkscompanions:bear-{type}-baby-male" }, { code: "trkscompanions:bear-{type}-baby-female" }], requiresNearbyEntityCodes: ["bear-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 3, spawnQuantityChance: 0.3, pregnancyDays: 24, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 16, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Big cats ----
+	// The game does not let anybody tie a rope to them.
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/ropetieable", value: { minGeneration: 2 } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "ropetieable" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "ropetieable" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "cat-{type}", family: "cat", tamingByType: { "cat-lion-*": "veryHard", "cat-tiger-*": "veryHard", "cat-cheetah-*": "demanding", "*": "hard" }, sizeByType: { "cat-lion-*": "large", "cat-tiger-*": "large", "*": "medium" },
+		onlyBredByPlayers: true, mountByType: { "cat-lion-*": "own", "cat-tiger-*": "own", "*": "none" },
+		carryByType: { "cat-lion-*": 28, "cat-tiger-*": 28, "*": 14 },
+		foodHoursByType: { "cat-lion-*": 66, "cat-tiger-*": 66, "*": 84 }, waterHours: 54, portionByType: { "cat-lion-*": 11, "cat-tiger-*": 11, "*": 22 }, maxYears: 16,
+		damageByType: { "cat-lion-*": 11, "cat-tiger-*": 12, "cat-jaguar-*": 9, "cat-leopard-*": 8, "cat-puma-*": 7, "*": 6 }, damageTier: 3, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "cat-lion-*": ["predatorsScent", "ambush", "packCoordination", "guardiansVigil", "thickHide", "protectiveBond"], "cat-cheetah-*": ["predatorsScent", "fleetfoot", "bloodTracker", "selfPreservation", "scentRecognition", "protectiveBond"], "*": ["predatorsScent", "ambush", "bloodTracker", "fleetfoot", "scentRecognition", "protectiveBond"] },
+		temperaments: { independent: 4, brave: 3, cautious: 2, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/cat-big-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "cat-{type}", family: "cat", young: true, tamingByType: { "cat-lion-*": "veryHard", "cat-tiger-*": "veryHard", "cat-cheetah-*": "demanding", "*": "hard" },
+		carry: 3,
+		foodHours: 48, waterHours: 36, portion: 32, maxYears: 16,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "cat-lion-*": ["predatorsScent", "ambush", "packCoordination", "guardiansVigil", "thickHide", "protectiveBond"], "cat-cheetah-*": ["predatorsScent", "fleetfoot", "bloodTracker", "selfPreservation", "scentRecognition", "protectiveBond"], "*": ["predatorsScent", "ambush", "bloodTracker", "fleetfoot", "scentRecognition", "protectiveBond"] },
+		temperaments: { independent: 4, brave: 3, cautious: 2, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/cat-big-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/cat-big-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "cat-{type}-baby-male" }, { code: "cat-{type}-baby-female" }], requiresNearbyEntityCodes: ["cat-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 4, spawnQuantityChance: 0.35, pregnancyDays: 14, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 12, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Pigs ----
+	{ file: "game:entities/animal/mammal/hooved/pig-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "pig-{type}", family: "pig", taming: "moderate", size: "medium",
+		carry: 14,
+		foodHours: 48, waterHours: 36, portion: 20, maxYears: 20,
+		damage: 6, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["naturalForager", "curiousPaws", "thickHide", "hiddenTreasures", "resourceMemory", "faithfulCollector"],
+		temperaments: { curious: 3, cheeky: 3, brave: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/pig-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/pig-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/pig-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "pig-{type}", family: "pig", young: true, taming: "moderate",
+		carry: 2,
+		foodHours: 36, waterHours: 30, portion: 32, maxYears: 20,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["naturalForager", "curiousPaws", "thickHide", "hiddenTreasures", "resourceMemory", "faithfulCollector"],
+		temperaments: { curious: 3, cheeky: 3, brave: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/pig-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/pig-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Deer. Elks turn into the tame elks of the game, which can already be ridden ----
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-{type}", family: "deer", tamingByType: { "deer-pudu-*": "easy", "deer-water-*": "easy", "deer-pampas-*": "easy", "deer-caribou-*": "hard", "deer-elk-*": "hard", "*": "moderate" }, sizeByType: { "deer-pudu-*": "small", "deer-water-*": "small", "deer-pampas-*": "small", "deer-caribou-*": "large", "deer-elk-*": "large", "*": "medium" },
+		onlyBredByPlayers: true, mountByType: { "deer-caribou-*": "own", "*": "none" }, becomesByType: { "deer-elk-*": "game:tameddeer-elk-{gender}-adult" }, grazes: true,
+		carryByType: { "deer-pudu-*": 3, "deer-water-*": 3, "deer-pampas-*": 3, "deer-caribou-*": 24, "deer-elk-*": 26, "*": 8 },
+		foodHoursByType: { "deer-pudu-*": 36, "deer-water-*": 36, "deer-pampas-*": 36, "deer-caribou-*": 40, "deer-elk-*": 36, "*": 48 }, waterHours: 36, portionByType: { "deer-pudu-*": 30, "deer-water-*": 30, "deer-pampas-*": 30, "deer-caribou-*": 12, "deer-elk-*": 10, "*": 22 }, maxYearsByType: { "deer-elk-*": 20, "*": 16 },
+		damageByType: { "deer-pudu-*": 0, "deer-water-*": 0, "deer-pampas-*": 0, "deer-caribou-*": 7, "deer-elk-*": 9, "*": 4 }, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "deer-caribou-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "deer-elk-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "*": ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"] },
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-{type}", family: "deer", young: true, tamingByType: { "deer-pudu-*": "easy", "deer-water-*": "easy", "deer-pampas-*": "easy", "deer-caribou-*": "hard", "deer-elk-*": "hard", "*": "moderate" },
+		grazes: true,
+		carry: 2,
+		foodHours: 36, waterHours: 30, portion: 32, maxYearsByType: { "deer-elk-*": 20, "*": 16 },
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "deer-caribou-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "deer-elk-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "*": ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"] },
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/deer-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "deer-{type}-baby-male" }, { code: "deer-{type}-baby-female" }], requiresNearbyEntityCodes: ["deer-{type}-adult-male", "tameddeer-{type}-male-adult"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 1, spawnQuantityChance: 0.01, pregnancyDays: 26, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 10, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Moose ----
+	{ file: "game:entities/animal/mammal/hooved/moose-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-moose", family: "deer", taming: "hard", size: "large",
+		onlyBredByPlayers: true, becomes: "game:tameddeer-moose-adult-{gender}", grazes: true,
+		carry: 28,
+		foodHours: 36, waterHours: 36, portion: 9, maxYears: 20,
+		damage: 10, damageTier: 2, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/moose-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-moose", family: "deer", young: true, taming: "hard",
+		grazes: true,
+		carry: 3,
+		foodHours: 36, waterHours: 30, portion: 26, maxYears: 20,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/moose-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "deer-moose-baby-male" }, { code: "deer-moose-baby-female" }], requiresNearbyEntityCodes: ["deer-moose-adult-male", "tameddeer-moose-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 2, spawnQuantityChance: 0.1, pregnancyDays: 30, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 14, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/moose-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Goats, ibexes, muskox and golden takin ----
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "goat-{type}", family: "goat", tamingByType: { "goat-muskox-*": "hard", "goat-takingold-*": "hard", "*": "moderate" }, sizeByType: { "goat-muskox-*": "large", "goat-takingold-*": "large", "*": "medium" },
+		mountByType: { "goat-muskox-*": "own", "goat-takingold-*": "own", "*": "none" }, grazes: true,
+		carryByType: { "goat-muskox-*": 24, "goat-takingold-*": 24, "*": 8 },
+		foodHoursByType: { "goat-muskox-*": 42, "goat-takingold-*": 42, "*": 48 }, waterHours: 40, portionByType: { "goat-muskox-*": 11, "goat-takingold-*": 11, "*": 22 }, maxYears: 18,
+		damageByType: { "goat-muskox-*": 9, "goat-takingold-*": 8, "*": 4 }, damageTier: 1, attackAnimationByType: { "goat-muskox-*": "Charge", "*": "Attack" },
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "goat-muskox-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "goat-takingold-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "*": ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"] },
+		temperaments: { cheeky: 3, brave: 2, social: 3, curious: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "goat-{type}", family: "goat", young: true, tamingByType: { "goat-muskox-*": "hard", "goat-takingold-*": "hard", "*": "moderate" },
+		grazes: true,
+		carry: 2,
+		foodHours: 36, waterHours: 30, portion: 32, maxYears: 18,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perksByType: { "goat-muskox-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "goat-takingold-*": ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"], "*": ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"] },
+		temperaments: { cheeky: 3, brave: 2, social: 3, curious: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/goat-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Wild sheep ----
+	{ file: "game:entities/animal/mammal/hooved/sheep-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "sheep-{type}", family: "sheep", taming: "moderate", size: "medium",
+		grazes: true,
+		carry: 8,
+		foodHours: 48, waterHours: 40, portion: 22, maxYears: 15,
+		damage: 4, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 4, loyal: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/sheep-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/sheep-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/sheep-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "sheep-{type}", family: "sheep", young: true, taming: "moderate",
+		grazes: true,
+		carry: 2,
+		foodHours: 36, waterHours: 30, portion: 32, maxYears: 15,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 4, loyal: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/sheep-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/sheep-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Gazelle ----
+	{ file: "game:entities/animal/mammal/hooved/gazelle-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "gazelle-{type}", family: "gazelle", taming: "moderate", size: "medium",
+		onlyBredByPlayers: true, grazes: true,
+		carry: 5,
+		foodHours: 48, waterHours: 42, portion: 24, maxYears: 14,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 4, social: 3, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "gazelle-{type}", family: "gazelle", young: true, taming: "moderate",
+		grazes: true,
+		carry: 2,
+		foodHours: 36, waterHours: 30, portion: 34, maxYears: 14,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["selfPreservation", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 4, social: 3, playful: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-adult.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "gazelle-{type}-baby-male" }, { code: "gazelle-{type}-baby-female" }], requiresNearbyEntityCodes: ["gazelle-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 1, spawnQuantityChance: 0.01, pregnancyDays: 22, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 10, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/gazelle-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Horse ----
+	{ file: "game:entities/animal/mammal/hooved/horse-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "horse-{type}", family: "horse", taming: "hard", size: "large",
+		becomes: "game:tamedhorse-{type}-adult-{gender}", grazes: true,
+		carry: 24,
+		foodHours: 36, waterHours: 24, portion: 10, maxYears: 28,
+		damage: 7, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { loyal: 3, cautious: 2, social: 3, brave: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/horse-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/horse-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/horse-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "horse-{type}", family: "horse", young: true, taming: "hard",
+		grazes: true,
+		carry: 4,
+		foodHours: 36, waterHours: 24, portion: 24, maxYears: 28,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { loyal: 3, cautious: 2, social: 3, brave: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/horse-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/horse-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- Camel ----
+	{ file: "game:entities/animal/mammal/camel-adult.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "camel-{type}", family: "camel", taming: "hard", size: "large",
+		becomes: "game:tamedcamel-{type}-adult-{gender}", grazes: true,
+		carry: 28,
+		foodHours: 60, waterHours: 120, portion: 10, maxYears: 40,
+		damage: 6, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { independent: 3, loyal: 2, cheeky: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/camel-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/camel-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/camel-baby.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "camel-{type}", family: "camel", young: true, taming: "hard",
+		grazes: true,
+		carry: 4,
+		foodHours: 48, waterHours: 60, portion: 24, maxYears: 40,
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { independent: 3, loyal: 2, cheeky: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/camel-baby.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/camel-baby.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+
+	// ---- The tame horses, camels, elks and moose of the game ----
+	// Saddle, bridle and bags are the ones of the game here. This adds everything else a companion can do. Whoever has one already only has to win its trust.
+	// They inherit the values of the wild ones, so "becomes" has to be empty here.
+	{ file: "game:entities/animal/mammal/hooved/horse-tamed.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "horse-{type}", family: "horse", taming: "easy", size: "large",
+		onlyBredByPlayers: true, mount: "game", becomes: "", grazes: true,
+		carry: 24,
+		foodHours: 36, waterHours: 24, portion: 10, maxYears: 28,
+		damage: 7, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { loyal: 3, cautious: 2, social: 3, brave: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/horse-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/horse-tamed.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/horse-tamed.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "horse-{type}-baby-male" }, { code: "horse-{type}-baby-female" }], requiresNearbyEntityCodes: ["horse-{type}-adult-male", "tamedhorse-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 2, spawnQuantityChance: 0.05, pregnancyDays: 40, multiplyCooldownDaysMin: 8, multiplyCooldownDaysMax: 22, portionsEatenForMultiply: 14, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/horse-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+	{ file: "game:entities/animal/mammal/camel-tamed.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "camel-{type}", family: "camel", taming: "easy", size: "large",
+		onlyBredByPlayers: true, mount: "game", becomes: "", grazes: true,
+		carry: 28,
+		foodHours: 60, waterHours: 120, portion: 10, maxYears: 40,
+		damage: 6, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { independent: 3, loyal: 2, cheeky: 2, social: 2 }
+	} },
+	{ file: "game:entities/animal/mammal/camel-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/camel-tamed.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/camel-tamed.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "camel-{type}-baby-male" }, { code: "camel-{type}-baby-female" }], requiresNearbyEntityCodes: ["camel-{type}-adult-male", "tamedcamel-{type}-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 2, spawnQuantityChance: 0.05, pregnancyDays: 40, multiplyCooldownDaysMin: 8, multiplyCooldownDaysMax: 22, portionsEatenForMultiply: 14, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/camel-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+	{ file: "game:entities/animal/mammal/hooved/elk-tamed.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-elk", family: "deer", taming: "easy", size: "large",
+		onlyBredByPlayers: true, mount: "game", becomes: "", grazes: true,
+		carry: 26,
+		foodHours: 36, waterHours: 36, portion: 10, maxYears: 20,
+		damage: 9, damageTier: 1, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/elk-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/elk-tamed.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/elk-tamed.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "deer-elk-baby-male" }, { code: "deer-elk-baby-female" }], requiresNearbyEntityCodes: ["deer-elk-adult-male", "tameddeer-elk-male-adult", "tameddeer-albinoelk-male-adult"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 2, spawnQuantityChance: 0.05, pregnancyDays: 26, multiplyCooldownDaysMin: 8, multiplyCooldownDaysMax: 22, portionsEatenForMultiply: 14, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/elk-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-tamed.json", op: "add", path: "/behaviorConfigs/trkscompanion", value: {
+		kind: "deer-moose", family: "deer", taming: "easy", size: "large",
+		onlyBredByPlayers: true, mount: "game", becomes: "", grazes: true,
+		carry: 28,
+		foodHours: 36, waterHours: 36, portion: 9, maxYears: 20,
+		damage: 10, damageTier: 2, attackAnimation: "Attack",
+		sleepAnimation: "Sleep", eatAnimation: "Eat",
+		perks: ["thickHide", "packCoordination", "fleetfoot", "guardiansVigil", "curiousPaws", "protectiveBond"],
+		temperaments: { cautious: 3, social: 3, loyal: 2, curious: 1 }
+	} },
+	{ file: "game:entities/animal/mammal/hooved/moose-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-tamed.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion" } },
+	{ file: "game:entities/animal/mammal/hooved/moose-tamed.json", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female*": true, "*": false }, spawnEntityCodes: [{ code: "deer-moose-baby-male" }, { code: "deer-moose-baby-female" }], requiresNearbyEntityCodes: ["deer-moose-adult-male", "tameddeer-moose-adult-male"], requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 2, spawnQuantityChance: 0.05, pregnancyDays: 30, multiplyCooldownDaysMin: 8, multiplyCooldownDaysMax: 22, portionsEatenForMultiply: 14, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/hooved/moose-tamed.json", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
+
+	// ---- Riding ----
+	// Our own saddle, for all large animals except the four above. "land" and "sea" are the gaits for the rider from slow to fast, the game's own ones and a few that are missing.
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/trkscompanionmount", value: { enabledByType: { "bear-black-*": true, "bear-brown-*": true, "bear-polar-*": true, "*": false }, land: ["walkback", "idle", "jog", "gallop"], sea: ["swimidle", "swimforth"] } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/walkback", value: { natural: false, backwards: true, movespeed: 0.008, yawMultiplier: 1.6, animation: "Walk", animationSpeed: 1, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jog", value: { natural: false, movespeed: 0.028, yawMultiplier: 1.2, fallbackGaitCode: "walk", animation: "Walk", animationSpeed: 2.2, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/bear-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jump", value: { natural: false, movespeed: 0.05, fallbackGaitCode: "walk", animation: "Run", animationSpeed: 1, weight: 50, easeOutSpeed: 40, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/trkscompanionmount", value: { enabledByType: { "cat-lion-*": true, "cat-tiger-*": true, "*": false }, land: ["walkback", "idle", "jog", "run"], sea: ["swimidle", "swimforth"] } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/walkback", value: { natural: false, backwards: true, movespeed: 0.008, yawMultiplier: 1.6, animation: "Walk", animationSpeed: 1, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jog", value: { natural: false, movespeed: 0.034, yawMultiplier: 1.2, fallbackGaitCode: "walk", animation: "Jog", animationSpeed: 3, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/cat-big-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jump", value: { natural: false, movespeed: 0.05, fallbackGaitCode: "walk", animation: "Run", animationSpeed: 1, weight: 50, easeOutSpeed: 40, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/behaviorConfigs/trkscompanionmount", value: { enabledByType: { "deer-caribou-*": true, "*": false }, land: ["walkback", "idle", "trot", "gallop"], sea: ["swimidle", "swimforth"] } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/hooved/deer-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jump", value: { natural: false, movespeed: 0.05, fallbackGaitCode: "walk", animation: "Jump", animationSpeed: 1, weight: 50, easeOutSpeed: 40, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/behaviorConfigs/trkscompanionmount", value: { enabledByType: { "goat-muskox-*": true, "goat-takingold-*": true, "*": false }, land: ["walkback", "idle", "jog", "run"], sea: ["swimidle", "swimforth"] } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/server/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanionmount" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/walkback", value: { natural: false, backwards: true, movespeed: 0.008, yawMultiplier: 1.6, animation: "Walk", animationSpeed: 1, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jog", value: { natural: false, movespeed: 0.034, yawMultiplier: 1.2, fallbackGaitCode: "walk", animation: "Trot", animationSpeed: 1.6, suppressDefaultAnimation: true, blendMode: "Average" } },
+	{ file: "game:entities/animal/mammal/hooved/goat-adult.json", op: "add", path: "/behaviorConfigs/gait/gaits/jump", value: { natural: false, movespeed: 0.05, fallbackGaitCode: "walk", animation: "Jump", animationSpeed: 1, weight: 50, easeOutSpeed: 40, blendMode: "Average" } }
+]

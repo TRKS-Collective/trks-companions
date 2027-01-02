@@ -3,13 +3,13 @@
   "modid": "trkscompanions",
   "name": "TRKS Companions",
   "authors": ["TRKS-Collective"],
-  "description": "One sentence about the mod.",
+  "description": "Tame wolves, raccoons, bears, big cats, deer, horses and many other animals as companions. They follow you, guard your home, work for you, and large ones carry you.",
   "website": "https://github.com/TRKS-Collective/trks-companions",
   "version": "0.1.0",
   "side": "Universal",
-  "requiredOnClient": false,
   "dependencies": {
     "game": "1.23.0-pre.5",
-    "trkscore": "0.1.0"
+    "survival": "",
+    "trkscore": "0.2.0"
   }
 }

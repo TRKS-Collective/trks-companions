@@ -1,0 +1,27 @@
+{
+	ingredient: { type: "item", code: "game:clay-*", name: "color", allowedVariants: ["blue", "fire", "red"] },
+	pattern: [[
+		"######",
+		"######",
+		"######",
+		"######",
+		"######",
+		"######"
+	], [
+		"######",
+		"#____#",
+		"#____#",
+		"#____#",
+		"#____#",
+		"######"
+	], [
+		"######",
+		"#____#",
+		"#____#",
+		"#____#",
+		"#____#",
+		"######"
+	]],
+	name: "Companion bowl",
+	output: { type: "block", code: "trkscompanions:rawbowl-{color}" }
+}

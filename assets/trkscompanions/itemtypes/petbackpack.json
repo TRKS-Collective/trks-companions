@@ -1,0 +1,15 @@
+{
+	// Carries a small or medium companion on the back of its owner. Everything it does is in Companions/CompanionWear.cs.
+	code: "petbackpack",
+	class: "TrksPetBackpack",
+	shape: { base: "trkscompanions:item/petbackpack" },
+	// The model on the back of the player comes from the class, because the animal looks out of it.
+	attributes: { attachableToEntity: { categoryCode: "backpack" }, wearableAttachment: true },
+	storageFlags: "General, Backpack",
+	creativeinventory: { "general": ["*"], "items": ["*"], "trks": ["*"] },
+	maxstacksize: 1,
+	materialDensity: 400,
+	guiTransform: { rotation: { x: -20, y: -50, z: 0 }, origin: { x: 0.5, y: 0.27, z: 0.5 }, scale: 1.75 },
+	tpHandTransform: { translation: { x: -0.61, y: -0.5, z: -0.6 }, scale: 0.7 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3.5 }
+}
