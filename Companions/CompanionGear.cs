@@ -6,16 +6,18 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 
 namespace TrksCompanions;
 
-/// <summary>What an animal wears and carries: a collar, a bag, and what is inside of the bag. Exists on both sides, so the window and the model can show it.</summary>
+/// <summary>What an animal wears and carries: a collar, a saddle, a bag, and what is inside of the bag. Exists on both sides, so the window and the model can show it.</summary>
 public class CompanionGear
 {
     /// <summary>Its own part of the attributes of the animal. So it goes along into a trap or a pet backpack, and the model is only built anew when something changed here.</summary>
     public const string TreeName = "trkscompaniongear";
 
-    public const int CollarSlot = 0, BagSlot = 1, FirstBagPlace = 2, MaxBagPlaces = 6;
+    /// <summary>The places in the inventory. They are saved with the animal, so new ones only come at the end.</summary>
+    public const int CollarSlot = 0, BagSlot = 1, FirstBagPlace = 2, MaxBagPlaces = 12, SaddleSlot = FirstBagPlace + MaxBagPlaces;
 
     /// <summary>How far the owner can reach into it.</summary>
     public const double Reach = 6;
@@ -24,13 +26,14 @@ public class CompanionGear
     private readonly InventoryGeneric inventory;
     private bool isLoading;
 
-    public CompanionGear(Entity entity, AnimalSize size)
+    public CompanionGear(Entity entity, Species species)
     {
         this.entity = entity;
-        inventory = new InventoryGeneric(FirstBagPlace + MaxBagPlaces, TreeName, entity.EntityId.ToString(), entity.Api, (slot, own) => slot switch
+        inventory = new InventoryGeneric(SaddleSlot + 1, TreeName, entity.EntityId.ToString(), entity.Api, (slot, own) => slot switch
         {
-            CollarSlot => new GearSlot(own, GearPlace.Collar, size, () => true),
-            BagSlot => new GearSlot(own, GearPlace.Bag, size, () => IsBagEmpty),
+            CollarSlot => new GearSlot(own, GearPlace.Collar, species, () => true),
+            BagSlot => new GearSlot(own, GearPlace.Bag, species, () => IsBagEmpty),
+            SaddleSlot => new GearSlot(own, GearPlace.Saddle, species, () => !CompanionMount.IsRidden(entity)),
             _ => new BagPlaceSlot(own, () => slot - FirstBagPlace < BagPlaces)
         });
         inventory.SlotModified += _ => Save();
@@ -43,12 +46,21 @@ public class CompanionGear
 
     public ItemStack? Bag => inventory[BagSlot].Itemstack;
 
+    public ItemStack? Saddle => inventory[SaddleSlot].Itemstack;
+
+    /// <summary>Everything that players see on the animal.</summary>
+    public IEnumerable<ItemStack> Worn => new[] { Collar, Saddle, Bag }.Where(stack => stack != null)!;
+
+    private IEnumerable<ItemSlot> BagSlots => inventory.Skip(FirstBagPlace).Take(MaxBagPlaces);
+
+    public static int SlotOf(GearPlace place) => place switch { GearPlace.Collar => CollarSlot, GearPlace.Saddle => SaddleSlot, _ => BagSlot };
+
     /// <summary>How many things fit into the bag it wears.</summary>
     public int BagPlaces => Bag == null ? 0 : System.Math.Clamp(GearInfo.Of(Bag).Places, 0, MaxBagPlaces);
 
-    public bool IsBagEmpty => inventory.Skip(FirstBagPlace).All(slot => slot.Empty);
+    public bool IsBagEmpty => BagSlots.All(slot => slot.Empty);
 
-    public IEnumerable<ItemStack> BagContent => inventory.Skip(FirstBagPlace).Where(slot => !slot.Empty).Select(slot => slot.Itemstack!);
+    public IEnumerable<ItemStack> BagContent => BagSlots.Where(slot => !slot.Empty).Select(slot => slot.Itemstack!);
 
     // ---- Saving ----
 
@@ -138,7 +150,8 @@ public enum GearPlace
 {
     None,
     Collar,
-    Bag
+    Bag,
+    Saddle
 }
 
 /// <summary>What an item is for an animal. Stands under "trksGear" in the attributes of the item.</summary>
@@ -155,8 +168,8 @@ public readonly record struct GearInfo(GearPlace Place, int Places, AnimalSize M
     public static T ParseOr<T>(string? word, T otherwise) where T : struct, System.Enum => System.Enum.TryParse<T>(word, ignoreCase: true, out var value) ? value : otherwise;
 }
 
-/// <summary>Takes one collar or one bag.</summary>
-internal sealed class GearSlot(InventoryBase inventory, GearPlace place, AnimalSize size, System.Func<bool> canTake) : ItemSlot(inventory)
+/// <summary>Takes one collar, one bag or one saddle.</summary>
+internal sealed class GearSlot(InventoryBase inventory, GearPlace place, Species species, System.Func<bool> canTake) : ItemSlot(inventory)
 {
     public override int MaxSlotStackSize => 1;
 
@@ -169,7 +182,7 @@ internal sealed class GearSlot(InventoryBase inventory, GearPlace place, AnimalS
     private bool Fits(ItemSlot source)
     {
         var info = GearInfo.Of(source.Itemstack);
-        return info.Place == place && size >= info.MinSize;
+        return info.Place == place && species.CanWear(info);
     }
 }
 

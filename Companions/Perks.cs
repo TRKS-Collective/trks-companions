@@ -23,7 +23,12 @@ public enum PerkId
 
     // Wolf, for trails.
     ScentRecognition = 10,
-    BloodTracker = 11
+    BloodTracker = 11,
+
+    // For large animals, cats and fast runners.
+    ThickHide = 12,
+    Ambush = 13,
+    Fleetfoot = 14
 }
 
 /// <summary>What an animal has to be able to do for a perk. Which kind has which perks stands in the patch.</summary>
@@ -39,6 +44,9 @@ public sealed record Perk(PerkId Id, Trait? Trait = null, int Needed = 0)
         new(PerkId.ScentRecognition, TrksCompanions.Trait.Sense, 40),
         new(PerkId.BloodTracker, TrksCompanions.Trait.Sense, 60),
         new(PerkId.ProtectiveBond, TrksCompanions.Trait.Trust, 80),
+        new(PerkId.ThickHide, TrksCompanions.Trait.Strength, 40),
+        new(PerkId.Ambush, TrksCompanions.Trait.Agility, 40),
+        new(PerkId.Fleetfoot, TrksCompanions.Trait.Endurance, 40),
         new(PerkId.NaturalForager),
         new(PerkId.SelfPreservation),
         new(PerkId.CuriousPaws, TrksCompanions.Trait.Sense, 20),

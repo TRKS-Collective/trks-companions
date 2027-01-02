@@ -390,6 +390,20 @@ public class CompanionSenses
     /// <summary>For itself, not on claims.</summary>
     public Find? WormsToEat(int radius) => animal.Pos.Dimension != 0 ? null : WormGround(radius, place => world.Claims.Get(place.AsBlockPos) is not { Length: > 0 });
 
+    public static bool IsGrass(Block block) => block.Variant["tallgrass"] is { } height && height != "eaten" && block.Variant["cover"] == "free";
+
+    /// <summary>The nearest tall grass that it may eat, not on claims of others.</summary>
+    public BlockPos? GrassToEat(int radius, System.Func<BlockPos, bool> isAllowed)
+    {
+        var here = animal.Pos.AsBlockPos;
+        var found = new List<BlockPos>();
+        world.BlockAccessor.WalkBlocks(here.AddCopy(-radius, -3, -radius), here.AddCopy(radius, 3, radius), (block, x, y, z) =>
+        {
+            if (IsGrass(block)) found.Add(new BlockPos(x, y, z, here.dimension));
+        }, centerOrder: false);
+        return found.OrderBy(place => place.DistanceTo(here)).Take(8).FirstOrDefault(isAllowed);
+    }
+
     private ItemStack? DigWorms(BlockPos ground, int most)
     {
         if (world.Api.ModLoader.GetModSystem<ModSystemWormGrunting>() is not { } worms || worms.GetEarthWormAmount(ground) is var there && there < 1) return null;

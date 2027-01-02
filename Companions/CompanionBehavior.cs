@@ -15,7 +15,7 @@ using Vintagestory.GameContent;
 namespace TrksCompanions;
 
 /// <summary>
-/// Turns an animal of the game into one that can be tamed. The game attaches it to every wolf and raccoon, see
+/// Turns an animal of the game into one that can be tamed. The game attaches it to every animal that is listed in
 /// assets/trkscompanions/patches/companions.json. On the client it only shows texts, everything else happens on the server.
 /// </summary>
 public class CompanionBehavior : EntityBehavior
@@ -48,7 +48,7 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>How much of the food bar a small animal fills.</summary>
     private const float PreyFills = 70;
 
-    private const float WormFills = 8;
+    private const float WormFills = 8, GrassFills = 14;
 
     /// <summary>A wild animal forgets that much of its trust when a player hits it.</summary>
     private const float LostByHitting = 25;
@@ -111,13 +111,14 @@ public class CompanionBehavior : EntityBehavior
     {
         base.Initialize(properties, attributes);
         Species = new Species(entity.Api, attributes, properties.Attributes);
-        Gear = new CompanionGear(entity, Species.Size);
+        Gear = new CompanionGear(entity, Species);
         if (!IsServer) entity.WatchedAttributes.RegisterModifiedListener(CompanionGear.TreeName, OnGearChanged);
     }
 
     public override void AfterInitialized(bool onFirstSpawn)
     {
         base.AfterInitialized(onFirstSpawn);
+        if (Species.Mount == MountKind.Game && entity.GetBehavior<EntityBehaviorRideable>() is { } mount) mount.CanSit += MaySit;
         if (!IsServer || entity is not EntityAgent animal) return;
         Module = entity.Api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.Companions;
         if (Module == null) return;
@@ -160,6 +161,9 @@ public class CompanionBehavior : EntityBehavior
         GiveTemperament();
         CheckPerks(isQuiet: true);
         Module.Add(this);
+
+        // It just grew up. The world has to know it first.
+        if (Species.Becomes != null) entity.World.RegisterCallback(_ => { if (entity.Alive && Data.IsTame) Become(); }, 500);
     }
 
     private void AddTask(IAiTask task)
@@ -191,15 +195,89 @@ public class CompanionBehavior : EntityBehavior
         if (Data.IsTame) Module?.OnGrownUp(this);
     }
 
+    /// <summary>
+    /// The game has its own tame horses, camels, elks and moose, which already know saddles, bridles and bags. So a wild one turns into
+    /// one of those when it is tamed. It keeps its name, its owner and everything it learned.
+    /// </summary>
+    public void Become()
+    {
+        if (Module == null || Species.IsYoung || Species.Becomes is not { } code || entity.World.GetEntityType(code) is not { } type) return;
+        var tamed = entity.World.ClassRegistry.CreateEntity(type);
+        tamed.Pos.SetFrom(entity.Pos);
+        tamed.WatchedAttributes = entity.WatchedAttributes.Clone();
+        tamed.LogicalId = entity.LogicalId;
+
+        // Nobody has to break in an animal that trusts its rider.
+        tamed.WatchedAttributes.SetInt("remainingSaddleBreaksRequired", 0);
+        tamed.WatchedAttributes.SetDouble("training", 1);
+        Leash?.Untie();
+        grewUp = true;
+        Module.Forget(this);
+        entity.Die(EnumDespawnReason.Expire);
+        entity.World.SpawnEntity(tamed);
+    }
+
+    // ---- Riding ----
+
+    public bool IsRidden => CompanionMount.IsRidden(entity);
+
+    /// <summary>
+    /// For the animals that the game lets players ride. Food, water and gear in the hand are meant for the animal and not for the saddle,
+    /// and a tame one without a saddle gets petted. Nobody rides a companion of somebody else.
+    /// </summary>
+    private bool MaySit(EntityAgent byEntity, out string? errorMessage)
+    {
+        errorMessage = null;
+        if (byEntity is not EntityPlayer { Player: { } player } person) return true;
+        var hand = person.RightHandItemSlot;
+        if (Species.Eats(hand?.Itemstack)) return false;
+        if (!Data.IsTame) return true;
+        if (Data.OwnerUid != player.PlayerUID) errorMessage = "trkscompanions-notyours";
+        if (errorMessage != null || Data.IsBadlyHurt || Data.IsWaitingAsleep || Data.Carried != null || CompanionLeash.IsOn(entity)) return false;
+        return hand is { Empty: true } && entity.GetBehavior<EntityBehaviorRideableAccessories>()?.Inventory?.Any(slot => slot.Itemstack?.ItemAttributes?["isSaddle"].AsBool() == true) == true;
+    }
+
+    /// <summary>It only listens to its rider now.</summary>
+    public void OnMounted()
+    {
+        if (Module == null) return;
+        Work.Stop();
+        Mind.Forget();
+        StopWalking();
+    }
+
+    /// <summary>Who waits or stands guard does it where the ride ended.</summary>
+    public void OnUnmounted()
+    {
+        if (Module == null || !Data.IsTame || !entity.Alive) return;
+        if (Data.Order is not (CompanionOrder.Follow or CompanionOrder.Home)) Data.Post = entity.Pos.AsBlockPos;
+        Mind.OnOrder();
+    }
+
+    /// <summary>Some animals are faster than others of their kind. Works on both sides, because the program of the rider moves the animal.</summary>
+    private void UpdateSpeed()
+    {
+        double wanted = Data.IsTame && Has(PerkId.Fleetfoot) ? Fleetness : 1;
+        if (wanted == speed || entity.GetBehavior<EntityBehaviorGait>() is not { } behavior) return;
+        foreach (var gait in behavior.Gaits.Values) gait.MoveSpeed *= (float)(wanted / speed);
+        speed = wanted;
+    }
+
+    private const double Fleetness = 1.15;
+    private double speed = 1;
+
     // ---- Every second ----
 
     public override void OnGameTick(float dt)
     {
-        if (Module == null || !entity.Alive || !IsServer) return;
+        if (!entity.Alive || (Module == null && IsServer)) return;
         if ((secondsToLook -= dt) <= 0)
         {
             secondsToLook = 1;
+            UpdateSpeed();
+            if (Module == null) return;
             if (Data.IsTame) WaitForOwner();
+            ShowPackRole();
             Mind.LookAround();
             StopForbiddenTasks();
             Leash.Check();
@@ -207,7 +285,7 @@ public class CompanionBehavior : EntityBehavior
             if (Data.IsTame || Data.Taming > 0 || Data.WasBornWithPeople || IsStray) KeepInWorld();
             if (arriveHomeMs > 0 && entity.World.ElapsedMilliseconds > arriveHomeMs) ArriveHome();
         }
-        if ((secondsToNeeds -= dt) <= 0)
+        if (Module != null && (secondsToNeeds -= dt) <= 0)
         {
             secondsToNeeds = NeedsEverySeconds;
             if (!Data.IsTame || !Module.IsOn) return;
@@ -269,7 +347,7 @@ public class CompanionBehavior : EntityBehavior
         bool isAsleep = walk?.IsAsleep == true;
         var rest = IsInBed ? RestInBed : Rest.OnGround;
         if (isAsleep) Data[Trait.Energy] += (float)(hours * rest.Energy);
-        else Data[Trait.Energy] -= (float)(needs * EnergyPerHour * (Work.IsActive ? 1.5 : Data.Order == CompanionOrder.Stay ? 0.5 : 1) * Stamina * Character.Tires);
+        else Data[Trait.Energy] -= (float)(needs * EnergyPerHour * (Work.IsActive || IsRidden ? 1.5 : Data.Order == CompanionOrder.Stay ? 0.5 : 1) * Stamina * Character.Tires);
 
         if (wasAlone)
         {
@@ -291,6 +369,7 @@ public class CompanionBehavior : EntityBehavior
         // Running keeps it fit. The distance counts since the last time, which is some seconds.
         double distance = lastPlace?.DistanceTo(entity.Pos.XYZ) ?? 0;
         lastPlace = entity.Pos.XYZ;
+        if (IsRidden && distance > 6) Learn(Trait.Trust, 0.4 * together);
         if (!wasAlone && !isAsleep) Boredom.Update(needs, isOnTheMove: !IsJumping && distance > 6);
         if (!wasAlone && !IsJumping && distance is > 6 and < 60)
         {
@@ -470,6 +549,19 @@ public class CompanionBehavior : EntityBehavior
     public IEnumerable<CompanionBehavior> Mates(double radius)
         => Module!.Of(Data.OwnerUid).Where(other => other != this && !other.Data.IsBadlyHurt && other.entity.Pos.DistanceTo(entity.Pos) <= radius);
 
+    /// <summary>The pack it lives in, if there are enough companions near it.</summary>
+    public Pack? Pack => Module?.Packs.Of(this);
+
+    /// <summary>For the players: 1 leads the pack, 2 is on watch, 0 nothing of both.</summary>
+    private const string PackRoleAttribute = "trksPackRole";
+
+    private void ShowPackRole()
+    {
+        var pack = Pack;
+        int role = pack == null ? 0 : pack.Leader == this ? 1 : pack.Guard == this ? 2 : 0;
+        if (entity.WatchedAttributes.GetInt(PackRoleAttribute) != role) entity.WatchedAttributes.SetInt(PackRoleAttribute, role);
+    }
+
     public void Visit(CompanionBehavior mate)
     {
         Boredom.Enjoys(5);
@@ -478,10 +570,13 @@ public class CompanionBehavior : EntityBehavior
         mate.Learn(Trait.Social, 0.5);
     }
 
+    /// <summary>Gaits that animals of the game have for a single leap or an attack.</summary>
+    private static readonly string[] TricksOnly = ["jump", "stot", "charge", "stalk"];
+
     /// <summary>The fastest or a comfortable way to walk on land that its model has. Tired animals do not run.</summary>
     public GaitMeta? GaitFor(bool fast)
     {
-        var gaits = entity.GetBehavior<EntityBehaviorGait>()?.Gaits.Values.Where(gait => gait.Environment == EnumHabitat.Land && gait.HasForwardMotion && gait.Natural).OrderBy(gait => gait.MoveSpeed).ToList();
+        var gaits = entity.GetBehavior<EntityBehaviorGait>()?.Gaits.Values.Where(gait => gait.Environment == EnumHabitat.Land && gait.HasForwardMotion && gait.Natural && !TricksOnly.Contains(gait.Code)).OrderBy(gait => gait.MoveSpeed).ToList();
         if (gaits is not { Count: > 0 }) return null;
         return !fast ? gaits[0] : Data.IsTame && Data[Trait.Energy] < 15 ? gaits[gaits.Count / 2] : gaits[^1];
     }
@@ -625,11 +720,30 @@ public class CompanionBehavior : EntityBehavior
         PlayEat(eaten);
     }
 
+    /// <summary>Plant eaters find this everywhere. Like mown grass it grows back.</summary>
+    public void Graze(BlockPos grass)
+    {
+        var block = entity.World.BlockAccessor.GetBlock(grass);
+        if (!CompanionSenses.IsGrass(block) || entity.World.GetBlock(block.CodeWithVariant("tallgrass", "eaten")) is not { } eaten) return;
+        var crumbs = new ItemStack(block);
+        entity.World.BlockAccessor.SetBlock(eaten.Id, grass);
+        Data[Trait.Food] += GrassFills;
+        Data.Digesting += GrassFills;
+        PlayEat(crumbs);
+    }
+
     /// <summary>It ate what it hunted for itself. Nothing of it is left for players then.</summary>
     public void EatPrey(Entity prey)
     {
         Data[Trait.Food] += PreyFills;
         Data.Digesting += PreyFills;
+
+        // A pack shares what it killed.
+        foreach (var mate in Pack?.Members.Where(mate => mate != this && mate.Species.Family == Species.Family && mate.entity.Pos.DistanceTo(entity.Pos) < 12).ToList() ?? [])
+        {
+            mate.Data[Trait.Food] += PreyFills / 2;
+            mate.Data.Digesting += PreyFills / 2;
+        }
         if (prey.GetBehavior<EntityBehaviorDeadDecay>() is { } decay) decay.DecayNow();
         else prey.Die(EnumDespawnReason.Removed);
     }
@@ -702,11 +816,21 @@ public class CompanionBehavior : EntityBehavior
 
         Mind.HurtBy(attacker);
         if (attacker != null && entity.World.Rand.NextDouble() < DodgeChance) return 0;
-        damage *= 1 - Data[Trait.Instinct] * 0.003f;
+        damage *= (1 - Data[Trait.Instinct] * 0.003f) * (Has(PerkId.ThickHide) ? 0.8f : 1);
         if (Has(PerkId.ProtectiveBond) && Mind.ProtectsOwner) damage *= 0.8f;
         if (Module.Config.CanDie || health == null || health.Health > damage) return damage;
         BecomeBadlyHurt();
         return 0;
+    }
+
+    private long ambushedId;
+
+    /// <summary>With the perk Ambush the first bite at its prey is the strongest.</summary>
+    public float BiteDamageAt(Entity victim)
+    {
+        bool isSurprise = Has(PerkId.Ambush) && Mind.IsHunting && ambushedId != victim.EntityId;
+        ambushedId = victim.EntityId;
+        return BiteDamage * (isSurprise ? 2 : 1);
     }
 
     public void OnBite(Entity victim)
@@ -827,6 +951,7 @@ public class CompanionBehavior : EntityBehavior
         if (mode != EnumInteractMode.Interact || !entity.Alive || byEntity is not EntityPlayer { Player: { } player } person) return;
         bool isFood = Species.Eats(slot.Itemstack), isOwner = Data.IsTame && Data.OwnerUid == player.PlayerUID;
         if (!isFood && !Data.IsTame) return;
+        if (CompanionMount.IsForRiding(this, person, slot)) return; // That is up to CompanionMount, which comes next.
 
         // So the player does not start to eat it instead.
         handled = EnumHandling.PreventSubsequent;
@@ -870,8 +995,10 @@ public class CompanionBehavior : EntityBehavior
         var foods = ObjectCacheUtil.GetOrCreate(entity.Api, "trkscompanions-food-" + Species.Kind, () => AllItems(world).Where(Species.Eats).ToArray());
         if (!Data.IsTame) return [Help("tame", foods)];
         if (Data.OwnerUid != player.PlayerUID) return [Help("feed", foods), Help("pet")];
-        var gear = ObjectCacheUtil.GetOrCreate(entity.Api, "trkscompanions-gear-" + Species.Size, () => AllItems(world).Where(stack => GearInfo.Of(stack) is { Place: not GearPlace.None } info && Species.Size >= info.MinSize).ToArray());
-        return [Help("feed", foods), Help(Data.Carried != null ? "take" : CompanionLeash.IsOn(entity) ? "untie" : "pet"), Help("gear", hotkey: "shift"), Help("puton", gear)];
+        var gear = ObjectCacheUtil.GetOrCreate(entity.Api, $"trkscompanions-gear-{Species.Size}-{Species.Mount}", () => AllItems(world).Where(stack => GearInfo.Of(stack) is { Place: not GearPlace.None } info && Species.CanWear(info)).ToArray());
+        bool isForRiding = Species.Mount == MountKind.Own && Gear.Saddle != null && Data.Carried == null && !CompanionLeash.IsOn(entity);
+        WorldInteraction[] click = isForRiding ? [Help("ride"), Help("pet", hotkey: "ctrl")] : [Help(Data.Carried != null ? "take" : CompanionLeash.IsOn(entity) ? "untie" : "pet")];
+        return [Help("feed", foods), .. click, Help("gear", hotkey: "shift"), Help("puton", gear)];
     }
 
     private static IEnumerable<ItemStack> AllItems(IClientWorldAccessor world)
@@ -926,13 +1053,13 @@ public class CompanionBehavior : EntityBehavior
         entity.MarkShapeModified();
     }
 
-    /// <summary>Draws the collar and the bag onto the animal.</summary>
+    /// <summary>Draws the collar, the saddle and the bag onto the animal.</summary>
     public override void OnTesselation(ref Shape shape, string pathForLogging, ref bool shapeIsCloned, ref string[]? willDeleteElements)
     {
         if (entity.Api is not ICoreClientAPI client) return;
-        foreach (var stack in new[] { Gear.Collar, Gear.Bag })
+        foreach (var stack in Gear.Worn)
         {
-            if (stack == null || IAttachableToEntity.FromCollectible(stack.Collectible) is not { } gear || gear.GetAttachedShape(stack, entity, Species.Model) == null) continue;
+            if (IAttachableToEntity.FromCollectible(stack.Collectible) is not { } gear) continue;
             if (!shapeIsCloned)
             {
                 shape = shape.Clone();
@@ -968,6 +1095,7 @@ public class CompanionBehavior : EntityBehavior
         if (Data.IsTame)
         {
             text.AppendLine(CompanionClient.Text("companion-info-owner", Data.OwnerName));
+            if (entity.WatchedAttributes.GetInt(PackRoleAttribute) is > 0 and var role) text.AppendLine(CompanionClient.Text(role == 1 ? "companion-info-leads" : "companion-info-watches"));
             if (Data.Carried is { } carried) text.AppendLine(CompanionClient.Text("companion-info-carries", carried.StackSize, carried.GetName()));
             if (Data[Trait.Activity] < Boredom.BoredBelow) text.AppendLine(CompanionClient.Text("companion-info-bored"));
             if (Data.IsWaitingAsleep) text.AppendLine(CompanionClient.Text("companion-info-asleep", Data.OwnerName));

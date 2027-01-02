@@ -150,8 +150,8 @@ public class CompanionWalk : AiTaskBase
         return x * x + z * z + Math.Max(0, y * y - (y > 0 ? 1 : 0.5)) <= goal!.Reach * goal.Reach;
     }
 
-    /// <summary>While the way is still being searched there is nothing to continue.</summary>
-    public override bool CanContinueExecute() => pathTraverser.Ready;
+    /// <summary>While the way is still being searched there is nothing to continue. But an animal that still waits for its turn has to ask again.</summary>
+    public override bool CanContinueExecute() => waitsForTurn || pathTraverser.Ready;
 
     public override void FinishExecute(bool cancelled)
     {
@@ -276,7 +276,7 @@ public class CompanionBite : AiTaskMeleeAttack
 
     protected override void attackTarget()
     {
-        damage = companion.BiteDamage;
+        damage = companion.BiteDamageAt(targetEntity!);
         base.attackTarget();
         companion.OnBite(targetEntity!);
     }

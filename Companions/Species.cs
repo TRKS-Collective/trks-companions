@@ -7,6 +7,18 @@ using Vintagestory.GameContent;
 
 namespace TrksCompanions;
 
+/// <summary>Whether players can ride it.</summary>
+public enum MountKind
+{
+    None,
+
+    /// <summary>With our saddle, see CompanionMount.</summary>
+    Own,
+
+    /// <summary>The game lets players ride it, with its own saddles and bags.</summary>
+    Game
+}
+
 /// <summary>
 /// What is special about one kind of animal. The values stand in assets/trkscompanions/patches/companions.json and config/hunting.json, so a new animal needs
 /// only a new entry there and no code.
@@ -24,6 +36,20 @@ public class Species
 
     /// <summary>The name in our texts, such as "wolf".</summary>
     public string Kind { get; }
+
+    /// <summary>Kinds that hunt and eat alike, such as "bear". The same as the kind if nothing else is said.</summary>
+    public string Family { get; }
+
+    public MountKind Mount { get; }
+
+    /// <summary>The tame animal of the game it turns into when it is tamed or grows up. Null if it stays what it is.</summary>
+    public AssetLocation? Becomes { get; }
+
+    /// <summary>Our patch lets it have young ones. In nature there are enough of them, so this only counts for animals that know people.</summary>
+    public bool OnlyBredByPlayers { get; }
+
+    /// <summary>It can live on grass alone.</summary>
+    public bool Grazes { get; }
 
     public bool IsYoung { get; }
 
@@ -92,7 +118,12 @@ public class Species
     public Species(ICoreAPI api, JsonObject config, JsonObject? animal)
     {
         Kind = config["kind"].AsString("wolf")!;
+        Family = config["family"].AsString(Kind)!;
         IsYoung = config["young"].AsBool();
+        Mount = GearInfo.ParseOr(config["mount"].AsString(""), MountKind.None);
+        Becomes = config["becomes"].AsString() is { Length: > 0 } tamed ? new AssetLocation(tamed) : null;
+        OnlyBredByPlayers = config["onlyBredByPlayers"].AsBool();
+        Grazes = config["grazes"].AsBool();
         Taming = GearInfo.ParseOr(config["taming"].AsString(""), TamingLevel.Demanding);
         (Meals, HoursBetweenMeals) = TamingLevels.Of(Taming, IsYoung);
         Perks = Perk.Named(config["perks"].AsArray<string>([])!);
@@ -110,7 +141,7 @@ public class Species
         PetAnimation = config["petAnimation"].AsString("sit")!;
         Carry = Math.Max(1, config["carry"].AsInt(4));
         Size = GearInfo.ParseOr(config["size"].AsString(""), AnimalSize.Small);
-        var hunting = HuntingOf(api, Kind);
+        var hunting = HuntingOf(api, Family);
         Prey = hunting["prey"].AsArray<string>([])!;
         OrderedPrey = hunting["orderedPrey"].AsArray<string>([])!;
         Scent = hunting["scent"].AsInt();
@@ -119,16 +150,16 @@ public class Species
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();
     }
 
-    /// <summary>The same for the whole kind, old or young. Kinds that are not in the file do not hunt.</summary>
-    private static JsonObject HuntingOf(ICoreAPI api, string kind)
-        => ObjectCacheUtil.GetOrCreate(api, "trkscompanions-hunting", () => new JsonObject(api.Assets.TryGet("trkscompanions:config/hunting.json")?.ToObject<Newtonsoft.Json.Linq.JObject>() ?? new()))[kind];
+    /// <summary>The same for the whole family, old or young. Who is not in the file does not hunt.</summary>
+    private static JsonObject HuntingOf(ICoreAPI api, string family)
+        => ObjectCacheUtil.GetOrCreate(api, "trkscompanions-hunting", () => new JsonObject(api.Assets.TryGet("trkscompanions:config/hunting.json")?.ToObject<Newtonsoft.Json.Linq.JObject>() ?? new()))[family];
 
     public Temperament RollTemperament(Random random) => Character.Roll(temperaments, random);
 
     public bool Eats(ItemStack? stack)
     {
         if (stack == null) return false;
-        if (stack.Collectible.Attributes?[PetFoodAttribute].AsArray<string>() is { } kinds) return kinds.Contains(Kind);
+        if (stack.Collectible.Attributes?[PetFoodAttribute].AsArray<string>() is { } families) return families.Contains(Family);
         return diet.Matches(stack) || alsoEats.Matches(stack);
     }
 
@@ -144,6 +175,15 @@ public class Species
 
     /// <summary>Bears and everything else that large stays on its own feet.</summary>
     public bool FitsIntoBackpack => Size != AnimalSize.Large;
+
+    /// <summary>Saddle and bags of the animals that the game lets players ride are the ones of the game.</summary>
+    public bool CanWear(GearInfo gear) => Size >= gear.MinSize && gear.Place switch
+    {
+        GearPlace.Collar => true,
+        GearPlace.Bag => Mount != MountKind.Game,
+        GearPlace.Saddle => Mount == MountKind.Own,
+        _ => false
+    };
 
     /// <summary>The end of the names of the models for its gear, such as "wolf" or "wolf-young".</summary>
     public string Model => IsYoung ? Kind + "-young" : Kind;

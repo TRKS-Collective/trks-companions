@@ -1,21 +1,18 @@
 {
-	// How each kind of animal hunts and what it looks for, by the "kind" of its entry in patches/companions.json.
+	// How each kind of animal hunts and what it looks for, by the "family" of its entry in patches/companions.json.
 	// "prey": what it hunts on its own when it is hungry. "orderedPrey": what it hunts on order, "*" for every wild animal.
 	// "seeks": what it can look for besides food, animals, danger, resin and ore, which every companion finds: worms, hives, eggs, fish, carcasses.
 	// "scent": how far it notices animals and their trails with the best sense, in blocks. Without any sense it is half as far.
-	// The wolf has the perk Predator's Scent from birth, so for it all of this counts one and a half times.
-	// Only the kinds in patches/companions.json can be tamed. The others are prepared here, so a new one needs only its entry there.
+	// Wolves, hyenas and cats have the perk Predator's Scent from birth, so for them all of this counts one and a half times.
 
 	wolf: { scent: 76, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["carcasses"] },
 	raccoon: { scent: 70, orderedPrey: ["hare-*", "chicken-*"], seeks: ["worms", "hives", "eggs", "fish"] },
-
-	// ---- Not tamable yet ----
 	bear: { scent: 120, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["hives", "worms", "fish", "carcasses"] },
 	fox: { scent: 90, prey: ["hare-*", "chicken-*"], orderedPrey: ["hare-*", "chicken-*"], seeks: ["worms", "eggs", "carcasses"] },
-	hyena: { scent: 110, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["carcasses", "eggs"] },
-	cat: { scent: 60, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["fish"] },
+	hyena: { scent: 76, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["carcasses", "eggs"] },
+	cat: { scent: 50, prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["fish"] },
 	pig: { scent: 60, seeks: ["worms", "eggs"] },
 
 	// Plant eaters do not hunt.
-	deer: { scent: 60 }, moose: { scent: 60 }, horse: { scent: 60 }, goat: { scent: 60 }, sheep: { scent: 60 }, gazelle: { scent: 60 }, camel: { scent: 60 }
+	deer: { scent: 60 }, horse: { scent: 60 }, goat: { scent: 60 }, sheep: { scent: 60 }, gazelle: { scent: 60 }, camel: { scent: 60 }
 }

@@ -4,7 +4,7 @@
 
 <h1 align="center">TRKS Companions</h1>
 
-<p align="center">Tame wolves and raccoons. They follow you, guard your home,<br>search, dig, hunt and follow trails, and want to be fed, petted and looked after.</p>
+<p align="center">Tame wolves, bears, big cats, deer, horses and many other animals. They follow you, guard your home,<br>search, dig, hunt and follow trails, and want to be fed, petted and looked after.</p>
 
 <p align="center">
   <a href="https://github.com/TRKS-Collective/trks-companions/releases"><img src="https://img.shields.io/github/v/release/TRKS-Collective/trks-companions?include_prereleases&amp;label=Version&amp;color=f08c00&amp;style=for-the-badge&amp;labelColor=2b3040&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyBmaWxsPSJ3aGl0ZSIgdmlld0JveD0iMCAwIDI0IDI0IiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAuOTA0MiAyLjEwMDI1TDIwLjgwMzcgMy41MTQ0NkwyMi4yMTc5IDEzLjQxNEwxMy4wMjU1IDIyLjYwNjNDMTIuNjM1IDIyLjk5NjkgMTIuMDAxOSAyMi45OTY5IDExLjYxMTMgMjIuNjA2M0wxLjcxMTg0IDEyLjcwNjlDMS4zMjEzMSAxMi4zMTYzIDEuMzIxMzEgMTEuNjgzMiAxLjcxMTg0IDExLjI5MjZMMTAuOTA0MiAyLjEwMDI1Wk0xMS42MTEzIDQuMjIxNTdMMy44MzMxNiAxMS45OTk3TDEyLjMxODQgMjAuNDg1TDIwLjA5NjYgMTIuNzA2OUwxOS4wMzYgNS4yODIyM0wxMS42MTEzIDQuMjIxNTdaTTEzLjczMjcgMTAuNTg1NUMxMi45NTE2IDkuODA0NDggMTIuOTUxNiA4LjUzODE1IDEzLjczMjcgNy43NTcxQzE0LjUxMzcgNi45NzYwNiAxNS43OCA2Ljk3NjA2IDE2LjU2MTEgNy43NTcxQzE3LjM0MjEgOC41MzgxNSAxNy4zNDIxIDkuODA0NDggMTYuNTYxMSAxMC41ODU1QzE1Ljc4IDExLjM2NjYgMTQuNTEzNyAxMS4zNjY2IDEzLjczMjcgMTAuNTg1NVoiLz48L3N2Zz4%3D" alt="Version"></a>
@@ -35,7 +35,7 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
   <tr>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/health.svg" width="24" height="24" align="top" alt=""> Companions</h3>
-      <p>Tame wolves and raccoons, also their pups. You can have two at the same time.</p>
+      <p>Tame 50 kinds of animals, from the raccoon to the moose, also their young. You can ride the large ones. You can have two at the same time.</p>
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/ranks.svg" width="24" height="24" align="top" alt=""> Orders and work</h3>
@@ -49,7 +49,7 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Gear and blocks</h3>
-      <p>Bowls of many materials, a trough, sleeping places, pet food, live trap, collars, a bag and a pet backpack.</p>
+      <p>Bowls of many materials, a trough, sleeping places, pet food, live trap, collars, bags, a saddle and a pet backpack.</p>
     </td>
   </tr>
   <tr>
@@ -73,13 +73,28 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
 
 ## <img src="docs/icons/health.svg" width="24" height="24" align="top" alt=""> Companions
 
-Wolves and raccoons can become your companions, grown up or as pups. You can have two at the same time.
+All mammals of the game from the size of a raccoon up can become your companions, grown up or young. You can have two at the same time.
+
+| Animals | Size | Meals until they are tame | Riding |
+|---|---|---|---|
+| Raccoon, red fox, arctic fox, pudu, water deer, pampas deer | small | 6 (foxes 8) | no |
+| Wolf, striped and spotted hyena | medium | 10 | no |
+| Panda, sun bear | medium | 10, sun bear 14 | no |
+| Cheetah, leopard, snow leopard, jaguar, puma | medium | 14, cheetah 10 | no |
+| All other deer, goats, ibexes, wild sheep, gazelle, wild pigs | medium | 8 | no |
+| Caribou, muskox, golden takin | large | 14 | yes, with our saddle |
+| Black, brown and polar bear, lion, tiger | large | 18 | yes, with our saddle |
+| Horse, dromedary, elk, moose | large | 14 | yes, with the saddle of the game |
+
+Young ones need only half of it. Medium animals weigh more than 40 kg and can carry a small bag, large ones weigh more than 150 kg. Large animals carry more and hit harder, but they need much more food and are harder to tame. Hares, chickens and other small animals do not become companions.
+
+Horses, dromedaries, elks and moose turn into the tame animals of the game when you tame them. If you have such an animal already, you only have to win its trust, then it is your companion too.
 
 **Taming**
 
 1. Drop food on the ground near the animal and keep your distance. Once it has eaten, it leaves you alone for a few hours.
 2. Go there with food in your hand and give it with the right mouse button. The display above the animal shows how much it trusts you.
-3. Wait until it is hungry again and repeat. A raccoon pup needs about 3 meals, a wolf pup 5, a grown raccoon 6 and a grown wolf 10. Pet food counts one and a half times. The temperament makes a difference too, and it helps to sneak while you feed. Hitting the animal costs part of its trust.
+3. Wait until it is hungry again and repeat. The table above says how many meals it takes. Pet food counts one and a half times. The temperament makes a difference too, and it helps to sneak while you feed. Hitting the animal costs part of its trust. Be careful with bears, lions and other predators: they attack until they have eaten.
 
 A live trap makes it easier: put food in, wait, carry the animal home and tame it there.
 
@@ -106,11 +121,11 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Search | Searches the surroundings, leads you to what it found and waits there. You choose what for in the same wheel under "Looks for". |
 | Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. Or only what you chose under "Looks for". |
 | Dig | Digs in soft ground and sometimes finds something: bones, flint, clay, seeds and more. The ground stays as it is. |
-| Hunt | Hunts wild animals, hurt ones first and dangerous ones last. Wolves hunt everything, raccoons only hares and chickens. Bred animals, mounts and animals on claims are safe. It brings you prey up to 20 kg, heavier prey stays there. |
+| Hunt | Hunts wild animals, hurt ones first and dangerous ones last. Wolves, hyenas, bears and big cats hunt everything, raccoons and foxes only hares and chickens. Plant eaters and pigs do not hunt. Bred animals, mounts and animals on claims are safe. It brings you prey up to 20 kg, heavier prey stays there. |
 | Follow a trail | Picks up the trail of a wild animal and leads you there, also to a hurt one. Needs 20 % sense. |
 | Stop working | Goes back to its last order. |
 
-A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. It smells wild animals, their trails and dead animals much farther away: a wolf 57 to 114 blocks, a raccoon 35 to 70. That counts for hunting, following a trail, and when it searches for animals or danger on your order. It always takes what is near first. Now and then it also notices something on its own and tells you in the chat.
+A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4, a bear up to 32. A companion that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. It smells wild animals, their trails and dead animals much farther away: a wolf 57 to 114 blocks, a raccoon 35 to 70, a bear 60 to 115. That counts for hunting, following a trail, and when it searches for animals or danger on your order. It always takes what is near first. Now and then it also notices something on its own and tells you in the chat.
 
 **Looking for something.** In the wheel "Work" you choose under "Looks for" what your companion should find. Each kind can do something else:
 
@@ -118,6 +133,12 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 |---|---|---|---|---|
 | Wolf | Hares and chickens | all wild animals | dead animals | |
 | Raccoon | nothing | Hares and chickens | worms and grubs, wild beehives, eggs, fish | worms and grubs |
+| Fox | Hares and chickens | Hares and chickens | worms and grubs, eggs, dead animals | worms and grubs |
+| Hyena | Hares and chickens | all wild animals | dead animals, eggs | |
+| Bear | Hares and chickens | all wild animals | wild beehives, worms and grubs, fish, dead animals | worms and grubs |
+| Big cat | Hares and chickens | all wild animals | fish | |
+| Pig | nothing | nothing | worms and grubs, eggs | worms and grubs |
+| Plant eaters | nothing | nothing | | tall grass |
 
 Every companion finds food, animals, danger, resin and ore. What stands under "Looks for" it also brings you, when you choose "Gather" after that:
 
@@ -125,7 +146,7 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 - **Wild beehives:** it brings you honeycomb and gets stung a little. The hive stays and has honey again after 7 days. It leaves the skeps of players alone.
 - **Eggs:** only those that lie on the ground.
 - **Fish:** only near the shore, and not every try works. More agility helps.
-- **Dead animals:** a wolf smells them twice as far as everything else and brings you those up to 20 kg.
+- **Dead animals:** a wolf, fox, hyena or bear smells them twice as far as everything else and brings you those up to 20 kg.
 
 **Trails.** Wild animals leave a trail that only your companion can smell. It lasts about 4 hours of the game, 8 hours if the animal is hurt. Stay near your companion: it waits for you, and stops if you stay away too long. That way you also find an animal again that got away wounded. If there is no trail, go on a little or look for fresh dung.
 
@@ -133,10 +154,14 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 
 **With [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) from 0.8.0 on.** Ping the same place twice and your companion goes there. If something lies there, it fetches it. If you ping a wild animal, it attacks it.
 
-**Gear.** Click your animal with an empty hand while holding Shift. Its gear opens, with places for a collar and a bag. You can also put both on directly with the right mouse button.
+**Gear.** Click your animal with an empty hand while holding Shift. Its gear opens, with places for a collar, a bag and, on large animals, a saddle. You can also put them on directly with the right mouse button.
 
 - **Collar:** for every animal, in five colors. It obeys a little better and learns obedience faster.
-- **Small bag:** three places, for medium animals such as the grown wolf. Raccoons and pups are too small for it.
+- **Small bag:** three places, for medium animals such as a wolf, leopard or goat. Raccoons and young animals are too small for it.
+- **Large pack bags:** twelve places, for large animals such as a bear, lion or caribou. It can be worn together with the saddle.
+- **Saddle:** for large animals, see "Riding". Horses, dromedaries, elks and moose wear the saddle, bridle and bags of the game.
+
+**Riding.** Put a saddle on your large companion and click it with the right mouse button and an empty hand. You steer it like a horse: forward, back, turn to the sides, faster with the sprint key and over obstacles with the jump key. Shift gets you off. Only you can ride it. It does not carry you when it is very tired or badly hurt. To pet an animal that wears a saddle, hold Ctrl.
 
 **Leash.** Take a rope in your hand and click your companion. It walks with you, and you can tie the rope to a fence. A right click with an empty hand takes the leash off.
 
@@ -148,6 +173,10 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 
 **What it needs.** Food, water and sleep. While you are away with `/afk` of TRKS Essentials (from 0.8.0 on), everything stays as it is. It eats and drinks from a bowl nearby, also drinks from buckets that stand around, and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own and eat them on the spot. The more it trusts you, the longer it stays calm in temporally unstable places.
 
+**Plant eaters.** Deer, goats, sheep, gazelles, horses and camels also eat tall grass when they are hungry. Out on a meadow they need no bowl. Pet food with hay and herb muesli are better for them.
+
+**Packs.** Three or more companions that are near each other live as a pack. For that an admin has to raise `MaxPerPlayer`, in your own world that is you. The strongest one that trusts you most leads, and they keep some distance from each other when they follow. At night they sleep next to the leader while one keeps watch and warns you. Predators of one family hunt together and share the prey, and the strong ones defend young and peaceful animals.
+
 **Coming along while roaming.** A companion with full trust comes after you once you are about 20 blocks away, with little trust only after about 40, and below 20 % trust not at all. Loyal animals come sooner, independent ones later, and the perks "Protective Bond" and "Faithful Collector" help too. The better its sense, the farther it notices where you go: 60 to 100 blocks.
 
 **Boredom.** A companion with nothing to do gets bored after about a day (game time), playful and curious animals sooner, independent ones later. Then it races around, digs pointless holes or snatches a piece of what you drop and puts it down a few steps away. It also listens less. Nothing gets damaged. Work, fetching sticks, petting, a second companion and walks together help. Guards do not play pranks. The companions window shows how busy it is.
@@ -158,7 +187,7 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 
 **Snatching food.** A hungry raccoon sometimes takes a piece of food that lies open on a shelf or on the ground, at most every 8 hours of the game. It does that only near its sleeping place or near you. Chests and other closed containers are safe, and so are claims where you may not use anything. A full bowl, more trust and more obedience help against it.
 
-**Temperament.** Every animal has one of eight temperaments by nature. It never changes, and each one has a good and a difficult side. Some are more common among wolves or raccoons.
+**Temperament.** Every animal has one of eight temperaments by nature. It never changes, and each one has a good and a difficult side. Some are more common among certain kinds.
 
 | Temperament | What it means |
 |---|---|
@@ -172,6 +201,8 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 | Cheeky | Finds something more often when it digs. In return it ignores you more often and takes food from open shelves and from the ground even when it is hardly hungry. |
 
 **Perks.** These are special abilities of a kind. Some are there in every grown animal, the others it learns as soon as a skill is high enough. The companions window shows under "Character" what is still missing.
+
+The table shows those of the wolf and the raccoon. Other animals have their own choice of them.
 
 | Kind | Perk | From | What it does |
 |---|---|---|---|
@@ -187,18 +218,21 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 | Raccoon | Hidden Treasures | Sense 40 % | Sometimes digs up something special: silver, gold, gems, quartz and gears. |
 | Raccoon | Resource Memory | Sense 60 % | Remembers the last six places with food, resin, ore or bees for 30 days. When a search finds nothing new, it leads you back there. |
 | Raccoon | Faithful Collector | Trust 80 % | Gathers twice as long and brings you its finds even when you are up to 100 blocks away. |
+| Large animals, hyenas, bears and pigs | Thick Hide | Strength 40 % | Takes a fifth less damage. |
+| Big cats and foxes | Ambush | Agility 40 % | The first bite into each prey counts double. |
+| Cheetah and plant eaters | Fleetfoot | Endurance 40 % | Runs a seventh faster, also with you in the saddle. |
 
-**Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A wolf with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. Single dung rots after 3 days. On compost soil and piled up it lasts. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
+**Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A companion with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. Single dung rots after 3 days. On compost soil and piled up it lasts. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
-**Pens.** Put up a sleeping place and a trough and build a fence around them, or walls that are at least two blocks high. With a roof it becomes a stable. Look at the sleeping place to read whether the pen is ready, how many animals fit in and what is still missing. A gate has to be closed, and no block may stand inside next to the fence where an animal could climb out. A pen can have up to 576 spaces, that is 24 by 24. Each animal needs 8 of them. With the order "Go home" your companion stays inside, and it gets bored only half as fast there.
+**Pens.** Put up a sleeping place and a trough and build a fence around them, or walls that are at least two blocks high. With a roof it becomes a stable. Look at the sleeping place to read whether the pen is ready, how many animals fit in and what is still missing. A gate has to be closed, and no block may stand inside next to the fence where an animal could climb out. A pen can have up to 576 spaces, that is 24 by 24. Each animal needs 8 of them, a large one 16. With the order "Go home" your companion stays inside, and it gets bored only half as fast there.
 
 **Young ones.** In a finished pen a grown female and a male of the same kind can have young ones. Look at your companion to see whether it is a female.
 
-1. Both need room and have to be well fed. Every meal in the pen counts: a female wolf needs 8, a female raccoon 6.
+1. Both need room and have to be well fed. Every meal in the pen counts: a female wolf needs 8, a female raccoon 6, a lioness 12, a female bear 16.
 2. The first time it then takes up to 6 days until she is pregnant. You get a message.
-3. The pups are born after about 13 days, those of raccoons after about 11.
+3. The pups are born after about 13 days, those of raccoons after about 11, bears after 24, deer after 26 and horses after 40.
 
-The young ones are not your companions by themselves. They do not run from you and do not attack you as long as you do not hit them, they eat from the trough and are easier to tame. After 14 days they are grown up. Siblings and their parents do not have young ones with each other.
+The young ones are not your companions by themselves. They do not run from you and do not attack you as long as you do not hit them, they eat from the trough and are easier to tame. Wolf pups are grown up after 14 days. Bears have cubs too, which only exist with this mod. Siblings and their parents do not have young ones with each other.
 
 **Young animals without parents.** Sometimes your companion notices a young animal without parents and tells you where it is. Bring it food, then you can take it in. It does not run from you for three days and is easier to tame than others. About every 12 days one turns up near you, where its kind lives.
 
@@ -221,11 +255,15 @@ The young ones are not your companions by themselves. They do not run from you a
 | Sleeping place | 12 dry grass, 6 planks | Click it with the right mouse button to give it to your companion. |
 | Collar | 1 leather, 2 flax twine | For every animal. The leather gives the color: plain, black, blue, red or green. |
 | Small bag | 4 leather, 2 flax twine | Three places for medium animals such as the wolf. |
+| Large pack bags | 12 leather, 2 flax twine, 1 linen | Twelve places for large animals such as the bear. |
+| Saddle | 6 leather, 4 flax twine, 1 linen, 2 nails and strips | For riding large animals. |
 | Pet backpack | 5 leather, 4 flax twine, 4 dry grass | Carries a small or medium animal. |
-| Pet food with meat | 1 raw meat, 2 grain | For wolves and raccoons. |
-| Pet food with fruit | 2 fruits, 2 grain | For raccoons. |
-| Power food | 1 raw meat, 1 vegetable, 1 grain | For wolves and raccoons, makes them stronger. |
-| Complete food | 1 raw meat, 1 vegetable, 1 fruit, 1 grain | For wolves and raccoons, the best there is. |
+| Pet food with meat | 1 raw meat, 2 grain | For predators, raccoons and pigs. |
+| Pet food with fruit | 2 fruits, 2 grain | For raccoons, foxes, bears and pigs. |
+| Power food | 1 raw meat, 1 vegetable, 1 grain | For predators, raccoons and pigs, makes them stronger. |
+| Complete food | 1 raw meat, 1 vegetable, 1 fruit, 1 grain | For predators, raccoons and pigs, the best there is. |
+| Pet food with hay | 2 dry grass, 2 grain | For plant eaters and pigs. |
+| Herb muesli | 2 dry grass, 1 vegetable, 1 fruit, 1 grain | For plant eaters and pigs, the best there is. |
 | Live trap | 16 sticks, 12 planks, 2 ropes | Catches animals without hurting them, put food in as bait. To carry your companion, click it with the trap in your hand. You need an empty place for a backpack. |
 
 ## <img src="docs/icons/server.svg" width="24" height="24" align="top" alt=""> Commands
@@ -247,7 +285,7 @@ All of them also work as `/trks-companions {word}`, for example `/trks-companion
 | Command | Who | What it does |
 |---|---|---|
 | `/op-trks companions` | Admins | Lists the settings. With `{setting} {value}` behind it, it changes one. |
-| `/op-trks companions tame` | Admins | Makes the wolf or raccoon you look at your companion at once, for trying it out. |
+| `/op-trks companions tame` | Admins | Makes the animal you look at your companion at once, for trying it out. |
 | `/op-trks companions teach {0-100}` | Admins | Sets all skills of the companion you look at to this value, for trying things out. |
 | `/op-trks companions activity {0-100}` | Admins | Sets the activity of the companion you look at. At 0 it is bored at once, for trying things out. |
 | `/op-trks companions temperament {temperament}` | Admins | Gives it another temperament, for trying things out. |
@@ -268,7 +306,7 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `Enabled` | `true` | Players can tame wolves and raccoons. Off: tame animals stay peaceful and wait. |
+| `Enabled` | `true` | Players can tame animals. Off: tame animals stay peaceful and wait. |
 | `MaxPerPlayer` | `2` | How many companions a player can have, 0 to 20. On our test server, 20 companions that follow at the same time ran smoothly, and so did 200 that roam. With many players, keep it at 2. |
 | `TamingSpeed` | `1` | How fast animals become tame, 2 is twice as fast. |
 | `NeedsSpeed` | `1` | How fast companions get hungry, thirsty and tired, 0 switches it off. |
@@ -283,6 +321,7 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `Boredom` | `true` | Companions with nothing to do get bored, play pranks and listen less. |
 | `RoamAlong` | `true` | Companions that roam freely come nearer when their owner walks away. |
 | `WaitAtTraders` | `true` | Companions that follow wait outside while their owner is at a trader. |
+| `PackLife` | `true` | Three or more companions near each other live as a pack. |
 | `Breeding` | `true` | Companions in a finished pen can have young ones. |
 | `StrayDays` | `12` | About every so many game days a young animal without parents turns up near a companion, 0 switches it off. |
 | `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |

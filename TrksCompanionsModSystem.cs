@@ -39,6 +39,7 @@ public class TrksCompanionsModSystem : ModSystem
     public override void Start(ICoreAPI api)
     {
         api.RegisterEntityBehaviorClass(CompanionBehavior.Code, typeof(CompanionBehavior));
+        api.RegisterEntityBehaviorClass(CompanionMount.Code, typeof(CompanionMount));
         api.RegisterBlockClass("TrksBowl", typeof(BlockBowl));
         api.RegisterBlockEntityClass("TrksBowl", typeof(BlockEntityBowl));
         api.RegisterBlockEntityClass("TrksTrough", typeof(BlockEntityCompanionTrough));
@@ -49,6 +50,7 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterBlockBehaviorClass(LiveTrapBehavior.Code, typeof(LiveTrapBehavior));
         api.RegisterItemClass("TrksPetBackpack", typeof(ItemPetBackpack));
         api.RegisterItemClass("TrksCarcass", typeof(ItemCarcass));
+        api.RegisterItemClass("TrksCompanionGear", typeof(ItemCompanionGear));
         api.RegisterCollectibleBehaviorClass(ThrowStickBehavior.Code, typeof(ThrowStickBehavior));
         LeashPatch.Start(Mod.Logger);
         if (api.Side != EnumAppSide.Server) return;

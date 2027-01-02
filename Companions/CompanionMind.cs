@@ -85,7 +85,7 @@ public class CompanionMind
     /// <summary>The most important thing first. Null if there is nothing to do, then the game plays its own small animations such as sitting and sniffing.</summary>
     public Goal? NextGoal()
     {
-        if (!Module.IsOn) return null;
+        if (!Module.IsOn || companion.IsRidden) return null;
         if (!Data.IsTame) return LureGoal();
         if (Data.IsBadlyHurt || Data.IsWaitingAsleep || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
         if (FleeGoal() is { } flees) return flees;
@@ -144,16 +144,17 @@ public class CompanionMind
     {
         if (!IsFollowing || Owner is not { } owner) return null;
         double distance = animal.Pos.DistanceTo(owner.Pos);
-        if (distance <= companion.Character.FollowDistance + (IsOwnerResting(owner) ? 3 : 0) || distance > CatchUpTo) return null;
+        double near = companion.Character.FollowDistance + PackSpacing;
+        if (distance <= near + (IsOwnerResting(owner) ? 3 : 0) || distance > CatchUpTo) return null;
         if (distance > CatchUpFrom)
         {
             companion.JumpTo(owner.Pos.XYZ);
             return null;
         }
         if (IsBlocked(ToOwner)) return GoAsNearAsPossible();
-        return new Goal(() => IsFollowing && owner.Alive ? owner.Pos.XYZ : null, companion.Character.FollowDistance * 0.625)
+        return new Goal(() => IsFollowing && owner.Alive ? owner.Pos.XYZ : null, near * 0.625)
         {
-            Fast = distance > 7,
+            Fast = distance > 7 + PackSpacing,
             Failed = () =>
             {
                 if (animal.Pos.DistanceTo(owner.Pos) > 12 && owner.OnGround) companion.JumpTo(owner.Pos.XYZ);
@@ -161,6 +162,9 @@ public class CompanionMind
             }
         };
     }
+
+    /// <summary>In a pack the leader walks next to the owner and the others behind it, so they do not all push through the same door.</summary>
+    private double PackSpacing => companion.Pack is { } pack ? Math.Min(pack.PlaceOf(companion) * 0.8, 5) : 0;
 
     /// <summary>Brings its owner what it has in its mouth.</summary>
     public Goal? DeliverGoal()
@@ -322,9 +326,10 @@ public class CompanionMind
         };
     }
 
-    /// <summary>A hungry raccoon digs for worms by itself if there is nothing else.</summary>
+    /// <summary>Plant eaters graze, and a hungry raccoon digs for worms by itself if there is nothing else.</summary>
     private Goal? ForageGoal()
     {
+        if (companion.Species.Grazes && Data.Order != CompanionOrder.Guard && GrazeGoal() is { } grazes) return grazes;
         if (!Module.Config.HuntAlone || companion.Species.IsYoung || Data[Trait.Food] > 50 || Data.Order == CompanionOrder.Guard || !companion.Species.Seeks.Contains(FindKind.Worms)) return null;
         if (companion.Senses.WormsToEat(ForageRadius) is not { } worms) return null;
         return new Goal(() => worms.Place, 1.5)
@@ -340,7 +345,24 @@ public class CompanionMind
         };
     }
 
-    private const int ForageRadius = 12;
+    private const int ForageRadius = 12, GrazeRadius = 8;
+
+    private Goal? GrazeGoal()
+    {
+        if (companion.Senses.GrassToEat(GrazeRadius, grass => MayUse(grass) && IsInReach(Middle(grass)!)) is not { } grass) return null;
+        return new Goal(() => Middle(grass), 1.3 + companion.entity.CollisionBox.XSize / 2)
+        {
+            Animation = companion.Species.EatAnimation,
+            Seconds = 3,
+            StopIf = OwnerLeaves,
+            Done = () =>
+            {
+                companion.Graze(grass);
+                Wait("food", 3); // The next tuft is not far.
+            },
+            Failed = () => Wait("food", 60)
+        };
+    }
 
     /// <summary>Sleeps when it is tired, at night also earlier. Guards only sleep when they cannot go on.</summary>
     private Goal? SleepGoal()
@@ -348,10 +370,12 @@ public class CompanionMind
         float hour = world.Calendar.HourOfDay / world.Calendar.HoursPerDay * 24;
         bool isNight = hour is < 5 or > 21;
         float tiredBelow = Data.Order == CompanionOrder.Guard || IsFollowing ? 10 : isNight ? 85 : 25;
+        var pack = companion.Pack;
+        if (pack?.Guard == companion && !IsFollowing) tiredBelow = Math.Min(tiredBelow, 25); // It keeps watch while the others sleep.
         if (Data[Trait.Energy] >= tiredBelow || !MayLookAfterItself) return null;
 
         Vec3d here = animal.Pos.XYZ;
-        Vec3d place = companion.BedPlace is { } bed && bed.DistanceTo(here) < BedRadius && !IsFollowing && IsTimeFor("bed") && IsInReach(bed) ? bed : here;
+        Vec3d place = companion.BedPlace is { } bed && bed.DistanceTo(here) < BedRadius && !IsFollowing && IsTimeFor("bed") && IsInReach(bed) ? bed : IsTimeFor("bed") && pack != null && BesideLeader(pack) is { } beside ? beside : here;
         return new Goal(() => place, 1)
         {
             Animation = companion.Species.SleepAnimation,
@@ -360,6 +384,15 @@ public class CompanionMind
             StopIf = OwnerLeaves,
             Failed = () => Wait("bed", 120)
         };
+    }
+
+    /// <summary>Without a bed a pack sleeps close together. Each one has its own side.</summary>
+    private Vec3d? BesideLeader(Pack pack)
+    {
+        if (pack.Leader == companion || companion.Leash.Middle != null || pack.Leader.entity is not { } leader || leader.Pos.DistanceTo(animal.Pos) is < 4 or > 20) return null;
+        double angle = pack.PlaceOf(companion) * 2.4, distance = 1.5 + animal.CollisionBox.XSize;
+        var place = leader.Pos.XYZ.Add(Math.Cos(angle) * distance, 0, Math.Sin(angle) * distance);
+        return IsFreeGround(place.AsBlockPos) ? place : null;
     }
 
     /// <summary>Animals are never quite still: they walk around a little, and companions visit each other.</summary>
@@ -659,7 +692,7 @@ public class CompanionMind
     /// <summary>Once per second.</summary>
     public void LookAround()
     {
-        if (!Module.IsOn || !Data.IsTame || Data.IsBadlyHurt || Data.IsWaitingAsleep)
+        if (!Module.IsOn || !Data.IsTame || Data.IsBadlyHurt || Data.IsWaitingAsleep || companion.IsRidden)
         {
             Target = null;
             waitingAt = null;
@@ -675,6 +708,7 @@ public class CompanionMind
         if (NearestThreat() is { } threat)
         {
             Module.WarnAbout(companion, threat);
+            threatMs = world.ElapsedMilliseconds;
             if (isStrongEnough && IsInReach(threat.Pos.XYZ))
             {
                 Target = threat;
@@ -696,27 +730,30 @@ public class CompanionMind
     /// <summary>It fights something that is after its owner right now.</summary>
     public bool ProtectsOwner => Target != null && !isHunting && Owner is { } owner && IsAfter(Target, owner);
 
-    /// <summary>With the perk PackCoordination it joins another companion of its owner that hunts on order.</summary>
+    /// <summary>With the perk PackCoordination it joins another companion of its owner that hunts on order. In a pack all predators of one family do.</summary>
     private bool HuntAlong()
     {
-        if (!companion.Has(PerkId.PackCoordination) || Data.Order is CompanionOrder.Guard or CompanionOrder.Stay) return false;
-        if (companion.Mates(24).FirstOrDefault(mate => mate.Work is { Kind: WorkKind.Hunt, Prey.Alive: true }) is not { } hunter) return false;
+        if (Data.Order is CompanionOrder.Guard or CompanionOrder.Stay) return false;
+        var pack = companion.Has(PerkId.PackCoordination) ? null : companion.Species.CanHunt ? companion.Pack : null;
+        if (pack == null && !companion.Has(PerkId.PackCoordination)) return false;
+        if (companion.Mates(24).Where(mate => pack == null || mate.Species.Family == companion.Species.Family).FirstOrDefault(mate => mate.Work is { Kind: WorkKind.Hunt, Prey.Alive: true }) is not { } hunter) return false;
         HuntDown(hunter.Work.Prey!);
         return true;
     }
 
-    /// <summary>With the perk GuardiansVigil it tells its owner about dangerous animals before they attack.</summary>
+    /// <summary>With the perk GuardiansVigil it tells its owner about dangerous animals before they attack. In a pack the one on watch does that too.</summary>
     private void KeepWatch()
     {
-        if (!companion.Has(PerkId.GuardiansVigil) || world.ElapsedMilliseconds < nextWatchMs || Owner is not { } owner || owner.Pos.DistanceTo(animal.Pos) > 30) return;
+        if ((!companion.Has(PerkId.GuardiansVigil) && companion.Pack?.Guard != companion) || world.ElapsedMilliseconds < nextWatchMs || Owner is not { } owner || owner.Pos.DistanceTo(animal.Pos) > 30) return;
         nextWatchMs = world.ElapsedMilliseconds + 5000;
         const float radius = 28;
         if (world.GetNearestEntity(animal.Pos.XYZ, radius, 10, other => other is EntityAgent { Alive: true } && IsHostileKind(other) && other.GetBehavior<CompanionBehavior>()?.Data.IsTame != true) is { } danger) Module.WarnEarly(companion, danger);
     }
 
-    /// <summary>With the perk SelfPreservation it runs to its owner when it gets hurt badly, or away.</summary>
+    /// <summary>With the perk SelfPreservation it runs to its owner when it gets hurt badly, or away. In a pack, young and harmless animals run to the strongest one.</summary>
     private Goal? FleeGoal()
     {
+        if (HideGoal() is { } hides) return hides;
         if (!companion.Has(PerkId.SelfPreservation) || attacker is not { Alive: true } enemy || world.ElapsedMilliseconds - attackedMs > FleeMs || companion.HealthShare > GivesUpBelow || companion.Leash.Middle != null) return null;
         bool runsToOwner = Owner is { } owner && owner.Pos.DistanceTo(animal.Pos) is > 3 and < CatchUpFrom;
         Vec3d away = animal.Pos.XYZ.SubCopy(enemy.Pos.XYZ);
@@ -724,6 +761,16 @@ public class CompanionMind
         var place = animal.Pos.XYZ.Add(away.Normalize() * 10);
         return new Goal(() => runsToOwner ? Owner?.Pos.XYZ : place, 2) { Fast = true };
     }
+
+    private Goal? HideGoal()
+    {
+        if (companion.Species.Damage > 0 || companion.Leash.Middle != null || companion.Pack is not { } pack || threatMs == 0 || world.ElapsedMilliseconds - threatMs > FleeMs) return null;
+        if (pack.Members.Where(mate => mate.Species.Damage > 0).MaxBy(mate => mate.BiteDamage) is not { } strongest || strongest.entity.Pos.DistanceTo(animal.Pos) is < 3 or > CatchUpFrom) return null;
+        return new Goal(() => strongest.entity.Alive ? strongest.entity.Pos.XYZ : null, 2) { Fast = true };
+    }
+
+    // When it last noticed a danger.
+    private long threatMs;
 
     public void HurtBy(Entity? other)
     {
@@ -767,6 +814,7 @@ public class CompanionMind
         if (other == attacker && world.ElapsedMilliseconds - attackedMs < 15000) return true;
         if (Owner is { } owner && (IsAfter(other, owner) || (IsFollowing && Module.IsFightOf(Data.OwnerUid, other)))) return true;
         if (companion.Has(PerkId.PackCoordination) && companion.Mates(24).Any(mate => mate.Mind is { Target: { } target, IsHunting: false } && target == other)) return true;
+        if (companion.Pack is { } pack && pack.Members.Exists(mate => mate != companion && (mate.Species.IsYoung || mate.Species.Damage <= 0) && IsAfter(other, mate.entity))) return true; // It protects the weak ones.
         return IsAfter(other, animal) || (Data.Order == CompanionOrder.Guard && IsHostileKind(other));
     }
 

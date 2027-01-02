@@ -65,6 +65,7 @@ public sealed class CompanionModule : IDisposable
         Dung = new AnimalDung(api, config);
         Trails = new Trails(api);
         Strays = new Strays(api, this);
+        Packs = new Packs(api, this);
     }
 
     public CompanionsConfig Config { get; }
@@ -74,6 +75,8 @@ public sealed class CompanionModule : IDisposable
     public Trails Trails { get; }
 
     public Strays Strays { get; }
+
+    public Packs Packs { get; }
 
     private readonly PingOrders pings = new();
 
@@ -148,6 +151,9 @@ public sealed class CompanionModule : IDisposable
     }
 
     public bool WasReleased(string id) => store.TakeReleased(id);
+
+    /// <summary>It gets another body with the same id right after this.</summary>
+    public void Forget(CompanionBehavior companion) => loaded.Remove(companion.Data.Id);
 
     /// <summary>Its adult body follows right after this with the same id.</summary>
     public void OnGrownUp(CompanionBehavior companion)
@@ -226,6 +232,13 @@ public sealed class CompanionModule : IDisposable
             return;
         }
 
+        // Horses and others can belong to somebody without being a companion.
+        if (companion.entity.WatchedAttributes.GetTreeAttribute("ownedby")?.GetString("uid") is { } ownerUid && ownerUid != player.PlayerUID)
+        {
+            Refuse(player, "companion-owned-other");
+            return;
+        }
+
         // Whoever begins gets two days in the game until somebody else may go on.
         bool isTamedByOther = data.Taming > 0 && data.OwnerUid != player.PlayerUID;
         if (isTamedByOther && Now - data.LastFed < 48)
@@ -300,6 +313,7 @@ public sealed class CompanionModule : IDisposable
         Tell(data, "companion-notice-tamed", data.Name);
         if (player.ConnectionState == EnumClientState.Playing) player.SendMessage(GlobalConstants.GeneralChatGroup, player.Translate("companion-notice-temperament", data.Name, player.Translate("companion-temperament-" + data.Temperament.ToString().ToLowerInvariant()), player.Translate($"companion-temperament-{data.Temperament.ToString().ToLowerInvariant()}-hint")), EnumChatType.Notification);
         companion.ShowAround(CompanionBehavior.HeartPacket);
+        companion.Become();
     }
 
     private readonly Dictionary<string, long> nextPetMs = new();
@@ -387,12 +401,13 @@ public sealed class CompanionModule : IDisposable
             return;
         }
         var info = GearInfo.Of(hand.Itemstack);
-        if (companion.Species.Size < info.MinSize)
+        if (!companion.Species.CanWear(info))
         {
-            Refuse(player, companion.Species.IsYoung ? "companion-gear-young" : "companion-gear-small", data.Name);
+            var species = companion.Species;
+            Refuse(player, species.Mount == MountKind.Game ? "companion-gear-game" : species.IsYoung ? "companion-gear-young" : info.Place == GearPlace.Saddle ? "companion-gear-notrideable" : "companion-gear-small", data.Name);
             return;
         }
-        var slot = companion.Gear.Inventory[info.Place == GearPlace.Collar ? CompanionGear.CollarSlot : CompanionGear.BagSlot];
+        var slot = companion.Gear.Inventory[CompanionGear.SlotOf(info.Place)];
         if (!slot.Empty && !companion.Gear.IsBagEmpty && info.Place == GearPlace.Bag)
         {
             Refuse(player, "companion-gear-full", data.Name);
@@ -716,7 +731,7 @@ public sealed class CompanionModule : IDisposable
         if (companion.Data.IsBadlyHurt) return Say(false, "companion-hurt");
         if (companion.entity.Pos.DistanceTo(player.Entity.Pos) > HearingDistance || companion.entity.Pos.DistanceTo(place) > HearingDistance) return Say(false, "companion-toofar");
         if (companion.Data[Trait.Energy] < CompanionWork.EnergyNeeded) return Say(false, "companion-work-tired");
-        if (victim != null && companion.Species.Damage <= 0) return Say(false, "companion-work-young");
+        if (victim != null && companion.Species.Damage <= 0) return Say(false, companion.Species.IsYoung ? "companion-work-young" : "companion-work-peaceful");
         if (victim != null && !companion.Senses.MayHunt(victim)) return Say(false, "companion-ping-protected");
         if (companion.Leash.Middle != null) return Say(false, companion.Leash.IsTied ? "companion-leash-tied" : "companion-leash-held");
         if (!companion.Obeys()) return Say(false, "companion-disobeys");

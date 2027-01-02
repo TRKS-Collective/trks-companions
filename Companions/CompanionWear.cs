@@ -148,11 +148,21 @@ public class ItemPetBackpack : Item, IAttachableToEntity, IWearableShapeSupplier
 
         var client = api.World.GetEntityType(new AssetLocation(stack.Attributes.GetString("creaturecode", "")))?.Client;
         if (client?.Shape?.Base is not { } model || Vintagestory.API.Common.Shape.TryGet(api, model.Clone().WithPathPrefixOnce("shapes/").WithPathAppendixOnce(".json")) is not { } animal) return;
-        if (animal.GetElementByName("neck", StringComparison.OrdinalIgnoreCase) is not { From: { } from, To: { } to } neck || neck.Children?.FirstOrDefault(part => part.Name?.Equals("head", StringComparison.OrdinalIgnoreCase) == true) is not { } head) return;
+        if (animal.GetElementByName("neck", StringComparison.OrdinalIgnoreCase) is not { } neck) return;
+
+        // Many animals have a neck of two or three parts. Only the last one looks out of the pack, but the head keeps the slope of all of them.
+        static ShapeElement? ToHead(ShapeElement part) => part.Children?.FirstOrDefault(child => child.Name?.StartsWith("head", StringComparison.OrdinalIgnoreCase) == true);
+        double slope = neck.RotationZ;
+        while (ToHead(neck) == null && neck.Children?.FirstOrDefault(child => child.Name?.StartsWith("neck", StringComparison.OrdinalIgnoreCase) == true) is { } next)
+        {
+            neck = next;
+            slope += neck.RotationZ;
+        }
+        if (neck is not { From: { } from, To: { } to } || ToHead(neck) is not { } head) return;
 
         // The neck points up and backwards. A long one goes deeper into the pack. The head stays as level as it was.
         double length = to[0] - from[0], height = to[1] - from[1], width = to[2] - from[2], bottom = packRim - Math.Max(0.5, length * 0.75 - 2);
-        head.RotationZ += neck.RotationZ + leaning;
+        head.RotationZ += slope + leaning;
         neck.From = [packBack - length, bottom - height / 2, packMiddle - width / 2];
         neck.To = [packBack, bottom + height / 2, packMiddle + width / 2];
         neck.RotationOrigin = [packBack, bottom, packMiddle];

@@ -4,7 +4,7 @@
 
 <h1 align="center">TRKS Companions</h1>
 
-<p align="center">Zähme Wölfe und Waschbären. Sie folgen dir, bewachen dein Zuhause,<br>suchen, graben, jagen und folgen Fährten, und wollen gefüttert, gestreichelt und umsorgt werden.</p>
+<p align="center">Zähme Wölfe, Bären, Raubkatzen, Hirsche, Pferde und viele andere Tiere. Sie folgen dir, bewachen dein Zuhause,<br>suchen, graben, jagen und folgen Fährten, und wollen gefüttert, gestreichelt und umsorgt werden.</p>
 
 <p align="center">
   <a href="https://github.com/TRKS-Collective/trks-companions/releases"><img src="https://img.shields.io/github/v/release/TRKS-Collective/trks-companions?include_prereleases&amp;label=Version&amp;color=f08c00&amp;style=for-the-badge&amp;labelColor=2b3040&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyBmaWxsPSJ3aGl0ZSIgdmlld0JveD0iMCAwIDI0IDI0IiAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAuOTA0MiAyLjEwMDI1TDIwLjgwMzcgMy41MTQ0NkwyMi4yMTc5IDEzLjQxNEwxMy4wMjU1IDIyLjYwNjNDMTIuNjM1IDIyLjk5NjkgMTIuMDAxOSAyMi45OTY5IDExLjYxMTMgMjIuNjA2M0wxLjcxMTg0IDEyLjcwNjlDMS4zMjEzMSAxMi4zMTYzIDEuMzIxMzEgMTEuNjgzMiAxLjcxMTg0IDExLjI5MjZMMTAuOTA0MiAyLjEwMDI1Wk0xMS42MTEzIDQuMjIxNTdMMy44MzMxNiAxMS45OTk3TDEyLjMxODQgMjAuNDg1TDIwLjA5NjYgMTIuNzA2OUwxOS4wMzYgNS4yODIyM0wxMS42MTEzIDQuMjIxNTdaTTEzLjczMjcgMTAuNTg1NUMxMi45NTE2IDkuODA0NDggMTIuOTUxNiA4LjUzODE1IDEzLjczMjcgNy43NTcxQzE0LjUxMzcgNi45NzYwNiAxNS43OCA2Ljk3NjA2IDE2LjU2MTEgNy43NTcxQzE3LjM0MjEgOC41MzgxNSAxNy4zNDIxIDkuODA0NDggMTYuNTYxMSAxMC41ODU1QzE1Ljc4IDExLjM2NjYgMTQuNTEzNyAxMS4zNjY2IDEzLjczMjcgMTAuNTg1NVoiLz48L3N2Zz4%3D" alt="Version"></a>
@@ -35,7 +35,7 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
   <tr>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/health.svg" width="24" height="24" align="top" alt=""> Gefährten</h3>
-      <p>Zähme Wölfe und Waschbären, auch ihre Welpen. Du kannst zwei gleichzeitig haben.</p>
+      <p>Zähme 50 Tierarten, vom Waschbären bis zum Elch, auch ihre Jungen. Auf großen kannst du reiten. Du kannst zwei gleichzeitig haben.</p>
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/ranks.svg" width="24" height="24" align="top" alt=""> Befehle und Arbeit</h3>
@@ -49,7 +49,7 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Ausrüstung und Blöcke</h3>
-      <p>Näpfe aus vielen Materialien, Trog, Schlafplätze, Tierfutter, Lebendfalle, Halsbänder, Tragetasche und ein Tierrucksack.</p>
+      <p>Näpfe aus vielen Materialien, Trog, Schlafplätze, Tierfutter, Lebendfalle, Halsbänder, Taschen, Sattel und ein Tierrucksack.</p>
     </td>
   </tr>
   <tr>
@@ -73,13 +73,28 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
 
 ## <img src="docs/icons/health.svg" width="24" height="24" align="top" alt=""> Gefährten
 
-Wölfe und Waschbären können deine Gefährten werden, erwachsen oder als Welpen. Du kannst zwei gleichzeitig haben.
+Alle Säugetiere des Spiels ab der Größe eines Waschbären können deine Gefährten werden, erwachsen oder als Jungtiere. Du kannst zwei gleichzeitig haben.
+
+| Tiere | Größe | Mahlzeiten, bis sie zahm sind | Reiten |
+|---|---|---|---|
+| Waschbär, Fuchs, Polarfuchs, Pudu, Wasserreh, Pampashirsch | klein | 6 (Polarfuchs und Fuchs 8) | nein |
+| Wolf, Streifen- und Tüpfelhyäne | mittel | 10 | nein |
+| Panda, Sonnenbär | mittel | 10, Sonnenbär 14 | nein |
+| Gepard, Leopard, Schneeleopard, Jaguar, Puma | mittel | 14, Gepard 10 | nein |
+| Die übrigen Hirsche, Ziegen, Steinböcke, Wildschafe, Gazelle, Wildschweine | mittel | 8 | nein |
+| Rentier, Moschusochse, Goldtakin | groß | 14 | ja, mit unserem Sattel |
+| Schwarz-, Braun- und Eisbär, Löwe, Tiger | groß | 18 | ja, mit unserem Sattel |
+| Pferd, Dromedar, Wapiti, Elch | groß | 14 | ja, mit dem Sattel des Spiels |
+
+Jungtiere brauchen nur die Hälfte. Mittelgroße Tiere wiegen mehr als 40 kg und können eine kleine Tasche tragen, große mehr als 150 kg. Große Tiere tragen mehr und schlagen härter zu, brauchen aber viel mehr Futter und lassen sich schwerer zähmen. Hasen, Hühner und andere kleine Tiere werden keine Gefährten.
+
+Pferd, Dromedar, Wapiti und Elch werden beim Zähmen zu den zahmen Tieren des Spiels. Hast du schon ein solches Tier, musst du nur noch sein Vertrauen gewinnen, dann ist es auch dein Gefährte.
 
 **Zähmen**
 
 1. Lass in der Nähe des Tieres Futter fallen und halte Abstand. Hat es gefressen, lässt es dich einige Stunden in Ruhe.
 2. Geh mit Futter in der Hand hin und gib es ihm mit der rechten Maustaste. Die Anzeige über dem Tier zeigt, wie sehr es dir vertraut.
-3. Warte, bis es wieder hungrig ist, und wiederhole das. Ein Waschbärwelpe braucht etwa 3 Mahlzeiten, ein Wolfswelpe 5, ein erwachsener Waschbär 6 und ein erwachsener Wolf 10. Tierfutter zählt anderthalbfach. Auch das Temperament macht einen Unterschied, und es hilft, wenn du geduckt fütterst. Wer das Tier schlägt, verliert einen Teil seines Vertrauens.
+3. Warte, bis es wieder hungrig ist, und wiederhole das. Wie viele Mahlzeiten es braucht, steht in der Tabelle oben. Tierfutter zählt anderthalbfach. Auch das Temperament macht einen Unterschied, und es hilft, wenn du geduckt fütterst. Wer das Tier schlägt, verliert einen Teil seines Vertrauens. Vorsicht bei Bären, Löwen und anderen Raubtieren: Sie greifen an, bis sie gefressen haben.
 
 Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nach Hause tragen und dort zähmen.
 
@@ -106,11 +121,11 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Wonach, wählst du im selben Rad unter „Sucht nach“. |
 | Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. Oder gezielt das, was du unter „Sucht nach“ gewählt hast. |
 | Graben | Gräbt in weichem Boden und findet manchmal etwas: Knochen, Feuerstein, Ton, Samen und mehr. Der Boden bleibt, wie er ist. |
-| Jagen | Jagt wilde Tiere, verletzte zuerst und gefährliche zuletzt. Wölfe jagen alles, Waschbären nur Hasen und Hühner. Gezüchtete Tiere, Reittiere und Tiere auf Grundstücken sind sicher. Beute bis 20 kg bringt er dir, schwerere bleibt liegen. |
+| Jagen | Jagt wilde Tiere, verletzte zuerst und gefährliche zuletzt. Wölfe, Hyänen, Bären und Raubkatzen jagen alles, Waschbären und Füchse nur Hasen und Hühner. Pflanzenfresser und Schweine jagen nicht. Gezüchtete Tiere, Reittiere und Tiere auf Grundstücken sind sicher. Beute bis 20 kg bringt er dir, schwerere bleibt liegen. |
 | Fährte folgen | Nimmt die Spur eines wilden Tieres auf und führt dich hin, auch zu einem verletzten. Das geht ab 20 % Spürsinn. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 
-Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Wilde Tiere, ihre Fährten und tote Tiere wittert er viel weiter: ein Wolf 57 bis 114 Blöcke, ein Waschbär 35 bis 70. Das gilt beim Jagen, beim Folgen einer Fährte und wenn er auf deinen Befehl nach Tieren oder Gefahr sucht. Zuerst nimmt er immer, was in der Nähe ist. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
+Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4, ein Bär bis zu 32. Trägt er eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Wilde Tiere, ihre Fährten und tote Tiere wittert er viel weiter: ein Wolf 57 bis 114 Blöcke, ein Waschbär 35 bis 70, ein Bär 60 bis 115. Das gilt beim Jagen, beim Folgen einer Fährte und wenn er auf deinen Befehl nach Tieren oder Gefahr sucht. Zuerst nimmt er immer, was in der Nähe ist. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
 
 **Gezielt suchen.** Im Rad „Arbeiten“ stellst du unter „Sucht nach“ ein, was dein Gefährte finden soll. Jede Art kann etwas anderes:
 
@@ -118,6 +133,12 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 |---|---|---|---|---|
 | Wolf | Hasen und Hühner | alle wilden Tiere | tote Tiere | |
 | Waschbär | nichts | Hasen und Hühner | Würmer und Larven, wilde Bienenstöcke, Eier, Fische | Würmer und Larven |
+| Fuchs | Hasen und Hühner | Hasen und Hühner | Würmer und Larven, Eier, tote Tiere | Würmer und Larven |
+| Hyäne | Hasen und Hühner | alle wilden Tiere | tote Tiere, Eier | |
+| Bär | Hasen und Hühner | alle wilden Tiere | wilde Bienenstöcke, Würmer und Larven, Fische, tote Tiere | Würmer und Larven |
+| Raubkatze | Hasen und Hühner | alle wilden Tiere | Fische | |
+| Schwein | nichts | nichts | Würmer und Larven, Eier | Würmer und Larven |
+| Pflanzenfresser | nichts | nichts | | hohes Gras |
 
 Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter „Sucht gezielt“ bringt er dir auch, wenn du danach „Sammeln“ wählst:
 
@@ -125,7 +146,7 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 - **Wilde Bienenstöcke:** Er bringt dir Waben und wird dabei ein wenig gestochen. Der Stock bleibt stehen und hat nach 7 Tagen wieder Honig. Bienenkörbe von Spielern lässt er in Ruhe.
 - **Eier:** nur solche, die auf dem Boden liegen.
 - **Fische:** nur nah am Ufer, und nicht jeder Versuch klappt. Mit mehr Agilität klappt es öfter.
-- **Tote Tiere:** Ein Wolf riecht sie doppelt so weit wie alles andere und bringt dir die bis 20 kg.
+- **Tote Tiere:** Ein Wolf, ein Fuchs, eine Hyäne oder ein Bär riecht sie doppelt so weit wie alles andere und bringt dir die bis 20 kg.
 
 **Fährten.** Wilde Tiere hinterlassen eine Spur, die nur dein Gefährte riecht. Sie hält etwa 4 Stunden (Spielzeit), bei einem verletzten Tier 8 Stunden. Bleib in seiner Nähe, denn er wartet auf dich und hört auf, wenn du zu lange wegbleibst. So findest du auch ein Tier wieder, das dir angeschossen entkommen ist. Findet er keine Spur, geh ein Stück weiter oder zu frischem Dung.
 
@@ -133,10 +154,14 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 
 **Mit [TRKS Essentials](https://github.com/TRKS-Collective/trks-essentials) ab 0.8.0.** Ping dieselbe Stelle zweimal an, dann geht dein Gefährte dorthin. Liegt dort etwas, holt er es. Pingst du ein wildes Tier an, greift er es an.
 
-**Ausrüstung.** Klick dein Tier mit gedrückter Umschalttaste und leerer Hand an. Dann öffnet sich seine Ausrüstung mit Plätzen für Halsband und Tasche. Beides kannst du ihm auch direkt mit der rechten Maustaste anlegen.
+**Ausrüstung.** Klick dein Tier mit gedrückter Umschalttaste und leerer Hand an. Dann öffnet sich seine Ausrüstung mit Plätzen für Halsband, Tasche und bei großen Tieren auch Sattel. Alles kannst du ihm auch direkt mit der rechten Maustaste anlegen.
 
 - **Halsband:** für jedes Tier, in fünf Farben. Es hört damit ein wenig besser und lernt Gehorsam schneller.
-- **Kleine Tragetasche:** drei Plätze, für mittelgroße Tiere wie den erwachsenen Wolf. Waschbären und Welpen sind dafür zu klein.
+- **Kleine Tragetasche:** drei Plätze, für mittelgroße Tiere wie Wolf, Leopard oder Ziege. Waschbären und Jungtiere sind dafür zu klein.
+- **Große Packtaschen:** zwölf Plätze, für große Tiere wie Bär, Löwe oder Rentier. Sie geht auch zusammen mit dem Sattel.
+- **Sattel:** für große Tiere, siehe „Reiten“. Pferd, Dromedar, Wapiti und Elch tragen Sattel, Zaumzeug und Taschen des Spiels.
+
+**Reiten.** Leg deinem großen Gefährten einen Sattel an und klick ihn mit der rechten Maustaste und leerer Hand an. Du steuerst wie bei einem Pferd: vorwärts, rückwärts, seitlich lenken, mit der Sprint-Taste schneller und mit der Sprung-Taste über Hindernisse. Mit der Umschalttaste steigst du ab. Nur du kannst ihn reiten. Ist er sehr müde oder schwer verletzt, trägt er dich nicht. Zum Streicheln hältst du bei gesattelten Tieren Strg gedrückt.
 
 **Leine.** Nimm ein Seil in die Hand und klick deinen Gefährten an. Er geht mit dir mit, und du kannst das Seil an einen Zaun binden. Mit einem Rechtsklick und leerer Hand nimmst du die Leine wieder ab.
 
@@ -148,6 +173,10 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 
 **Was es braucht.** Futter, Wasser und Schlaf. Bist du mit `/afk` aus TRKS Essentials (ab 0.8.0) abwesend, bleibt alles, wie es ist. Es frisst und trinkt aus einem Napf in der Nähe, trinkt auch aus abgestellten Eimern und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere und fressen sie an Ort und Stelle. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
 
+**Pflanzenfresser.** Hirsche, Ziegen, Schafe, Gazellen, Pferde und Kamele fressen auch hohes Gras, wenn sie hungrig sind. Draußen auf der Wiese brauchen sie also keinen Napf. Nahrhafter sind Tierfutter mit Heu und Kräutermüsli.
+
+**Rudel.** Ab drei Gefährten, die nah beieinander sind, leben deine Tiere als Rudel. Dafür muss ein Admin `MaxPerPlayer` erhöhen, in deiner eigenen Welt du selbst. Das stärkste und vertrauteste Tier führt, und beim Folgen halten sie Abstand voneinander. Nachts schlafen sie beim Anführer, und eines hält Wache und warnt dich. Raubtiere derselben Familie jagen gemeinsam und teilen die Beute, und die Starken verteidigen Jungtiere und friedliche Tiere.
+
 **Nachkommen beim freien Bewegen.** Ein Gefährte mit vollem Vertrauen kommt dir schon nach etwa 20 Blöcken nach, mit wenig Vertrauen erst nach etwa 40, und unter 20 % Vertrauen gar nicht. Loyale Tiere kommen früher, unabhängige später, und auch „Beschützer“ und „Treuer Sammler“ helfen. Je besser sein Spürsinn, desto weiter merkt er, wohin du gehst: 60 bis 100 Blöcke.
 
 **Langeweile.** Ein Gefährte ohne Beschäftigung langweilt sich nach etwa einem Tag (Spielzeit), verspielte und neugierige Tiere früher, unabhängige später. Dann rennt er wild umher, gräbt sinnlose Löcher oder schnappt sich ein Stück von dem, was du fallen lässt, und legt es ein paar Schritte weiter ab. Er hört auch schlechter. Kaputt geht dabei nichts. Dagegen helfen Arbeit, Stöckchen holen, Streicheln, ein zweiter Gefährte und gemeinsame Wege. Wachen machen keinen Unsinn. Wie beschäftigt er ist, steht im Gefährtenfenster.
@@ -156,7 +185,7 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 
 **Essen stibitzen.** Ein hungriger Waschbär nimmt sich manchmal ein Stück Essen, das offen im Regal oder auf dem Boden liegt, höchstens alle 8 Stunden (Spielzeit). Das macht er nur in der Nähe seines Schlafplatzes oder bei dir. Truhen und andere geschlossene Behälter sind sicher, ebenso Grundstücke, auf denen du nichts benutzen darfst. Ein voller Napf, mehr Vertrauen und mehr Gehorsam helfen dagegen.
 
-**Temperament.** Jedes Tier hat von Natur aus eines von acht Temperamenten. Es ändert sich nie, und jedes hat eine gute und eine schwierige Seite. Manche sind bei Wölfen oder Waschbären häufiger.
+**Temperament.** Jedes Tier hat von Natur aus eines von acht Temperamenten. Es ändert sich nie, und jedes hat eine gute und eine schwierige Seite. Manche sind bei bestimmten Arten häufiger.
 
 | Temperament | Was es bedeutet |
 |---|---|
@@ -170,6 +199,8 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 | Frech | Findet beim Graben öfter etwas. Dafür überhört es dich öfter und nimmt sich Essen von offenen Regalen und vom Boden, auch wenn es kaum Hunger hat. |
 
 **Perks.** Das sind besondere Fähigkeiten einer Art. Manche hat jedes erwachsene Tier, die anderen lernt es, sobald eine Fähigkeit hoch genug ist. Im Gefährtenfenster unter „Charakter“ siehst du, was noch fehlt.
+
+Die Tabelle zeigt sie bei Wolf und Waschbär. Andere Tiere haben eine eigene Auswahl daraus.
 
 | Art | Perk | Ab | Was er bewirkt |
 |---|---|---|---|
@@ -185,20 +216,23 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 | Waschbär | Verborgene Schätze | Spürsinn 40 % | Gräbt manchmal Besonderes aus: Silber, Gold, Edelsteine, Quarz und Zahnräder. |
 | Waschbär | Gutes Gedächtnis | Spürsinn 60 % | Merkt sich die letzten sechs Plätze mit Nahrung, Harz, Erz oder Bienen 30 Tage lang. Findet es beim Suchen nichts Neues, führt es dich dorthin zurück. |
 | Waschbär | Treuer Sammler | Vertrauen 80 % | Sammelt doppelt so lange und bringt dir Funde auch, wenn du bis zu 100 Blöcke weg bist. |
+| Große Tiere, Hyänen, Bären und Schweine | Dickes Fell | Stärke 40 % | Nimmt ein Fünftel weniger Schaden. |
+| Raubkatzen und Füchse | Anschleichen | Agilität 40 % | Der erste Biss auf jede Beute zählt doppelt. |
+| Gepard und Pflanzenfresser | Schnelle Läufe | Ausdauer 40 % | Läuft ein Siebtel schneller, auch mit dir im Sattel. |
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
-**Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Wolf mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Einzelner Dung verrottet nach 3 Tagen. Auf Komposterde und gestapelt hält er sich. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
+**Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Gefährte mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Einzelner Dung verrottet nach 3 Tagen. Auf Komposterde und gestapelt hält er sich. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
-**Gehege.** Stell einen Schlafplatz und einen Trog auf und zieh einen Zaun oder Wände darum, mindestens zwei Blöcke hoch. Mit Dach wird es ein Stall. Wer den Schlafplatz ansieht, liest, ob das Gehege fertig ist, wie viele Tiere hineinpassen und was noch fehlt. Ein Tor muss zu sein, und neben dem Zaun darf innen kein Block stehen, über den ein Tier hinausklettern könnte. Ein Gehege kann bis zu 576 Felder groß sein, das sind 24 mal 24. Jedes Tier braucht 8 Felder. Mit dem Befehl „Nach Hause“ bleibt dein Gefährte darin, und er langweilt sich dort nur halb so schnell.
+**Gehege.** Stell einen Schlafplatz und einen Trog auf und zieh einen Zaun oder Wände darum, mindestens zwei Blöcke hoch. Mit Dach wird es ein Stall. Wer den Schlafplatz ansieht, liest, ob das Gehege fertig ist, wie viele Tiere hineinpassen und was noch fehlt. Ein Tor muss zu sein, und neben dem Zaun darf innen kein Block stehen, über den ein Tier hinausklettern könnte. Ein Gehege kann bis zu 576 Felder groß sein, das sind 24 mal 24. Jedes Tier braucht 8 Felder, ein großes 16. Mit dem Befehl „Nach Hause“ bleibt dein Gefährte darin, und er langweilt sich dort nur halb so schnell.
 
 **Nachwuchs.** In einem fertigen Gehege können ein erwachsenes Weibchen und ein Männchen derselben Art Junge bekommen. Ob dein Gefährte ein Weibchen ist, siehst du, wenn du ihn ansiehst.
 
-1. Beide müssen Platz haben und satt sein. Jede Mahlzeit im Gehege zählt: Eine Wölfin braucht 8, eine Waschbärin 6.
+1. Beide müssen Platz haben und satt sein. Jede Mahlzeit im Gehege zählt: Eine Wölfin braucht 8, eine Waschbärin 6, eine Löwin 12, eine Bärin 16.
 2. Beim ersten Mal dauert es dann noch bis zu 6 Tage, bis sie trächtig wird. Du bekommst eine Nachricht.
-3. Nach etwa 13 Tagen kommen die Welpen zur Welt, bei Waschbären nach etwa 11.
+3. Nach etwa 13 Tagen kommen die Welpen zur Welt, bei Waschbären nach etwa 11, bei Bären nach 24, bei Hirschen nach 26 und bei Pferden nach 40.
 
-Die Jungen sind nicht von selbst deine Gefährten. Sie laufen nicht vor dir weg und greifen dich nicht an, solange du sie nicht schlägst, fressen aus dem Trog und werden leichter zahm. Nach 14 Tagen sind sie erwachsen. Geschwister und ihre Eltern bekommen miteinander keinen Nachwuchs.
+Die Jungen sind nicht von selbst deine Gefährten. Sie laufen nicht vor dir weg und greifen dich nicht an, solange du sie nicht schlägst, fressen aus dem Trog und werden leichter zahm. Wolfswelpen sind nach 14 Tagen erwachsen. Auch Bären haben Junge, die es nur mit dieser Mod gibt. Geschwister und ihre Eltern bekommen miteinander keinen Nachwuchs.
 
 **Verlassene Jungtiere.** Manchmal bemerkt dein Gefährte ein Jungtier ohne Eltern und sagt dir, wo es ist. Bring ihm Futter, dann kannst du es aufnehmen. Es läuft drei Tage lang nicht vor dir weg und wird leichter zahm als andere. Etwa alle 12 Tage taucht eines in deiner Nähe auf, dort wo seine Art lebt.
 
@@ -221,11 +255,15 @@ Die Jungen sind nicht von selbst deine Gefährten. Sie laufen nicht vor dir weg 
 | Schlafplatz | 12 trockenes Gras, 6 Bretter | Klick ihn mit der rechten Maustaste an, um ihn deinem Gefährten zu geben. |
 | Halsband | 1 Leder, 2 Flachsschnüre | Für jedes Tier. Das Leder gibt die Farbe: natur, schwarz, blau, rot oder grün. |
 | Kleine Tragetasche | 4 Leder, 2 Flachsschnüre | Drei Plätze für mittelgroße Tiere wie den Wolf. |
+| Große Packtaschen | 12 Leder, 2 Flachsschnüre, 1 Leinenstoff | Zwölf Plätze für große Tiere wie den Bären. |
+| Sattel | 6 Leder, 4 Flachsschnüre, 1 Leinenstoff, 2 Nägel und Beschläge | Zum Reiten auf großen Tieren. |
 | Tierrucksack | 5 Leder, 4 Flachsschnüre, 4 trockenes Gras | Trägt ein kleines oder mittelgroßes Tier. |
-| Tierfutter mit Fleisch | 1 rohes Fleisch, 2 Getreide | Für Wölfe und Waschbären. |
-| Tierfutter mit Obst | 2 Früchte, 2 Getreide | Für Waschbären. |
-| Kraftfutter | 1 rohes Fleisch, 1 Gemüse, 1 Getreide | Für Wölfe und Waschbären, macht sie kräftiger. |
-| Vollwertfutter | 1 rohes Fleisch, 1 Gemüse, 1 Frucht, 1 Getreide | Für Wölfe und Waschbären, das beste Futter. |
+| Tierfutter mit Fleisch | 1 rohes Fleisch, 2 Getreide | Für Raubtiere, Waschbären und Schweine. |
+| Tierfutter mit Obst | 2 Früchte, 2 Getreide | Für Waschbären, Füchse, Bären und Schweine. |
+| Kraftfutter | 1 rohes Fleisch, 1 Gemüse, 1 Getreide | Für Raubtiere, Waschbären und Schweine, macht sie kräftiger. |
+| Vollwertfutter | 1 rohes Fleisch, 1 Gemüse, 1 Frucht, 1 Getreide | Für Raubtiere, Waschbären und Schweine, das beste Futter. |
+| Tierfutter mit Heu | 2 trockenes Gras, 2 Getreide | Für Pflanzenfresser und Schweine. |
+| Kräutermüsli | 2 trockenes Gras, 1 Gemüse, 1 Frucht, 1 Getreide | Für Pflanzenfresser und Schweine, das beste Futter. |
 | Lebendfalle | 16 Stöcke, 12 Bretter, 2 Seile | Fängt Tiere, ohne sie zu verletzen, mit Futter als Köder. Um deinen Gefährten zu tragen, klick ihn mit der Falle in der Hand an. Du brauchst einen freien Platz für einen Rucksack. |
 
 ## <img src="docs/icons/server.svg" width="24" height="24" align="top" alt=""> Befehle
@@ -247,7 +285,7 @@ Alle gehen auch als `/trks-companions {Wort}`, zum Beispiel `/trks-companions fo
 | Befehl | Wer | Was er macht |
 |---|---|---|
 | `/op-trks companions` | Admins | Listet die Einstellungen auf. Mit `{Einstellung} {Wert}` dahinter ändert er eine. |
-| `/op-trks companions tame` | Admins | Macht den Wolf oder Waschbären, den du ansiehst, sofort zu deinem Gefährten, zum Ausprobieren. |
+| `/op-trks companions tame` | Admins | Macht das Tier, das du ansiehst, sofort zu deinem Gefährten, zum Ausprobieren. |
 | `/op-trks companions teach {0-100}` | Admins | Setzt alle Fähigkeiten des Gefährten, den du ansiehst, auf diesen Wert, zum Ausprobieren. |
 | `/op-trks companions activity {0-100}` | Admins | Setzt die Beschäftigung des Gefährten, den du ansiehst. Bei 0 langweilt er sich sofort, zum Ausprobieren. |
 | `/op-trks companions temperament {Temperament}` | Admins | Gibt ihm ein anderes Temperament, zum Ausprobieren. |
@@ -268,7 +306,7 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 
 | Einstellung | Standard | Bedeutung |
 |---|---|---|
-| `Enabled` | `true` | Spieler können Wölfe und Waschbären zähmen. Aus: gezähmte Tiere bleiben friedlich und warten. |
+| `Enabled` | `true` | Spieler können Tiere zähmen. Aus: gezähmte Tiere bleiben friedlich und warten. |
 | `MaxPerPlayer` | `2` | So viele Gefährten kann ein Spieler haben, 0 bis 20. Auf unserem Testserver liefen 20 Gefährten, die gleichzeitig folgen, und 200, die frei umherlaufen, flüssig. Bei vielen Spielern bleib bei 2. |
 | `TamingSpeed` | `1` | Wie schnell Tiere zahm werden, 2 ist doppelt so schnell. |
 | `NeedsSpeed` | `1` | Wie schnell Gefährten hungrig, durstig und müde werden, 0 schaltet es aus. |
@@ -283,6 +321,7 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `Boredom` | `true` | Gefährten ohne Beschäftigung langweilen sich, machen Unsinn und hören schlechter. |
 | `RoamAlong` | `true` | Gefährten, die sich frei bewegen, kommen näher, wenn ihr Besitzer weggeht. |
 | `WaitAtTraders` | `true` | Gefährten, die folgen, warten draußen, solange ihr Besitzer bei einem Händler ist. |
+| `PackLife` | `true` | Ab drei Gefährten, die nah beieinander sind, leben sie als Rudel. |
 | `Breeding` | `true` | Gefährten in einem fertigen Gehege können Nachwuchs bekommen. |
 | `StrayDays` | `12` | Etwa alle so viele Spieltage taucht ein verlassenes Jungtier in der Nähe eines Gefährten auf, 0 schaltet es aus. |
 | `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |

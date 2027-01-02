@@ -1,12 +1,13 @@
 {
 	// The collar of a companion. trksGear says where it goes, see GearInfo in Companions/CompanionGear.cs.
 	code: "collar",
+	class: "TrksCompanionGear",
 	variantgroups: [{ code: "color", states: ["plain", "black", "blue", "red", "green"] }],
 	shape: { base: "trkscompanions:item/collar" },
 	textures: { "leather": { base: "game:block/leather/{color}" } },
 	attributes: {
 		trksGear: { place: "collar" },
-		// The models for the kinds of animals, by the names in patches/companions.json. Pups have "-young" behind it.
+		// The models for some kinds of animals, by the names in patches/companions.json. Pups have "-young" behind it. For all others the code builds one that fits.
 		attachableToEntity: {
 			categoryCode: "trkscompanioncollar",
 			texturePrefixCode: "trkscollar-{color}-", // otherwise all collars and bags share one leather

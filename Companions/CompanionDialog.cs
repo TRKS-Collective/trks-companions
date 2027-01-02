@@ -315,7 +315,7 @@ public class CompanionDialog : UiWindow
     private void CloseGear()
     {
         if (looksInto == null) return;
-        foreach (string key in new[] { "collar", "bag", "places" }) Page?.Get<GuiElementItemSlotGrid>(key)?.OnGuiClosed(capi);
+        foreach (string key in new[] { "collar", "saddle", "bag", "places" }) Page?.Get<GuiElementItemSlotGrid>(key)?.OnGuiClosed(capi);
         ((Vintagestory.Common.PlayerInventoryManager)capi.World.Player.InventoryManager).CloseInventoryAndSync(looksInto.Gear.Inventory);
         looksInto = null;
     }
@@ -343,31 +343,35 @@ public class CompanionDialog : UiWindow
             return;
         }
 
-        const double height = 76, textLeft = Space + 66;
+        const double height = 60, textLeft = Space + 66;
         int places = looksInto.Gear.BagPlaces;
         void Row(string key, int slot, string about)
         {
             string hint = Text($"companion-gear-{key}-hint");
             page.Row(4, y + 1, Width - 8, height - 2, () => Explain(hint));
-            AddSlots(page, Space, y + 12, 1, [slot], key);
-            page.Text(textLeft, y + 16, inner - 66, Text("companion-gear-" + key), UiLook.Current.Name);
-            page.Muted(textLeft, y + 37, inner - 66, about);
+            AddSlots(page, Space, y + 4, 1, [slot], key);
+            page.Text(textLeft, y + 9, inner - 66, Text("companion-gear-" + key), UiLook.Current.Name);
+            page.Muted(textLeft, y + 30, inner - 66, about);
             page.Divider(Space, y + height - 1, inner);
             y += height;
         }
 
         Row("collar", CompanionGear.CollarSlot, Text("companion-gear-collar-about"));
-        Row("bag", CompanionGear.BagSlot, Text(looksInto.Species.IsYoung ? "companion-gear-bag-young" : looksInto.Species.Size == AnimalSize.Small ? "companion-gear-bag-small" : "companion-gear-bag-about", places));
+        var species = looksInto.Species;
+        if (species.Mount == MountKind.Own) Row("saddle", CompanionGear.SaddleSlot, Text("companion-gear-saddle-about"));
+        Row("bag", CompanionGear.BagSlot, Text(species.IsYoung ? "companion-gear-bag-young" : species.Size == AnimalSize.Small ? "companion-gear-bag-small" : species.Mount == MountKind.Game ? "companion-gear-bag-game" : "companion-gear-bag-about", places));
         if (places == 0) return;
-        page.Text(Space, y + 12, inner, Text("companion-gear-content"), UiLook.Current.Name);
-        AddSlots(page, Space, y + 38, CompanionGear.MaxBagPlaces, Enumerable.Range(CompanionGear.FirstBagPlace, places).ToArray(), "places");
+        page.Text(Space, y + 7, inner, Text("companion-gear-content"), UiLook.Current.Name);
+        AddSlots(page, Space, y + 30, BagColumns, Enumerable.Range(CompanionGear.FirstBagPlace, places).ToArray(), "places");
     }
+
+    private const int BagColumns = 6;
 
     private void AddSlots(UiPage page, double x, double y, int columns, int[] slots, string key)
     {
         const double size = 51;
         long animal = looksInto!.entity.EntityId;
-        page.Add(new GuiElementItemSlotGrid(capi, looksInto.Gear.Inventory, packet => capi.Network.SendEntityPacketWithOffset(animal, 0, packet), columns, slots, page.At(x, y, columns * size, size)), key, true);
+        page.Add(new GuiElementItemSlotGrid(capi, looksInto.Gear.Inventory, packet => capi.Network.SendEntityPacketWithOffset(animal, 0, packet), columns, slots, page.At(x, y, columns * size, size * ((slots.Length + columns - 1) / columns))), key, true);
     }
 
     // ---- What the player does ----

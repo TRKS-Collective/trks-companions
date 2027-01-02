@@ -66,6 +66,10 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public bool RoamAlong { get; set; } = true;
 
+    /// <summary>Three or more companions of one player that are near each other live as a pack: one leads, one stays awake at night, and they hunt and protect each other together.</summary>
+    [SettingGroup("life")]
+    public bool PackLife { get; set; } = true;
+
     /// <summary>Companions that follow wait outside while their owner is at a trader.</summary>
     [SettingGroup("life")]
     public bool WaitAtTraders { get; set; } = true;

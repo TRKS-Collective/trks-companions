@@ -114,7 +114,7 @@ public sealed class Strays
         bool LivesHere(EntityProperties young)
         {
             if (anyClimate) return true;
-            var adult = new[] { "male", "female" }.Select(gender => api.World.GetEntityType(new AssetLocation(young.Code.Domain, young.Code.Path.Replace("-baby-", "-adult-").Replace("-female", "-" + gender).Replace("-male", "-" + gender)))).FirstOrDefault(type => Climate(type) != null);
+            var adult = new[] { "male", "female" }.Select(gender => api.World.GetEntityType(new AssetLocation("game", young.Code.Path.Replace("-baby-", "-adult-").Replace("-female", "-" + gender).Replace("-male", "-" + gender)))).FirstOrDefault(type => Climate(type) != null);
             return Climate(adult) is { } lives && climate != null && climate.Temperature >= lives.MinTemp && climate.Temperature <= lives.MaxTemp && climate.Rainfall >= lives.MinRain && climate.Rainfall <= lives.MaxRain
                 && climate.ForestDensity >= lives.MinForest && climate.ForestDensity <= lives.MaxForest;
         }

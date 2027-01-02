@@ -9,7 +9,7 @@ using Vintagestory.GameContent;
 namespace TrksCompanions;
 
 /// <summary>
-/// Young ones of companions. The game does the breeding itself, for raccoons too since our patch gives them the same behaviour. This
+/// Young ones of companions. The game does the breeding itself, also for the kinds to which our patch gives the same behaviour. This
 /// adds what it does not know: meals from our bowls and troughs count, it only happens in a pen, and the owner hears about it. The
 /// young are not tame. Only runs on the server.
 /// </summary>
@@ -38,12 +38,15 @@ public class Breeding
         get
         {
             if (companion.Module is not { IsOn: true } module) return false;
-            if (!companion.Data.IsTame) return companion.IsUsedToPeople || companion.Species.Kind != "raccoon"; // Raccoons in the wild would have too many, wolves do it as always.
+            if (!companion.Data.IsTame) return companion.IsUsedToPeople || !companion.Species.OnlyBredByPlayers;
             if (!module.Config.Breeding || companion.IsProtected || companion.Data.IsBadlyHurt || companion.PenAround is not { } pen) return false;
-            int animals = animal.World.GetEntitiesAround(animal.Pos.XYZ, 24, 6, other => other is EntityAgent { Alive: true } and not EntityPlayer && pen.Contains(other.Pos.XYZ)).Length;
-            return animals < pen.Room;
+            var animals = animal.World.GetEntitiesAround(animal.Pos.XYZ, 24, 6, other => other is EntityAgent { Alive: true } and not EntityPlayer && pen.Contains(other.Pos.XYZ));
+            return animals.Sum(NeedsRoomFor) < pen.Room;
         }
     }
+
+    /// <summary>A bear needs as much room as two wolves.</summary>
+    private static int NeedsRoomFor(Entity other) => other.GetBehavior<CompanionBehavior>()?.Species.Size == AnimalSize.Large ? 2 : 1;
 
     /// <summary>It ate something good. In a pen this counts for having young ones, as if it had eaten from a trough of the game.</summary>
     public void OnMeal()

@@ -102,5 +102,29 @@
 		},
 		width: 3, height: 3,
 		output: { type: "item", code: "trkscompanions:petbackpack", quantity: 1 }
+	},
+	{
+		ingredientPattern: "HGG", shapeless: true,
+		ingredients: { "H": { type: "item", code: "game:drygrass", quantity: 2 }, "G": { type: "item", code: "game:grain-*" } },
+		width: 3, height: 1,
+		output: { type: "item", code: "trkscompanions:petfood-hay", quantity: 4 }
+	},
+	{
+		ingredientPattern: "HV,FG", shapeless: true,
+		ingredients: { "H": { type: "item", code: "game:drygrass", quantity: 2 }, "V": { type: "item", code: "game:vegetable-*" }, "F": { type: "item", code: "game:fruit-*" }, "G": { type: "item", code: "game:grain-*" } },
+		width: 2, height: 2,
+		output: { type: "item", code: "trkscompanions:petfood-muesli", quantity: 5 }
+	},
+	{
+		ingredientPattern: "LTL,LCL,L_L",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain", quantity: 2 }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 }, "C": { type: "block", code: "game:linen-*" } },
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:bag-large", quantity: 1 }
+	},
+	{
+		ingredientPattern: "LLL,TCT,M_M",
+		ingredients: { "L": { type: "item", code: "game:leather-normal-plain", quantity: 2 }, "T": { type: "item", code: "game:flaxtwine", quantity: 2 }, "C": { type: "block", code: "game:linen-*" }, "M": { type: "item", code: "game:metalnailsandstrips-*" } },
+		width: 3, height: 3,
+		output: { type: "item", code: "trkscompanions:saddle", quantity: 1 }
 	}
 ]

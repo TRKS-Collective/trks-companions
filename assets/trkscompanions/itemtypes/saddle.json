@@ -1,0 +1,16 @@
+{
+	// For riding large companions that the game has no saddle for, such as bears. On the animal the code builds a model that fits, see Companions/GearShapes.cs.
+	code: "saddle",
+	class: "TrksCompanionGear",
+	shape: { base: "trkscompanions:item/saddle" },
+	attributes: {
+		trksGear: { place: "saddle", minSize: "large" },
+		attachableToEntity: { categoryCode: "trkscompanionsaddle", texturePrefixCode: "trkssaddle-", attachedShapeBySlotCode: {} }
+	},
+	creativeinventory: { "general": ["*"], "items": ["*"], "trks": ["*"] },
+	maxstacksize: 1,
+	materialDensity: 400,
+	guiTransform: { rotation: { x: -25, y: 35, z: 0 }, origin: { x: 0.5, y: 0.28, z: 0.5 }, scale: 1.45 },
+	tpHandTransform: { translation: { x: -0.6, y: -0.2, z: -0.5 }, origin: { x: 0.5, y: 0, z: 0.5 }, scale: 0.6 },
+	groundTransform: { origin: { x: 0.5, y: 0, z: 0.5 }, scale: 3 }
+}
