@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ProtoBuf;
+using Vintagestory.API.MathTools;
 
 namespace TrksCompanions;
 
@@ -30,6 +32,7 @@ public enum CompanionAction
     Search = 8,
     Dig = 9,
     Hunt = 10,
+    /// <summary>Value as for Search.</summary>
     Gather = 11,
     StopWork = 12,
     /// <summary>Into the pet backpack of its owner, or out of it again.</summary>
@@ -126,6 +129,12 @@ public class CompanionInfo
     [ProtoMember(24)] public int Z { get; set; }
     [ProtoMember(25)] public int Dimension { get; set; }
 
+    /// <summary>What its kind can look for besides what every companion finds.</summary>
+    [ProtoMember(26)] public List<FindKind> Seeks { get; set; } = new();
+
+    /// <summary>All it can look for.</summary>
+    public IEnumerable<FindKind> CanFind => Enum.GetValues<FindKind>().Where(kind => !kind.IsSpecial() || Seeks.Contains(kind));
+
     public int this[Trait trait] => (int)trait < Traits.Count ? Traits[(int)trait] : 0;
 }
 
@@ -148,6 +157,24 @@ public class CompanionList
 
     /// <summary>Whether players can carry dead animals.</summary>
     [ProtoMember(8)] public bool CanCarryDead { get; set; }
+
+    /// <summary>The live traps this player has set up, for the map. Empty if admins switched that off.</summary>
+    [ProtoMember(9)] public List<TrapInfo> Traps { get; set; } = new();
+}
+
+/// <summary>A live trap that stands in the world.</summary>
+[ProtoContract]
+public class TrapInfo
+{
+    [ProtoMember(1)] public string OwnerUid { get; set; } = "";
+    [ProtoMember(2)] public int X { get; set; }
+    [ProtoMember(3)] public int Y { get; set; }
+    [ProtoMember(4)] public int Z { get; set; }
+
+    /// <summary>As we last saw it. Traps far away catch nothing.</summary>
+    [ProtoMember(5)] public bool HasAnimal { get; set; }
+
+    public BlockPos Place => new(X, Y, Z, 0);
 }
 
 /// <summary>The answer to a click, already in the language of the player.</summary>

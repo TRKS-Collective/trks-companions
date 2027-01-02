@@ -103,14 +103,29 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 
 | Work | What it does |
 |---|---|
-| Search | Searches the surroundings, leads you to what it found and waits there. In the companions window under "Settings" you choose what for: anything, food, animals, danger, resin or ore. |
-| Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. |
+| Search | Searches the surroundings, leads you to what it found and waits there. You choose what for in the same wheel under "Looks for". |
+| Gather | Brings you what lies around: dropped items, sticks, flint, mushrooms and ripe berries. Or only what you chose under "Looks for". |
 | Dig | Digs in soft ground and sometimes finds something: bones, flint, clay, seeds and more. The ground stays as it is. |
 | Hunt | Hunts wild animals, hurt ones first and dangerous ones last. Wolves hunt everything, raccoons only hares and chickens. Bred animals, mounts and animals on claims are safe. It brings you prey up to 20 kg, heavier prey stays there. |
 | Follow a trail | Picks up the trail of a wild animal and leads you there, also to a hurt one. Needs 20 % sense. |
 | Stop working | Goes back to its last order. |
 
 A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. Now and then it also notices something on its own and tells you in the chat.
+
+**Looking for something.** In the wheel "Work" you choose under "Looks for" what your companion should find. Each kind can do something else:
+
+| Kind | Hunts on its own when hungry | Hunts on order | Looks for | Eats on the way |
+|---|---|---|---|---|
+| Wolf | Hares and chickens | all wild animals | dead animals | |
+| Raccoon | nothing | Hares and chickens | worms and grubs, wild beehives, eggs, fish | worms and grubs |
+
+Every companion finds food, animals, danger, resin and ore. What stands under "Looks for" it also brings you, when you choose "Gather" after that:
+
+- **Worms and grubs:** from good soil, rotten logs and termite mounds. A place then needs some days until there are worms again, and it finds none in frost.
+- **Wild beehives:** it brings you honeycomb and gets stung a little. The hive stays and has honey again after 7 days. It leaves the skeps of players alone.
+- **Eggs:** only those that lie on the ground.
+- **Fish:** only near the shore, and not every try works. More agility helps.
+- **Dead animals:** a wolf smells them twice as far as everything else and brings you those up to 20 kg.
 
 **Trails.** Wild animals leave a trail that only your companion can smell. It lasts about 4 hours of the game, 8 hours if the animal is hurt. Stay near your companion: it waits for you, and stops if you stay away too long. That way you also find an animal again that got away wounded. If there is no trail, go on a little or look for fresh dung.
 
@@ -129,9 +144,9 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 
 **Fetch.** Take a stick, hold the right mouse button and let go. Your companion brings it back and learns from it. After a game it takes a while until it learns from playing again.
 
-**On the map.** A paw on the map and the minimap shows where your companions are. A red edge means badly hurt, a pale paw means it was last seen there. Only you see your companions. You can hide them in the tab "Companions" of the map.
+**On the map.** A paw on the map and the minimap shows where your companions are. A red edge means badly hurt, a pale paw means it was last seen there. Only you see your companions. You can hide them in the tab "Companions" of the map. Live traps you placed have an icon too, with a green edge as soon as an animal sits inside. It goes away with the trap. You hide it in the tab "Traps", admins switch it off for everybody with `ShowTrapsOnMap`.
 
-**What it needs.** Food, water and sleep. It eats and drinks from a bowl nearby, also drinks from buckets that stand around, and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own and eat them on the spot. The more it trusts you, the longer it stays calm in temporally unstable places.
+**What it needs.** Food, water and sleep. While you are away with `/afk` of TRKS Essentials (from 0.8.0 on), everything stays as it is. It eats and drinks from a bowl nearby, also drinks from buckets that stand around, and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own and eat them on the spot. The more it trusts you, the longer it stays calm in temporally unstable places.
 
 **Skills.** What it does often, it learns: obedience, strength, attention and more. That goes fast at first and slower later. The companions window tells you for every skill how to train it and what it is good for. The levels are Untrained, Beginner (from 20 %), Experienced (40 %), Skilled (60 %), Advanced (80 %) and Master (95 %). When your companion reaches a new level, you see sparkles around it and get a message.
 
@@ -164,12 +179,12 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 | Wolf | Protective Bond | Trust 80 % | Deals first with everything that attacks you, and takes a fifth less damage while it does. |
 | Raccoon | Natural Forager | by nature | Notices food and things to gather from half again as far. |
 | Raccoon | Self-Preservation | by nature | Stops fighting sooner and runs to you when it is in bad shape. |
-| Raccoon | Curious Paws | Sense 20 % | Gathers only what you chose under "Looks for". For resin it harvests trees, for ore it takes loose pieces. |
+| Raccoon | Curious Paws | Sense 20 % | Also gathers only food, resin or ore, if you chose it under "Looks for". For resin it harvests trees, for ore it takes loose pieces. |
 | Raccoon | Hidden Treasures | Sense 40 % | Sometimes digs up something special: silver, gold, gems, quartz and gears. |
-| Raccoon | Resource Memory | Sense 60 % | Remembers the last six places with food, resin or ore for 30 days. When a search finds nothing new, it leads you back there. |
+| Raccoon | Resource Memory | Sense 60 % | Remembers the last six places with food, resin, ore or bees for 30 days. When a search finds nothing new, it leads you back there. |
 | Raccoon | Faithful Collector | Trust 80 % | Gathers twice as long and brings you its finds even when you are up to 100 blocks away. |
 
-**Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A wolf with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. What nobody takes is gone after ten days. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
+**Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A wolf with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. Single dung rots after 3 days. On compost soil and piled up it lasts. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
 **With the mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** The bowl also takes its water: boiled, rain, distilled and well water. Animals do not drink salty, tainted or poisoned water.
 
@@ -198,8 +213,9 @@ A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 p
 |---|---|
 | `/companion` | Lists your companions and how they are. |
 | `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gives an order. Add a name if you have two. |
-| `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. |
-| `/companion gather`, `dig`, `hunt`, `track`, `stop` | Starts a work or ends it. |
+| `/companion search {name} {anything\|food\|animals\|danger\|resin\|ore}` | Searches. Name and kind can be left out. Depending on the animal, `worms`, `hives`, `eggs`, `fish` and `carcasses` work too. |
+| `/companion gather {name} {kind}` | Gathers. The kinds are the same as for `search`. |
+| `/companion dig`, `hunt`, `track`, `stop` | Starts a work or ends it. |
 | `/companion carry` | Puts it into your pet backpack or sets it down. |
 | `/companion character {name}` | Shows temperament and perks. |
 | `/companion name {old} {new}` | Renames one. |
@@ -241,6 +257,7 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
 | `StealFood` | `true` | Hungry companions sometimes take food from open shelves and from the ground. |
 | `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |
+| `ShowTrapsOnMap` | `true` | Players see the live traps they placed on the map and the minimap. |
 | `Work` | `true` | Companions can search, gather, dig, hunt and follow trails on order. |
 | `Play` | `true` | Companions bring back a thrown stick. |
 | `FindAlone` | `true` | Companions sometimes notice something on their own and say so in the chat. |

@@ -8,7 +8,7 @@ using Vintagestory.GameContent;
 namespace TrksCompanions;
 
 /// <summary>
-/// What is special about one kind of animal. The values stand in assets/trkscompanions/patches/companions.json, so a new animal needs
+/// What is special about one kind of animal. The values stand in assets/trkscompanions/patches/companions.json and config/hunting.json, so a new animal needs
 /// only a new entry there and no code.
 /// </summary>
 public class Species
@@ -71,6 +71,9 @@ public class Species
     /// <summary>What it hunts on order, "*" for every wild animal. Nobody wants a hungry companion to start with a deer on its own.</summary>
     public string[] OrderedPrey { get; }
 
+    /// <summary>What it can look for besides what every companion finds, such as worms for a raccoon.</summary>
+    public FindKind[] Seeks { get; }
+
     /// <summary>What it has or can learn that other kinds cannot.</summary>
     public Perk[] Perks { get; }
 
@@ -83,7 +86,7 @@ public class Species
 
     /// <param name="config">The entry in the patch.</param>
     /// <param name="animal">The attributes of the animal in the game. They say what it eats.</param>
-    public Species(JsonObject config, JsonObject? animal)
+    public Species(ICoreAPI api, JsonObject config, JsonObject? animal)
     {
         Kind = config["kind"].AsString("wolf")!;
         IsYoung = config["young"].AsBool();
@@ -104,11 +107,17 @@ public class Species
         PetAnimation = config["petAnimation"].AsString("sit")!;
         Carry = Math.Max(1, config["carry"].AsInt(4));
         Size = GearInfo.ParseOr(config["size"].AsString(""), AnimalSize.Small);
-        Prey = config["prey"].AsArray<string>([])!;
-        OrderedPrey = config["orderedPrey"].AsArray<string>([])!;
+        var hunting = HuntingOf(api, Kind);
+        Prey = hunting["prey"].AsArray<string>([])!;
+        OrderedPrey = hunting["orderedPrey"].AsArray<string>([])!;
+        Seeks = hunting["seeks"].AsArray<string>([])!.Select(name => GearInfo.ParseOr(name, FindKind.Anything)).Where(kind => kind.IsSpecial()).ToArray();
         diet = animal?["creatureDiet"].AsObject<CreatureDiet>() ?? new CreatureDiet();
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();
     }
+
+    /// <summary>The same for the whole kind, old or young. Kinds that are not in the file do not hunt.</summary>
+    private static JsonObject HuntingOf(ICoreAPI api, string kind)
+        => ObjectCacheUtil.GetOrCreate(api, "trkscompanions-hunting", () => new JsonObject(api.Assets.TryGet("trkscompanions:config/hunting.json")?.ToObject<Newtonsoft.Json.Linq.JObject>() ?? new()))[kind];
 
     public Temperament RollTemperament(Random random) => Character.Roll(temperaments, random);
 
@@ -126,6 +135,8 @@ public class Species
 
     /// <summary>Animals without prey and pups do not hunt.</summary>
     public bool CanHunt => Damage > 0 && OrderedPrey.Length > 0;
+
+    public bool CanSeek(FindKind kind) => !kind.IsSpecial() || Seeks.Contains(kind);
 
     /// <summary>Bears and everything else that large stays on its own feet.</summary>
     public bool FitsIntoBackpack => Size != AnimalSize.Large;

@@ -96,7 +96,12 @@ public class CompanionWork
         lookFor = kind;
     }
 
-    public void Gather() => Begin(WorkKind.Gather);
+    /// <param name="kind">Anything for whatever lies around.</param>
+    public void Gather(FindKind kind)
+    {
+        Begin(WorkKind.Gather);
+        lookFor = kind;
+    }
 
     public void Dig() => Begin(WorkKind.Dig);
 
@@ -197,7 +202,7 @@ public class CompanionWork
         companion.Senses.Remember(found);
 
         // Animals would run away, and danger is better looked at from afar.
-        if (found.Entity is not (null or EntityItem))
+        if (found.Entity is not (null or EntityItem) && found.Kind != FindKind.Carcasses)
         {
             Show(found);
             return null;
@@ -231,8 +236,12 @@ public class CompanionWork
         bool IsPossible(Vec3d place) => !unreachable.Contains(place.AsBlockPos);
         var carried = Data.Carried;
         if (carried == null && (rounds >= MaxRounds * Persistence || stored >= MaxStored)) return End(stored > 0 ? "companion-work-gathered-bag" : "companion-work-gathered", Trait.Sense);
-        var next = companion.Senses.NearestToCarry(carried != null ? MoreOfTheSameRadius : companion.Senses.Radius, owner, carried, companion.Has(PerkId.CuriousPaws) ? Data.LooksFor : FindKind.Anything, IsPossible);
-        if (next != null) return PickUpGoal(next, () => unreachable.Add((next.Entity?.Pos.XYZ ?? next.Block!.ToVec3d()).AsBlockPos));
+        var next = companion.Senses.NearestToCarry(carried != null ? MoreOfTheSameRadius : companion.Senses.Radius, owner, carried, lookFor, IsPossible);
+        if (next != null) return PickUpGoal(next, () =>
+        {
+            unreachable.Add(next.Place.AsBlockPos);
+            if (next.Block != null) unreachable.Add(next.Block); // Blocks are looked up by where they are, not by where the animal would stand.
+        });
         if (carried != null) return companion.Mind.DeliverGoal();
         return End(stored > 0 ? "companion-work-gathered-bag" : rounds > 0 ? "companion-work-gathered" : "companion-work-nothing", Trait.Sense);
     }
@@ -252,11 +261,13 @@ public class CompanionWork
         return PickUpGoal(find, () => { if (++failures >= 4) End("companion-work-noway"); }, once: true);
     }
 
-    private Goal PickUpGoal(Find thing, Action failed, bool once = false) => new(() => thing.Entity is { Alive: false } ? null : thing.Place, 1.8)
+    private Goal PickUpGoal(Find thing, Action failed, bool once = false) => new(() => thing.Entity is { Alive: false } gone && !(thing.Kind == FindKind.Carcasses && ItemCarcass.IsWhole(gone)) ? null : thing.Place, thing.Kind is FindKind.Hives or FindKind.Resin ? 3 : 1.8) // The trunk may stand between them.
     {
+        Arrived = () => ShowRummaging(thing),
+        EverySecond = () => ShowRummaging(thing),
         Fast = true,
         Animation = companion.Species.EatAnimation,
-        Seconds = Kind == WorkKind.Play ? 0.4 : 1,
+        Seconds = Kind == WorkKind.Play ? 0.4 : thing.Kind is FindKind.Worms or FindKind.Hives ? 3 : 1,
         Done = () =>
         {
             var carried = Data.Carried;
@@ -264,7 +275,7 @@ public class CompanionWork
             companion.Senses.Memorize(thing);
             if (companion.Senses.Take(thing, room) is { } taken)
             {
-                if (carried == null && Kind == WorkKind.Gather && companion.Gear.Store(taken))
+                if (carried == null && Kind == WorkKind.Gather && taken.Collectible is not ItemCarcass && companion.Gear.Store(taken))
                 {
                     stored++;
                 }
@@ -322,6 +333,11 @@ public class CompanionWork
     }
 
     public static string Name(ItemStack stack, string language) => $"{stack.StackSize}x {Vintagestory.API.Config.Lang.GetMatchingL(language, Find.NameKeyOf(stack.Collectible))}";
+
+    private void ShowRummaging(Find thing)
+    {
+        if (thing is { Kind: FindKind.Worms, Block: { } ground }) ShowDigging(ground);
+    }
 
     private void ShowDigging(BlockPos ground)
     {

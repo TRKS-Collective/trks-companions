@@ -103,14 +103,29 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 
 | Arbeit | Was er macht |
 |---|---|
-| Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Im Gefährtenfenster unter „Einstellungen“ wählst du, wonach: alles, Nahrung, Tiere, Gefahren, Harz oder Erze. |
-| Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. |
+| Suchen | Sucht die Umgebung ab, führt dich zum Fund und wartet dort. Wonach, wählst du im selben Rad unter „Sucht nach“. |
+| Sammeln | Bringt dir, was herumliegt: fallen gelassene Dinge, Stöcke, Feuerstein, Pilze und reife Beeren. Oder gezielt das, was du unter „Sucht nach“ gewählt hast. |
 | Graben | Gräbt in weichem Boden und findet manchmal etwas: Knochen, Feuerstein, Ton, Samen und mehr. Der Boden bleibt, wie er ist. |
 | Jagen | Jagt wilde Tiere, verletzte zuerst und gefährliche zuletzt. Wölfe jagen alles, Waschbären nur Hasen und Hühner. Gezüchtete Tiere, Reittiere und Tiere auf Grundstücken sind sicher. Beute bis 20 kg bringt er dir, schwerere bleibt liegen. |
 | Fährte folgen | Nimmt die Spur eines wilden Tieres auf und führt dich hin, auch zu einem verletzten. Das geht ab 20 % Spürsinn. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 
 Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
+
+**Gezielt suchen.** Im Rad „Arbeiten“ stellst du unter „Sucht nach“ ein, was dein Gefährte finden soll. Jede Art kann etwas anderes:
+
+| Art | Jagt selbst bei Hunger | Jagt auf Befehl | Sucht gezielt | Frisst nebenbei |
+|---|---|---|---|---|
+| Wolf | Hasen und Hühner | alle wilden Tiere | tote Tiere | |
+| Waschbär | nichts | Hasen und Hühner | Würmer und Larven, wilde Bienenstöcke, Eier, Fische | Würmer und Larven |
+
+Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter „Sucht gezielt“ bringt er dir auch, wenn du danach „Sammeln“ wählst:
+
+- **Würmer und Larven:** aus guter Erde, faulen Baumstämmen und Termitenhügeln. Eine Stelle braucht danach einige Tage, bis es dort wieder Würmer gibt, und bei Frost findet er keine.
+- **Wilde Bienenstöcke:** Er bringt dir Waben und wird dabei ein wenig gestochen. Der Stock bleibt stehen und hat nach 7 Tagen wieder Honig. Bienenkörbe von Spielern lässt er in Ruhe.
+- **Eier:** nur solche, die auf dem Boden liegen.
+- **Fische:** nur nah am Ufer, und nicht jeder Versuch klappt. Mit mehr Agilität klappt es öfter.
+- **Tote Tiere:** Ein Wolf riecht sie doppelt so weit wie alles andere und bringt dir die bis 20 kg.
 
 **Fährten.** Wilde Tiere hinterlassen eine Spur, die nur dein Gefährte riecht. Sie hält etwa 4 Stunden (Spielzeit), bei einem verletzten Tier 8 Stunden. Bleib in seiner Nähe, denn er wartet auf dich und hört auf, wenn du zu lange wegbleibst. So findest du auch ein Tier wieder, das dir angeschossen entkommen ist. Findet er keine Spur, geh ein Stück weiter oder zu frischem Dung.
 
@@ -129,9 +144,9 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 
 **Stöckchen holen.** Nimm einen Stock, halte die rechte Maustaste gedrückt und lass los. Dein Gefährte bringt ihn zurück und lernt dabei. Nach einem Spiel dauert es eine Weile, bis er wieder etwas lernt.
 
-**Auf der Karte.** Auf der Karte und der Minimap zeigt eine Pfote, wo deine Gefährten sind. Ein roter Rand heißt schwer verletzt, eine blasse Pfote heißt: Hier wurde er zuletzt gesehen. Nur du siehst deine Gefährten. Auf der Karte kannst du sie im Tab „Gefährten“ ausblenden.
+**Auf der Karte.** Auf der Karte und der Minimap zeigt eine Pfote, wo deine Gefährten sind. Ein roter Rand heißt schwer verletzt, eine blasse Pfote heißt: Hier wurde er zuletzt gesehen. Nur du siehst deine Gefährten. Auf der Karte kannst du sie im Tab „Gefährten“ ausblenden. Auch deine aufgestellten Lebendfallen haben ein Symbol, mit grünem Rand, sobald ein Tier darin sitzt. Ist die Falle weg, verschwindet es. Du blendest es im Tab „Fallen“ aus, Admins schalten es mit `ShowTrapsOnMap` für alle ab.
 
-**Was es braucht.** Futter, Wasser und Schlaf. Es frisst und trinkt aus einem Napf in der Nähe, trinkt auch aus abgestellten Eimern und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere und fressen sie an Ort und Stelle. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
+**Was es braucht.** Futter, Wasser und Schlaf. Bist du mit `/afk` aus TRKS Essentials (ab 0.8.0) abwesend, bleibt alles, wie es ist. Es frisst und trinkt aus einem Napf in der Nähe, trinkt auch aus abgestellten Eimern und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere und fressen sie an Ort und Stelle. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
 
 **Fähigkeiten.** Was es oft macht, lernt es: Gehorsam, Stärke, Wachsamkeit und mehr. Am Anfang geht das schnell, später langsamer. Im Gefährtenfenster steht zu jeder Fähigkeit, wie du sie trainierst und was sie bringt. Die Stufen heißen Ungeübt, Anfänger (ab 20 %), Erfahren (40 %), Geübt (60 %), Fortgeschritten (80 %) und Meisterhaft (95 %). Erreicht dein Gefährte eine neue Stufe, siehst du Funken an ihm und bekommst eine Nachricht.
 
@@ -162,14 +177,14 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 | Wolf | Beschützer | Vertrauen 80 % | Kümmert sich zuerst um alles, was dich angreift. Dabei nimmt es ein Fünftel weniger Schaden. |
 | Waschbär | Geborener Sammler | von Natur aus | Bemerkt Nahrung und Dinge zum Sammeln aus anderthalbfacher Entfernung. |
 | Waschbär | Selbsterhaltung | von Natur aus | Hört früher auf zu kämpfen und läuft schwer angeschlagen zu dir. |
-| Waschbär | Neugierige Pfoten | Spürsinn 20 % | Sammelt nur, was du unter „Sucht nach“ eingestellt hast. Bei Harz erntet es Bäume ab, bei Erzen nimmt es lose Brocken. |
+| Waschbär | Neugierige Pfoten | Spürsinn 20 % | Sammelt auch nur Nahrung, Harz oder Erze, wenn du sie unter „Sucht nach“ einstellst. Bei Harz erntet es Bäume ab, bei Erzen nimmt es lose Brocken. |
 | Waschbär | Verborgene Schätze | Spürsinn 40 % | Gräbt manchmal Besonderes aus: Silber, Gold, Edelsteine, Quarz und Zahnräder. |
-| Waschbär | Gutes Gedächtnis | Spürsinn 60 % | Merkt sich die letzten sechs Plätze mit Nahrung, Harz oder Erz 30 Tage lang. Findet es beim Suchen nichts Neues, führt es dich dorthin zurück. |
+| Waschbär | Gutes Gedächtnis | Spürsinn 60 % | Merkt sich die letzten sechs Plätze mit Nahrung, Harz, Erz oder Bienen 30 Tage lang. Findet es beim Suchen nichts Neues, führt es dich dorthin zurück. |
 | Waschbär | Treuer Sammler | Vertrauen 80 % | Sammelt doppelt so lange und bringt dir Funde auch, wenn du bis zu 100 Blöcke weg bist. |
 
 **Gutes Futter.** Was dein Gefährte frisst, siehst du an „Ernährung“. Ab 50 % hilft sie ihm: bis zu ein Viertel mehr Gesundheit, mehr Ausdauer und Stabilität, er weicht öfter aus und vertraut schneller. Rohes Futter allein reicht dafür nicht. Ohne gutes Futter sinkt sie in einigen Tagen wieder.
 
-**Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Wolf mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Was niemand nimmt, ist nach zehn Tagen weg. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
+**Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Wolf mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Einzelner Dung verrottet nach 3 Tagen. Auf Komposterde und gestapelt hält er sich. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
 **Mit der Mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** Der Napf nimmt auch ihr Wasser: abgekochtes, Regen-, destilliertes und Brunnenwasser. Salziges, verunreinigtes oder vergiftetes Wasser trinken die Tiere nicht.
 
@@ -198,8 +213,9 @@ Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 1
 |---|---|
 | `/companion` | Zeigt deine Gefährten und wie es ihnen geht. |
 | `/companion follow`, `stay`, `guard`, `roam`, `home`, `come`, `go`, `pet` | Gibt einen Befehl. Bei zwei Gefährten den Namen dahinter. |
-| `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. |
-| `/companion gather`, `dig`, `hunt`, `track`, `stop` | Beginnt eine Arbeit oder beendet sie. |
+| `/companion search {Name} {anything\|food\|animals\|danger\|resin\|ore}` | Sucht. Name und Art kannst du weglassen. Je nach Tier gehen auch `worms`, `hives`, `eggs`, `fish` und `carcasses`. |
+| `/companion gather {Name} {Art}` | Sammelt. Die Arten sind dieselben wie bei `search`. |
+| `/companion dig`, `hunt`, `track`, `stop` | Beginnt eine Arbeit oder beendet sie. |
 | `/companion carry` | Setzt es in deinen Tierrucksack oder wieder ab. |
 | `/companion character {Name}` | Zeigt Temperament und Perks. |
 | `/companion name {alt} {neu}` | Benennt einen um. |
@@ -241,6 +257,7 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
 | `StealFood` | `true` | Hungrige Gefährten nehmen sich manchmal Essen aus offenen Regalen und vom Boden. |
 | `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |
+| `ShowTrapsOnMap` | `true` | Spieler sehen ihre aufgestellten Lebendfallen auf der Karte und der Minimap. |
 | `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben, jagen und Fährten folgen. |
 | `Play` | `true` | Gefährten bringen einen geworfenen Stock zurück. |
 | `FindAlone` | `true` | Gefährten bemerken ab und zu von selbst etwas und sagen es im Chat. |

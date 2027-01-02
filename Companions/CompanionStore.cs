@@ -39,7 +39,7 @@ public class MissedNotice
 /// <summary>All tame animals of the world, so everybody finds theirs again and the limit counts the ones far away too. Saved in the world.</summary>
 public class CompanionStore
 {
-    private const string Key = "trkscompanions:companions", ReleasedKey = "trkscompanions:companions-released", MissedKey = "trkscompanions:companions-missed", OwnerHoursKey = "trkscompanions:companions-ownerhours";
+    private const string Key = "trkscompanions:companions", ReleasedKey = "trkscompanions:companions-released", MissedKey = "trkscompanions:companions-missed", OwnerHoursKey = "trkscompanions:companions-ownerhours", HivesKey = "trkscompanions:companions-hives", TrapsKey = "trkscompanions:companions-traps";
 
     // From the test versions, when the companions were a part of TRKS Guilds.
     private const string OldKey = "trksguilds:companions", OldReleasedKey = "trksguilds:companions-released";
@@ -51,6 +51,11 @@ public class CompanionStore
     private Dictionary<string, List<MissedNotice>> missed = new();
     private Dictionary<string, double> ownerHours = new();
 
+    private List<TrapInfo> traps = new();
+
+    // Wild hives without honey, and until when.
+    private Dictionary<string, double> emptyHives = new();
+
     public CompanionStore(ICoreServerAPI api)
     {
         // Stays subscribed: on shutdown the game disposes the mods first and saves the world after that.
@@ -61,6 +66,8 @@ public class CompanionStore
             released = save.GetData<HashSet<string>?>(ReleasedKey, null) ?? save.GetData<HashSet<string>?>(OldReleasedKey, null) ?? new();
             missed = save.GetData<Dictionary<string, List<MissedNotice>>?>(MissedKey, null) ?? new();
             ownerHours = save.GetData<Dictionary<string, double>?>(OwnerHoursKey, null) ?? new();
+            traps = save.GetData<List<TrapInfo>?>(TrapsKey, null) ?? new();
+            emptyHives = save.GetData<Dictionary<string, double>?>(HivesKey, null) ?? new();
         };
         api.Event.GameWorldSave += () =>
         {
@@ -69,8 +76,17 @@ public class CompanionStore
             save.StoreData(ReleasedKey, SerializerUtil.Serialize(released));
             save.StoreData(MissedKey, SerializerUtil.Serialize(missed));
             save.StoreData(OwnerHoursKey, SerializerUtil.Serialize(ownerHours));
+            emptyHives = emptyHives.Where(hive => hive.Value > api.World.Calendar.TotalHours).ToDictionary(hive => hive.Key, hive => hive.Value);
+            save.StoreData(TrapsKey, SerializerUtil.Serialize(traps));
+            save.StoreData(HivesKey, SerializerUtil.Serialize(emptyHives));
         };
     }
+
+    public List<TrapInfo> Traps => traps;
+
+    public bool HasHoney(BlockPos hive, double now) => emptyHives.GetValueOrDefault(CompanionRecord.NameOf(hive)) <= now;
+
+    public void TakeHoney(BlockPos hive, double emptyUntil) => emptyHives[CompanionRecord.NameOf(hive)] = emptyUntil;
 
     public IEnumerable<CompanionRecord> Of(string ownerUid) => records.Values.Where(record => record.OwnerUid == ownerUid);
 

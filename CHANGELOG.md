@@ -9,12 +9,13 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: a round leather menu for orders, with an icon for each one. Press 4 on the number pad. Point at an order and the middle explains it. "Condition and name" shows how your companion feels and what it has learned, and there you can rename it, share it or let it go.
 - New: the window about your companions also opens from the shared window of all TRKS mods, with `Keypad 0` or `/trks`, and has the same soft leather look. It has tabs for condition, skills, character, gear and settings. This needs TRKS Core 0.2.0.
 - New: companions can work. "Work" in the menu opens a second wheel: search, gather, dig, hunt, follow a trail. They search for food, animals, danger, resin or ore and lead you there, and bring what they gather, dig up or hunt, if it is not too heavy. Wolves hunt every wild animal, wounded ones first, raccoons hunt hares and chickens. A wolf carries 16 pieces, a raccoon 4. Now and then they also notice something on their own and tell you in the chat.
+- New: choose what your companion looks for, each kind in its own way. Raccoons dig up worms and grubs, fetch honeycomb from wild beehives without breaking them, collect eggs and catch fish near the shore. Wolves find dead animals from far away. Choose it in the "Work" wheel, then "Search" or "Gather".
 - New: companions need food, water and sleep, and they learn. Trust, obedience, strength, endurance, agility, sense and more grow with what you do together. Each skill has six levels, from Untrained to Master. Sparkles and a message show when your companion reaches a new one.
 - New: wild animals leave a trail that only companions can smell. Yours follows it and leads you there, also to an animal that got away wounded.
 - New: carry dead animals home before you butcher them. Shift and the right mouse button with an empty hand pick one up. Small ones fit into the inventory, big ones only into your hand or a place for bags.
 - New: every companion has its own temperament, one of eight: loyal, curious, playful, cautious, brave, social, independent or cheeky. Each one has a good and a bad side.
 - New: perks, special abilities of each kind. Wolves smell farther, tell which animal a trail or dung is from, follow wounded animals, hunt together, warn you early and protect you. Raccoons gather better, dig up treasures, remember good places and know when to run. Some are inborn, most are learned. The window has a new tab for them, or type `/companion character`.
-- New: you see your companions on the map and the minimap, also where you last saw them.
+- New: you see your companions on the map and the minimap, also where you last saw them. Live traps you placed have an icon too, and it shows when an animal is inside. You can hide them on the map, and admins can switch them off.
 - New: a hungry raccoon or a cheeky companion takes food from open shelves or from the ground. Chests and claims of others are safe, and trust and obedience help against it.
 - New: pet your companion with the right mouse button. Hearts show that it likes it.
 - New: put a collar on your companion, in five colors. It then listens a little better.
@@ -28,9 +29,10 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: bowl for food or water, sleeping place, and a live trap that catches animals without hurting them. You can also carry your companion in it.
 - New: hold a bucket of water out to your companion and it drinks. It also drinks from a bucket that stands nearby.
 - New: four kinds of pet food. Power food and complete food make your companion healthier, calmer, tougher and faster, as long as it gets them regularly.
-- New: companions leave dung outside after eating, and all other animals about once a day. Admins can switch that off. It is a weak fertilizer for your fields, and you can pile it up on the ground.
+- New: companions leave dung outside after eating, and all other animals about once a day. Admins can switch that off. It is a weak fertilizer for your fields, and you can pile it up on the ground. Single dung rots after three days, but not on compost soil.
 - New: companions that follow you and are near come along when you teleport, for example with `/home` of TRKS Essentials.
 - New: `/companion` does the same as the menu, and admins can change or switch off every part with `/op-trks companions`.
 - New: with TRKS Essentials 0.8.0, ping the same place twice and your companion goes there, fetches what lies there, or attacks the animal you pinged.
+- New: with TRKS Essentials 0.8.0, your companions do not get hungry, thirsty or tired while you are away with `/afk`.
 - New: with TRKS Guilds 0.3.0, your guild can give orders to your companion too, if you allow it.
 - New: the bowl also takes the water of the mod Hydrate or Diedrate. Animals leave salty, tainted and poisoned water alone.

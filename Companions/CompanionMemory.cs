@@ -9,7 +9,7 @@ namespace TrksCompanions;
 /// <summary>A place an animal remembers.</summary>
 public sealed record RememberedPlace(FindKind Kind, BlockPos Place, double UntilHours, string NameKey);
 
-/// <summary>For the perk ResourceMemory: the last places with food, resin or ore. They stand as one line of text in the attributes of the animal.</summary>
+/// <summary>For the perk ResourceMemory: the last places with food, resin, ore or wild bees. They stand as one line of text in the attributes of the animal.</summary>
 public static class CompanionMemory
 {
     private const int MaxPlaces = 6;
@@ -29,7 +29,7 @@ public static class CompanionMemory
 
     public static void Add(CompanionData data, FindKind kind, BlockPos place, string nameKey, double nowHours, float hoursPerDay)
     {
-        if (kind is not (FindKind.Food or FindKind.Resin or FindKind.Ore)) return;
+        if (kind is not (FindKind.Food or FindKind.Resin or FindKind.Ore or FindKind.Hives)) return;
         var places = Read(data, nowHours);
         places.RemoveAll(old => old.Place.DistanceTo(place) < 4);
         places.Add(new(kind, place, nowHours + DaysRemembered * hoursPerDay, nameKey));

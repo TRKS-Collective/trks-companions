@@ -240,7 +240,7 @@ public class CompanionMind
         if (companion.NearestBowl(BowlRadius, bowl => companion.Species.Eats(bowl.Food)) is not { } bowl)
         {
             Wait("food", 20);
-            return null;
+            return ForageGoal();
         }
         return new Goal(() => bowl.Position, 1.7)
         {
@@ -251,6 +251,26 @@ public class CompanionMind
             Failed = () => Wait("food", 60)
         };
     }
+
+    /// <summary>A hungry raccoon digs for worms by itself if there is nothing else.</summary>
+    private Goal? ForageGoal()
+    {
+        if (!Module.Config.HuntAlone || companion.Species.IsYoung || Data[Trait.Food] > 50 || Data.Order == CompanionOrder.Guard || !companion.Species.Seeks.Contains(FindKind.Worms)) return null;
+        if (companion.Senses.WormsToEat(ForageRadius) is not { } worms) return null;
+        return new Goal(() => worms.Place, 1.5)
+        {
+            Animation = companion.Species.EatAnimation,
+            Seconds = 4,
+            StopIf = OwnerLeaves,
+            Done = () =>
+            {
+                if (companion.Senses.Take(worms, 3) is { } found) companion.EatFind(found);
+            },
+            Failed = () => Wait("food", 60)
+        };
+    }
+
+    private const int ForageRadius = 12;
 
     /// <summary>Sleeps when it is tired, at night also earlier. Guards only sleep when they cannot go on.</summary>
     private Goal? SleepGoal()
@@ -600,6 +620,8 @@ public class CompanionMind
         preyRestsUntilMs = 0;
         hops = 0;
         KeepPlace();
+        preyAt = prey.Pos.XYZ;
+        preyAtMs = world.ElapsedMilliseconds;
         if (prey.GetBehavior<EntityBehaviorTaskAI>() is { } ai) ai.TaskManager.OnShouldExecuteTask += _ => Target != prey || world.ElapsedMilliseconds > preyRestsUntilMs;
     }
 
@@ -610,6 +632,11 @@ public class CompanionMind
     private Vec3d huntedFrom = new();
     private long huntedFromMs;
     private int hops;
+
+    // Where the prey last ran to. If it stays there and still nobody reaches it, there is no way, no matter how much the hunter runs around.
+    private const int CircleMs = 15000;
+    private Vec3d preyAt = new();
+    private long preyAtMs;
 
     private void KeepPlace()
     {
@@ -625,8 +652,15 @@ public class CompanionMind
     {
         double distance = prey.Pos.DistanceTo(animal.Pos);
         if (distance < 4 || animal.Pos.XYZ.DistanceTo(huntedFrom) > 1.5) KeepPlace();
-        if (world.ElapsedMilliseconds - huntedFromMs < StuckMs) return false;
+        if (distance < 2 || prey.Pos.XYZ.DistanceTo(preyAt) > 3)
+        {
+            preyAt = prey.Pos.XYZ;
+            preyAtMs = world.ElapsedMilliseconds;
+        }
+        bool circles = world.ElapsedMilliseconds - preyAtMs > CircleMs;
+        if (!circles && world.ElapsedMilliseconds - huntedFromMs < StuckMs) return false;
         KeepPlace();
+        preyAtMs = world.ElapsedMilliseconds;
         if (companion.Work.Kind == WorkKind.Hunt && hops++ < MaxHops && distance < FarthestHop && prey.OnGround && !prey.Swimming)
         {
             companion.JumpTo(prey.Pos.XYZ);

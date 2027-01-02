@@ -1,6 +1,6 @@
 {
 	// What animals and companions leave on the ground. A weak fertilizer: hold it and click farmland or a berry bush that was planted.
-	// Nobody has to clean up, after ten days in the game it is gone.
+	// Nobody has to clean up, after three days in the game it is gone. Heaps and dung on compost soil stay.
 	code: "dung",
 	class: "TrksDung",
 	entityClass: "TrksDung",
@@ -31,7 +31,7 @@
 	attributes: {
 		fertilizerProps: { n: 20, p: 6, k: 6 },
 		fertilizerTextureCode: "compost",
-		transientProps: { convertFrom: "dung", convertTo: "game:air", inGameHours: 240 }
+		transientProps: { convertFrom: "dung", convertTo: "game:air", inGameHours: 72 }
 	},
 	sounds: { place: "game:block/dirt", hit: "game:block/dirt", break: "game:block/dirt", walk: "game:walk/soil" },
 	guiTransform: { rotation: { x: -22.6, y: -45.3, z: 0 }, origin: { x: 0.5, y: 0.08, z: 0.5 }, scale: 2.8 },

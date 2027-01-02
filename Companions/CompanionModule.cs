@@ -30,6 +30,7 @@ public sealed class CompanionModule : IDisposable
     public const int PetEveryMs = 1500;
 
     private const double SharedDistance = 30, LostDistance = 100, PetDistance = 5, HoursBetweenPettings = 1, HoursBetweenGames = 0.5;
+    private const double DaysUntilHoney = 7;
     private const int MapStep = 4, TrailsMs = 2000, DungMs = 30000;
     private const int FightMs = 10000, WarnAgainMs = 90000;
 
@@ -48,6 +49,10 @@ public sealed class CompanionModule : IDisposable
 
     /// <summary>Where animals dug, and until when there is nothing to find again.</summary>
     public Dictionary<BlockPos, double> DugAt { get; } = new();
+
+    public bool HasHoney(BlockPos hive) => store.HasHoney(hive, Now);
+
+    public void TakeHoney(BlockPos hive) => store.TakeHoney(hive, Now + DaysUntilHoney * api.World.Calendar.HoursPerDay);
 
     private IServerNetworkChannel? channel;
     private readonly List<long> listeners = new();
@@ -547,6 +552,13 @@ public sealed class CompanionModule : IDisposable
         bool isWork = request.Action is CompanionAction.Search or CompanionAction.Dig or CompanionAction.Hunt or CompanionAction.Gather or CompanionAction.Track;
         if (isWork && WhyNotWork(companion, request.Action) is { } reason) return (false, player.Translate(reason, data.Name, CompanionWork.SenseToTrack));
 
+        // What it should look for: what stands in the order, otherwise what its owner chose in the window.
+        var wanted = request.Value > 0 && Enum.IsDefined((FindKind)request.Value) ? (FindKind)request.Value : data.LooksFor;
+        if (request.Action is CompanionAction.Search or CompanionAction.Gather && !companion.Species.CanSeek(wanted)) return CannotSeek(player, companion, wanted);
+
+        // Berries, resin and ore one by one only after it learned to, otherwise it brings whatever it finds.
+        if (request.Action == CompanionAction.Gather && !wanted.IsSpecial() && !companion.Has(PerkId.CuriousPaws)) wanted = FindKind.Anything;
+
         // On a leash it can only wait and watch. Whoever holds the leash is followed anyway.
         if (companion.Leash.Middle != null && request.Action is not (CompanionAction.Stay or CompanionAction.Guard)) return Say(false, companion.Leash.IsTied ? "companion-leash-tied" : "companion-leash-held");
         if (!companion.Obeys()) return Say(false, "companion-disobeys");
@@ -554,11 +566,11 @@ public sealed class CompanionModule : IDisposable
         {
             switch (request.Action)
             {
-                case CompanionAction.Search: companion.Work.Search(Enum.IsDefined((FindKind)request.Value) && request.Value != 0 ? (FindKind)request.Value : data.LooksFor); break;
+                case CompanionAction.Search: companion.Work.Search(wanted); break;
                 case CompanionAction.Dig: companion.Work.Dig(); break;
                 case CompanionAction.Hunt: companion.Work.Hunt(null); break;
                 case CompanionAction.Track: companion.Work.Track(); break;
-                default: companion.Work.Gather(); break;
+                default: companion.Work.Gather(wanted); break;
             }
             Remember(companion, CompanionPlace.Near);
             return Say(true, "companion-order-" + request.Action.ToString().ToLowerInvariant());
@@ -578,6 +590,9 @@ public sealed class CompanionModule : IDisposable
         Remember(companion, CompanionPlace.Near);
         return Say(true, "companion-order-" + request.Action.ToString().ToLowerInvariant());
     }
+
+    private static Answer CannotSeek(IServerPlayer player, CompanionBehavior companion, FindKind kind)
+        => (false, player.Translate("companion-seek-cannot", companion.Data.Name, player.Translate("companion-lookfor-" + kind.ToString().ToLowerInvariant())));
 
     /// <summary>The key of the reason, or null if it can work.</summary>
     private string? WhyNotWork(CompanionBehavior companion, CompanionAction action)
@@ -726,6 +741,7 @@ public sealed class CompanionModule : IDisposable
         if (request.Action == CompanionAction.LookFor)
         {
             if (!Enum.IsDefined((FindKind)request.Value)) return (false, player.Translate("companion-none"));
+            if (!companion.Species.CanSeek((FindKind)request.Value)) return CannotSeek(player, companion, (FindKind)request.Value);
             companion.Data.LooksFor = (FindKind)request.Value;
             Remember(companion, CompanionPlace.Near);
             return (true, player.Translate("companion-lookfor-done", name, player.Translate("companion-lookfor-" + companion.Data.LooksFor.ToString().ToLowerInvariant())));
@@ -779,14 +795,14 @@ public sealed class CompanionModule : IDisposable
 
     private double lastRefresh = -1;
 
-    /// <summary>How long a player has been in the game since we count it, in hours of the game.</summary>
+    /// <summary>How long a player has been in the game since we count it, in hours of the game. Without the time with /afk, so their companions need nothing meanwhile.</summary>
     public double OwnerHours(string uid) => store.OwnerHours(uid);
 
     private void CountOwnerHours()
     {
         double passed = lastRefresh < 0 ? 0 : Math.Max(0, Now - lastRefresh);
         lastRefresh = Now;
-        foreach (var player in api.World.AllOnlinePlayers.OfType<IServerPlayer>().Where(player => player.ConnectionState == EnumClientState.Playing)) store.AddOwnerHours(player.PlayerUID, passed);
+        foreach (var player in api.World.AllOnlinePlayers.OfType<IServerPlayer>().Where(player => player.ConnectionState == EnumClientState.Playing && !AfkLink.IsAfk(api, player.PlayerUID))) store.AddOwnerHours(player.PlayerUID, passed);
     }
 
     // ---- Fights ----
@@ -863,6 +879,27 @@ public sealed class CompanionModule : IDisposable
         Tell(companion.Data, "companion-notice-behind", companion.Data.Name);
     }
 
+    // ---- Traps on the map ----
+
+    /// <summary>Somebody set up a live trap.</summary>
+    public void AddTrap(BlockPos place, string ownerUid)
+    {
+        if (place.dimension != 0) return;
+        store.Traps.RemoveAll(trap => trap.Place.Equals(place));
+        store.Traps.Add(new() { OwnerUid = ownerUid, X = place.X, Y = place.Y, Z = place.Z });
+        CheckTraps();
+    }
+
+    /// <summary>Traps that are gone leave the map, no matter how. In areas that are not loaded nothing changes.</summary>
+    private void CheckTraps()
+    {
+        store.Traps.RemoveAll(trap => api.World.BlockAccessor.GetChunkAtBlockPos(trap.Place) != null && api.World.BlockAccessor.GetBlock(trap.Place) is not BlockLiveTrap);
+        foreach (var trap in store.Traps)
+        {
+            if (api.World.BlockAccessor.GetBlockEntity<BlockEntityAnimalTrap>(trap.Place) is { } found) trap.HasAnimal = found.TrapState == EnumTrapState.Trapped;
+        }
+    }
+
     // ---- What players see ----
 
     private void Refresh()
@@ -875,6 +912,7 @@ public sealed class CompanionModule : IDisposable
             Remember(companion, CompanionPlace.Near);
             if (IsOn) Dung.SmellAt(companion);
         }
+        CheckTraps();
         foreach (var player in api.World.AllOnlinePlayers.OfType<IServerPlayer>()) SendTo(player);
     }
 
@@ -890,6 +928,7 @@ public sealed class CompanionModule : IDisposable
     public CompanionList ListFor(IServerPlayer player)
     {
         var list = new CompanionList { CanPlay = IsOn && Config.Play, ShowsOnMap = IsOn && Config.ShowOnMap, IsOn = IsOn, CanCarryDead = IsOn && Config.CarryWeight > 0, MaxPerPlayer = Config.MaxPerPlayer, CanWork = Config.Work, CanShareWithGuild = GuildLink.IsThere(api) };
+        if (IsOn && Config.ShowTrapsOnMap) list.Traps = store.Traps.Where(trap => trap.OwnerUid == player.PlayerUID).ToList();
         foreach (var record in store.Of(player.PlayerUID).OrderBy(record => record.Info.Id))
         {
             record.Info.IsMine = true;
@@ -922,6 +961,7 @@ public sealed class CompanionModule : IDisposable
             Work = companion.Work.Kind,
             LooksFor = data.LooksFor,
             CanHunt = companion.Species.CanHunt,
+            Seeks = companion.Species.Seeks.ToList(),
             EntityId = companion.entity.EntityId,
             CanBeCarried = companion.Species.FitsIntoBackpack,
             Temperament = data.Temperament,

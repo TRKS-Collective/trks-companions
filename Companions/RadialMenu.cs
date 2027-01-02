@@ -14,7 +14,7 @@ namespace TrksCompanions;
 public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Action<string> openWindow) : UiWheel(capi)
 {
     /// <summary>What a part does that is not an order.</summary>
-    private enum Opens { Nothing, Window, Work, Orders }
+    private enum Opens { Nothing, Window, Work, Orders, Targets }
 
     /// <param name="TextKey">The name. The sentence that explains it has the same key with "-about" at the end.</param>
     private sealed record Part(string TextKey, UiIconKind Icon, CompanionAction? Action, Opens Opens = Opens.Nothing);
@@ -46,10 +46,24 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
         new("companion-menu-back", UiIconKind.Back, null, Opens.Orders),
         new("companion-menu-stopwork", UiIconKind.Stop, CompanionAction.StopWork),
         new("companion-menu-hunt", UiIconKind.Target, CompanionAction.Hunt),
-        new("companion-menu-track", UiIconKind.Paws, CompanionAction.Track)
+        new("companion-menu-track", UiIconKind.Paws, CompanionAction.Track),
+        new("companion-menu-target", UiIconKind.Page, null, Opens.Targets)
     ];
 
-    private bool showsWork;
+    private static UiIconKind IconOf(FindKind kind) => kind switch
+    {
+        FindKind.Food or FindKind.Resin => UiIconKind.Basket,
+        FindKind.Animals or FindKind.Carcasses => UiIconKind.Paws,
+        FindKind.Danger => UiIconKind.Shield,
+        FindKind.Ore => UiIconKind.Pick,
+        FindKind.Worms => UiIconKind.Shovel,
+        FindKind.Hives => UiIconKind.House,
+        FindKind.Eggs => UiIconKind.Ball,
+        FindKind.Fish => UiIconKind.Target,
+        _ => UiIconKind.Search
+    };
+
+    private Opens shown = Opens.Orders;
     private CompanionList list = new();
     private Vec3d? place;
 
@@ -61,7 +75,7 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
     {
         list = newList;
         place = lookedAt;
-        showsWork = false;
+        shown = Opens.Orders;
         KeepSelection();
         TryOpen();
     }
@@ -100,6 +114,7 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
         var choices = Choices;
         if (choices.Count < 2) return;
         selected = choices[GameMath.Mod(choices.IndexOf(selected) + step, choices.Count)];
+        if (shown == Opens.Targets && Selected is not { IsMine: true }) shown = Opens.Work; // What to look for is chosen for one companion.
         capi.Gui.PlaySound("menubutton_press");
         Rebuild();
     }
@@ -114,23 +129,52 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
         {
             string hint = Choices.Count > 1 ? CompanionClient.Text("companion-menu-change") : "";
             if (Selected is not { } info) return new UiWheelMiddle(CompanionClient.Text("companion-menu-all"), Hint: hint);
+            if (shown != Opens.Orders) return new UiWheelMiddle(info.Name, CompanionClient.Text("companion-menu-target-now", KindName(info.LooksFor)), Hint: hint);
             return new UiWheelMiddle(info.Name, CompanionClient.Text("companion-state-" + CompanionCommands.StateOf(info)), Math.Clamp(info.Health / 100.0, 0, 1),
                 CompanionClient.Text("companion-menu-health", info.Health), hint);
         }
     }
 
-    protected override IReadOnlyList<UiWheelPart> Parts => (showsWork ? WorkParts : OrderParts).Select(ToWheelPart).ToList();
+    protected override IReadOnlyList<UiWheelPart> Parts => shown == Opens.Targets ? Targets() : (shown == Opens.Work ? WorkParts : OrderParts).Select(ToWheelPart).ToList();
+
+    /// <summary>What the chosen companion can look for. Each kind of animal has its own.</summary>
+    private List<UiWheelPart> Targets()
+    {
+        var kinds = Selected?.CanFind ?? [];
+        return
+        [
+            .. kinds.Select(kind => new UiWheelPart(IconOf(kind), KindName(kind), CompanionClient.Text($"companion-lookfor-{kind.ToString().ToLowerInvariant()}-about"), () => Choose(kind), true, ClosesWheel: false)),
+            new UiWheelPart(UiIconKind.Back, CompanionClient.Text("companion-menu-back"), CompanionClient.Text("companion-menu-back-about"), () => Show(Opens.Work), true, ClosesWheel: false)
+        ];
+    }
+
+    private static string KindName(FindKind kind) => CompanionClient.Text("companion-lookfor-" + kind.ToString().ToLowerInvariant());
+
+    private void Choose(FindKind kind)
+    {
+        send(new CompanionRequest { Action = CompanionAction.LookFor, Id = selected, Value = (int)kind });
+        if (Selected is { } info) info.LooksFor = kind; // The server sends it too, but only a moment later.
+        Show(Opens.Work);
+    }
+
+    private void Show(Opens wheel)
+    {
+        shown = wheel;
+        Rebuild();
+    }
 
     private UiWheelPart ToWheelPart(Part part)
     {
         if (part.Action == CompanionAction.Carry && Selected?.Place == CompanionPlace.InPack) part = SetDown;
-        return new UiWheelPart(part.Icon, CompanionClient.Text(part.TextKey), CompanionClient.Text(part.TextKey + "-about"), () => Choose(part), IsPossible(part),
-            ClosesWheel: part.Opens is not (Opens.Work or Opens.Orders));
+        string about = part.TextKey + (part.Opens == Opens.Targets && Selected == null ? "-pickone" : "-about");
+        return new UiWheelPart(part.Icon, CompanionClient.Text(part.TextKey), CompanionClient.Text(about), () => Choose(part), IsPossible(part),
+            ClosesWheel: part.Opens is not (Opens.Work or Opens.Orders or Opens.Targets));
     }
 
     private bool IsPossible(Part part)
     {
         if (part.Opens == Opens.Work) return list.CanWork && (Selected == null || Selected is { HurtHours: 0, Place: CompanionPlace.Near, IsYoung: false });
+        if (part.Opens == Opens.Targets) return Selected is { IsMine: true, Place: CompanionPlace.Near };
         if (part.Action == null) return true;
         if (part.Action == CompanionAction.Carry) return Selected is { IsMine: true, CanBeCarried: true, Place: CompanionPlace.Near or CompanionPlace.InPack };
         if (part.Action == CompanionAction.GoTo && place == null) return false;
@@ -141,11 +185,7 @@ public class RadialMenu(ICoreClientAPI capi, Action<CompanionRequest> send, Acti
 
     private void Choose(Part part)
     {
-        if (part.Opens is Opens.Work or Opens.Orders)
-        {
-            showsWork = part.Opens == Opens.Work;
-            Rebuild();
-        }
+        if (part.Opens is Opens.Work or Opens.Orders or Opens.Targets) Show(part.Opens);
         else if (part.Action is { } action) send(new CompanionRequest { Action = action, Id = selected, X = place?.X ?? 0, Y = place?.Y ?? 0, Z = place?.Z ?? 0 });
         else openWindow(selected);
     }

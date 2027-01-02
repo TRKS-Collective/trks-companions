@@ -17,7 +17,7 @@ public class CompanionCommands
 
     private static readonly string[] Orders = ["follow", "stay", "guard", "roam", "home", "come", "go", "pet", "search", "gather", "dig", "hunt", "track", "stop", "carry"];
     private static readonly string[] Words = ["list", .. Orders, "character", "name", "share", "release"];
-    private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore"];
+    private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore", "worms", "hives", "eggs", "fish", "carcasses"]; // In the order of FindKind.
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];
 
     private static readonly string[] AdminWords = ["tame", "teach", "temperament"];
@@ -93,9 +93,9 @@ public class CompanionCommands
         var names = Own(player).Select(info => KeyValuePair.Create(info.Name, ""));
         return arguments switch
         {
-            ["search"] => names.Concat(FindWords.Select(word => KeyValuePair.Create(word, ""))),
+            ["search"] or ["gather"] => names.Concat(FindWords.Select(word => KeyValuePair.Create(word, ""))),
             [_] when arguments[0] != "list" => names,
-            ["search", _] => FindWords.Select(word => KeyValuePair.Create(word, "")),
+            ["search", _] or ["gather", _] => FindWords.Select(word => KeyValuePair.Create(word, "")),
             ["share", _] => SharingWords.Where(word => word != "guild" || GuildLink.IsThere(api)).Select(word => KeyValuePair.Create(word, "")),
             ["release", _] => [KeyValuePair.Create("confirm", "")],
             _ => []
@@ -113,10 +113,11 @@ public class CompanionCommands
         string behind = found == null ? "" : rest[found.Name.Length..].Trim();
         if (Orders.Contains(word))
         {
-            // Behind "search" can stand what to look for, with or without a name before it.
-            int kind = word == "search" ? Array.IndexOf(FindWords, (found == null ? rest : behind).ToLowerInvariant()) : -1;
+            // Behind "search" and "gather" can stand what to look for, with or without a name before it.
+            bool canChoose = word is "search" or "gather";
+            int kind = canChoose ? Array.IndexOf(FindWords, (found == null ? rest : behind).ToLowerInvariant()) : -1;
             if (rest != "" && found == null && kind < 0) return (false, player.Translate("companion-unknown", rest));
-            if (word == "search" && behind != "" && kind < 0) return (false, player.Translate("companion-usage"));
+            if (canChoose && behind != "" && kind < 0) return (false, player.Translate("companion-usage"));
             string name = word switch { "go" => "GoTo", "stop" => "StopWork", _ => word };
             var request = new CompanionRequest { Action = Enum.Parse<CompanionAction>(name, ignoreCase: true), Id = found?.Id ?? "", Value = Math.Max(0, kind) };
             if (word == "go")

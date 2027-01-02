@@ -62,6 +62,10 @@ public class CompanionsConfig
     [SettingGroup("rules")]
     public bool ShowOnMap { get; set; } = true;
 
+    /// <summary>Players see the live traps they set up on the map and the minimap.</summary>
+    [SettingGroup("rules")]
+    public bool ShowTrapsOnMap { get; set; } = true;
+
     /// <summary>Companions can search, gather, dig and hunt on order.</summary>
     [SettingGroup("work")]
     public bool Work { get; set; } = true;

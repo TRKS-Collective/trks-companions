@@ -50,6 +50,19 @@ public class BlockEntityDung : BlockEntityTransient
         Keeper?.Lying.Remove(this);
     }
 
+    /// <summary>On compost soil it stays, as on a compost heap.</summary>
+    private bool IsOnCompost => Api.World.BlockAccessor.GetBlock(Pos.DownCopy()).Code.Path.StartsWith("soil-compost");
+
+    public override void CheckTransition(float dt)
+    {
+        if (IsOnCompost) return;
+        base.CheckTransition(dt);
+
+        // Dung from before this rule has more time left.
+        double hours = Block.Attributes!["transientProps"]["inGameHours"].AsDouble(72);
+        if (nameKey != "" && AgeInHours > hours && Api.World.BlockAccessor.GetBlock(Pos).Id == Block.Id) Api.World.BlockAccessor.SetBlock(0, Pos);
+    }
+
     public void LeftBy(Entity animal, bool isKnown)
     {
         AnimalId = animal.EntityId;
@@ -70,6 +83,7 @@ public class BlockEntityDung : BlockEntityTransient
     public override void GetBlockInfo(IPlayer forPlayer, StringBuilder text)
     {
         base.GetBlockInfo(forPlayer, text);
+        if (IsOnCompost) text.AppendLine(CompanionClient.Text("dung-compost"));
         if (nameKey == "") return;
         text.AppendLine(IsKnown ? CompanionClient.Text("dung-from", Lang.GetMatching(nameKey)) : CompanionClient.Text("dung-unknown"));
         text.AppendLine(CompanionClient.Text(AgeInHours < 4 ? "dung-fresh" : AgeInHours < 48 ? "dung-dry" : "dung-old"));

@@ -267,7 +267,7 @@ public class CompanionDialog : UiWindow
         page.Button(Width - Space - 124, top - 1, 124, Text("companion-window-rename"), () => Send(CompanionAction.Rename, text: typedName));
 
         top = Row("lookfor");
-        AddChoice(page, right, top, control, "lookfor", Enum.GetValues<FindKind>(), info.LooksFor, CompanionAction.LookFor);
+        AddChoice(page, right, top, control, "lookfor", info.CanFind.ToArray(), info.LooksFor, CompanionAction.LookFor);
 
         top = Row("share", CompanionModule.TrustToShare);
         var sharing = Enum.GetValues<CompanionSharing>().Where(value => value != CompanionSharing.Guild || list.CanShareWithGuild).ToArray();

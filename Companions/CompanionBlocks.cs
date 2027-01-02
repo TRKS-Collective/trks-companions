@@ -19,7 +19,7 @@ public static class AllSpecies
     public static List<Species> Of(ICoreAPI api) => ObjectCacheUtil.GetOrCreate(api, "trkscompanions-species", () => api.World.EntityTypes
         .Select(type => (Type: type, Config: (api.Side == EnumAppSide.Server ? type.Server?.BehaviorsAsJsonObj : type.Client?.BehaviorsAsJsonObj)?.FirstOrDefault(behavior => behavior["code"].AsString() == CompanionBehavior.Code)))
         .Where(entry => entry.Config != null)
-        .Select(entry => new Species(entry.Config!, entry.Type.Attributes))
+        .Select(entry => new Species(api, entry.Config!, entry.Type.Attributes))
         .ToList());
 
     public static bool AnyEats(ICoreAPI api, ItemStack? stack) => stack != null && Of(api).Exists(species => species.Eats(stack));
@@ -271,6 +271,15 @@ public class BlockLiveTrap : BlockAnimalTrap
 {
     /// <summary>Time for a player with room to pick it up first.</summary>
     private const int LyingMilliseconds = 3000;
+
+    private CompanionModule? Companions => api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.Companions;
+
+    public override bool DoPlaceBlock(IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel, ItemStack byItemStack)
+    {
+        if (!base.DoPlaceBlock(world, byPlayer, blockSel, byItemStack)) return false;
+        if (byPlayer is IServerPlayer) Companions?.AddTrap(blockSel.Position, byPlayer.PlayerUID);
+        return true;
+    }
 
     public static bool HasAnimal(ItemStack? stack) => stack?.Attributes.HasAttribute("animalSerialized") == true;
 

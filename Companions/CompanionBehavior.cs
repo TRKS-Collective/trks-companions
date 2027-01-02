@@ -48,6 +48,8 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>How much of the food bar a small animal fills.</summary>
     private const float PreyFills = 70;
 
+    private const float WormFills = 8;
+
     /// <summary>A wild animal forgets that much of its trust when a player hits it.</summary>
     private const float LostByHitting = 25;
 
@@ -104,7 +106,7 @@ public class CompanionBehavior : EntityBehavior
     public override void Initialize(EntityProperties properties, JsonObject attributes)
     {
         base.Initialize(properties, attributes);
-        Species = new Species(attributes, properties.Attributes);
+        Species = new Species(entity.Api, attributes, properties.Attributes);
         Gear = new CompanionGear(entity, Species.Size);
         if (!IsServer) entity.WatchedAttributes.RegisterModifiedListener(CompanionGear.TreeName, OnGearChanged);
     }
@@ -228,7 +230,7 @@ public class CompanionBehavior : EntityBehavior
         // The game does not run places without players, and players sleep through whole nights. The animal looked after itself in the meantime.
         double hours = Math.Max(0, Now - Data.NeedsAt), ownerHours = Module!.OwnerHours(Data.OwnerUid);
 
-        // Only the time counts in which its owner was in the game, also if the animal was not in memory.
+        // Only the time counts in which its owner was in the game and not away with /afk, also if the animal was not in memory.
         if (Module.Config.OfflineProtection && Data.NeedsOwnerHours >= 0) hours = Math.Clamp(ownerHours - Data.NeedsOwnerHours, 0, hours);
         Data.NeedsOwnerHours = ownerHours;
         bool wasAlone = hours > 1;
@@ -542,6 +544,13 @@ public class CompanionBehavior : EntityBehavior
         entity.TeleportToDouble(place.X, place.Y, place.Z);
     }
 
+    /// <summary>Bees hurt a little through the thick fur, but never badly.</summary>
+    public void GetStung()
+    {
+        entity.World.PlaySoundAt(new AssetLocation("game:sounds/creature/beesting"), entity, null, true, 16);
+        if (health != null && HealthShare > 0.5) health.Health -= 1;
+    }
+
     // ---- Food and water ----
 
     /// <summary>A wild animal that just ate leaves players alone.</summary>
@@ -560,6 +569,14 @@ public class CompanionBehavior : EntityBehavior
         PlayEat(eaten);
         if (Data.IsTame) Eat(eaten);
         else Data.CalmUntil = Now + Math.Max(3, Species.HoursBetweenMeals);
+    }
+
+    /// <summary>It found something to eat in nature, so it fills less than a meal from its owner.</summary>
+    public void EatFind(ItemStack food)
+    {
+        Data[Trait.Food] += WormFills * food.StackSize;
+        Data.Digesting += WormFills * food.StackSize;
+        PlayEat(food);
     }
 
     public void EatFrom(BlockEntityBowl bowl)

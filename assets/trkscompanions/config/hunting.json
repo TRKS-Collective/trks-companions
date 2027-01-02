@@ -1,0 +1,19 @@
+{
+	// How each kind of animal hunts and what it looks for, by the "kind" of its entry in patches/companions.json.
+	// "prey": what it hunts on its own when it is hungry. "orderedPrey": what it hunts on order, "*" for every wild animal.
+	// "seeks": what it can look for besides food, animals, danger, resin and ore, which every companion finds: worms, hives, eggs, fish, carcasses.
+	// Only the kinds in patches/companions.json can be tamed. The others are prepared here, so a new one needs only its entry there.
+
+	wolf: { prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["carcasses"] },
+	raccoon: { orderedPrey: ["hare-*", "chicken-*"], seeks: ["worms", "hives", "eggs", "fish"] },
+
+	// ---- Not tamable yet ----
+	bear: { prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["hives", "worms", "fish", "carcasses"] },
+	fox: { prey: ["hare-*", "chicken-*"], orderedPrey: ["hare-*", "chicken-*"], seeks: ["worms", "eggs", "carcasses"] },
+	hyena: { prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["carcasses", "eggs"] },
+	cat: { prey: ["hare-*", "chicken-*"], orderedPrey: ["*"], seeks: ["fish"] },
+	pig: { seeks: ["worms", "eggs"] },
+
+	// Plant eaters do not hunt.
+	deer: {}, moose: {}, horse: {}, goat: {}, sheep: {}, gazelle: {}, camel: {}
+}
