@@ -518,7 +518,7 @@ public class CompanionWork
             {
                 failures = 0;
                 shownMs = world.ElapsedMilliseconds;
-                if (trail.IsHurt) ShowBlood();
+                if (trail.IsHurt && companion.Has(PerkId.BloodTracker)) ShowBlood();
             },
             StopIf = () => AnimalOf(trail) != null,
             StayWhile = () => IsOwnerFar && world.ElapsedMilliseconds < shownMs + WaitOnTrailMs,
