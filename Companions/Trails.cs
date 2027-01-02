@@ -21,8 +21,11 @@ public sealed class Trail(long entityId, string nameKey)
 
     public string NameKey { get; } = nameKey;
 
-    /// <summary>It lost much health and did not recover yet, so its trail lasts longer.</summary>
+    /// <summary>It lost much health and did not recover yet, or it bled a short time ago, so its trail lasts longer.</summary>
     public bool IsHurt { get; set; }
+
+    /// <summary>When it was last seen bleeding, in hours of the calendar. Only with the mod Blood Trail.</summary>
+    public double? BledAt { get; set; }
 
     public List<TrailPoint> Points { get; } = new();
 
@@ -52,6 +55,11 @@ public sealed class Trails(ICoreServerAPI api)
     private const float HurtBelow = 0.7f;
 
     public static bool IsHurt(Entity animal) => animal.GetBehavior<EntityBehaviorHealth>() is { MaxHealth: > 0 } health && health.Health / health.MaxHealth < HurtBelow;
+
+    /// <summary>The mod Blood Trail sets this on an animal for some seconds after a hit. Reading it needs nothing of that mod.</summary>
+    private const string BleedingFlag = "isBleeding";
+
+    private readonly bool hasBloodTrail = api.ModLoader.IsModEnabled("bloodtrail");
 
     private const double NearPlayers = 64, Step = 4;
     private const int MaxPoints = 80, MaxTrails = 300;
@@ -91,7 +99,8 @@ public sealed class Trails(ICoreServerAPI api)
     private void Add(Entity entity)
     {
         if (!all.TryGetValue(entity.EntityId, out var trail)) all[entity.EntityId] = trail = new Trail(entity.EntityId, Find.NameKeyOf(entity));
-        trail.IsHurt = IsHurt(entity);
+        if (hasBloodTrail && entity.WatchedAttributes.GetBool(BleedingFlag)) trail.BledAt = Now;
+        trail.IsHurt = IsHurt(entity) || Now - trail.BledAt < HoursIfHurt;
         if (entity.FeetInLiquid || entity.Swimming) return; // Water takes the scent away.
         var place = entity.Pos.XYZ;
         if (trail.Points.Count > 0)
