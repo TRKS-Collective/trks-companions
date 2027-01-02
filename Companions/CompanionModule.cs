@@ -64,6 +64,7 @@ public sealed class CompanionModule : IDisposable
         store = new CompanionStore(api);
         Dung = new AnimalDung(api, config);
         Trails = new Trails(api);
+        Strays = new Strays(api, this);
     }
 
     public CompanionsConfig Config { get; }
@@ -71,6 +72,8 @@ public sealed class CompanionModule : IDisposable
     public AnimalDung Dung { get; }
 
     public Trails Trails { get; }
+
+    public Strays Strays { get; }
 
     private readonly PingOrders pings = new();
 
@@ -87,6 +90,7 @@ public sealed class CompanionModule : IDisposable
         DebugCommand.Add(api, PlayerText.Texts, "companion-notices", "debug-companion-notices", ShowSampleNotices);
         DebugCommand.Add(api, PlayerText.Texts, "companion-trails", "debug-companion-trails", ShowTrails);
         DebugCommand.Add(api, PlayerText.Texts, "companion-effects", "debug-companion-effects", ShowSampleEffects);
+        DebugCommand.Add(api, PlayerText.Texts, "companion-pen", "debug-companion-pen", ShowPen);
         api.Event.OnPlayerInteractEntity += OnPlayerHits;
         api.Event.BreakBlock += OnBreakBlock;
         api.Event.PlayerNowPlaying += TellMissed;
@@ -97,6 +101,7 @@ public sealed class CompanionModule : IDisposable
         listeners.Add(api.Event.RegisterGameTickListener(_ => Refresh(), RefreshMs));
         listeners.Add(api.Event.RegisterGameTickListener(_ => { if (IsOn && Config.Work) Trails.Update(); }, TrailsMs));
         listeners.Add(api.Event.RegisterGameTickListener(_ => Dung.Update(), DungMs));
+        listeners.Add(api.Event.RegisterGameTickListener(_ => Strays.Update(), Strays.EveryMs));
     }
 
     public void Dispose()
@@ -850,7 +855,16 @@ public sealed class CompanionModule : IDisposable
     }
 
     public void OnBadlyHurt(CompanionBehavior companion)
-        => Tell(companion.Data, companion.BedPlace != null ? "companion-notice-hurt" : "companion-notice-hurt-nobed", companion.Data.Name, Math.Ceiling(Config.RecoveryHours));
+        => Tell(companion.Data, companion.BedPlace != null ? "companion-notice-hurt" : "companion-notice-hurt-nobed", companion.Data.Name, Math.Ceiling(companion.RecoveryHours));
+
+    /// <summary>A companion expects young ones.</summary>
+    public void OnExpecting(CompanionBehavior companion) => Tell(companion.Data, "companion-notice-expecting", companion.Data.Name);
+
+    public void OnBorn(CompanionBehavior mother, int children)
+    {
+        mother.ShowAround(CompanionBehavior.HeartPacket);
+        Tell(mother.Data, children == 1 ? "companion-notice-born-one" : "companion-notice-born", mother.Data.Name, children);
+    }
 
     public void OnRecovered(CompanionBehavior companion) => Tell(companion.Data, "companion-notice-recovered", companion.Data.Name);
 
@@ -1052,6 +1066,29 @@ public sealed class CompanionModule : IDisposable
             foreach (var point in trail.Points) api.World.SpawnParticles(new SimpleParticleProperties(6, 0, color, point.Place.AddCopy(-0.1, 0.1, -0.1), new Vec3d(0.2, 0.5, 0.2), new Vec3f(), new Vec3f(), 12, 0, 0.3f, 0.3f, EnumParticleModel.Cube) { VertexFlags = 200 });
         }
         return (true, PlayerText.In(language, "debug-companion-trails-done", trails.Count, string.Join(", ", trails.Select(trail => Lang.GetMatchingL(language, trail.NameKey)).Distinct())));
+    }
+
+    private const int PenHighlight = 7301, PenHighlightMs = 20000;
+
+    /// <summary>Colours the ground of the pen around the nearest sleeping place, so that a gap in the fence is easy to find.</summary>
+    private Answer ShowPen(IServerPlayer? asking, string language)
+    {
+        if (asking == null) return (false, PlayerText.In(language, "debug-needs-player"));
+        BlockPos here = asking.Entity.Pos.AsBlockPos, bed = here.Copy();
+        double best = double.MaxValue;
+        api.World.BlockAccessor.WalkBlocks(here.AddCopy(-16, -6, -16), here.AddCopy(16, 6, 16), (block, x, y, z) =>
+        {
+            if (block is not BlockCompanionBed || here.DistanceSqTo(x, y, z) >= best) return;
+            best = here.DistanceSqTo(x, y, z);
+            bed = new BlockPos(x, y, z, here.dimension);
+        });
+        if (best == double.MaxValue) return (false, PlayerText.In(language, "debug-companion-pen-nobed"));
+        var pen = Pens.Of(api).At(bed);
+        if (!pen.IsEnclosed) return (false, PlayerText.In(language, "debug-companion-pen-none"));
+        var ground = pen.Places.Select(place => place.AddCopy(0, -0.1, 0).AsBlockPos).Distinct().ToList();
+        api.World.HighlightBlocks(asking, PenHighlight, ground, ground.Select(_ => ColorUtil.ToRgba(90, 60, 200, 90)).ToList());
+        api.Event.RegisterCallback(_ => api.World.HighlightBlocks(asking, PenHighlight, []), PenHighlightMs);
+        return (true, PlayerText.In(language, pen.IsComplete ? "debug-companion-pen-done" : "debug-companion-pen-incomplete", pen.Places.Count, pen.Room));
     }
 
     /// <summary>Hearts first, then the sparkles of a new level, around the nearest wolf or raccoon.</summary>

@@ -63,9 +63,59 @@ public static class DrinkingWater
     }
 }
 
-/// <summary>A bowl for food or water. What is in it stands in BlockEntityBowl, the look is a variant of the block.</summary>
+/// <summary>A bowl or a trough for food and water. What is in it stands in BlockEntityBowl, the look is a variant of the block.</summary>
 public class BlockBowl : Block
 {
+    private const string SizeAttribute = "trksBowl";
+
+    /// <summary>How many pieces of each kind of food fit.</summary>
+    public int MaxFood { get; private set; } = 8;
+
+    /// <summary>In portions, four are a litre.</summary>
+    public int MaxWater { get; private set; } = 8;
+
+    /// <summary>How many different kinds of food fit next to each other.</summary>
+    public int MaxKinds { get; private set; } = 1;
+
+    /// <summary>Food and water have compartments of their own, as in the trough.</summary>
+    public bool HoldsBoth { get; private set; }
+
+    public override void OnLoaded(ICoreAPI api)
+    {
+        base.OnLoaded(api);
+        if (Attributes?[SizeAttribute] is not { Exists: true } size) return;
+        MaxFood = size["food"].AsInt(8);
+        MaxWater = size["water"].AsInt(8);
+        MaxKinds = size["kinds"].AsInt(1);
+        HoldsBoth = size["both"].AsBool();
+    }
+
+    /// <summary>The names of rocks and metals come from the game. So one text is enough for all bowls of stone and one for all of metal.</summary>
+    private string? NameByMaterial => Attributes?[SizeAttribute]["name"].AsString() switch
+    {
+        "stone" => CompanionClient.Text("bowl-name-stone", Lang.Get("game:rock-" + Variant["rock"])),
+        "metal" => CompanionClient.Text("bowl-name-metal", Lang.GetIfExists("game:material-" + Variant["metal"]) ?? CompanionClient.Text("material-" + Variant["metal"])),
+        "clay" => CompanionClient.Text("bowl-name-clay"),
+        _ => null
+    };
+
+    public override string GetHeldItemName(ItemStack itemStack) => NameByMaterial ?? base.GetHeldItemName(itemStack);
+
+    public override string GetPlacedBlockName(IWorldAccessor world, BlockPos pos) => NameByMaterial ?? base.GetPlacedBlockName(world, pos);
+
+    public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
+    {
+        base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
+        dsc.AppendLine(CompanionClient.Text(HoldsBoth ? "bowl-size-both" : "bowl-size", MaxFood * MaxKinds, MaxWater * DrinkingWater.LitresPerPortion));
+    }
+
+    /// <summary>What a player gets for it, whatever is inside and however it stands.</summary>
+    private ItemStack AsItem(IWorldAccessor world)
+    {
+        var block = world.GetBlock(CodeWithVariant("content", "empty"));
+        return new(Variant["side"] == null ? block : world.GetBlock(block!.CodeWithVariant("side", "ns")));
+    }
+
     public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection selection)
     {
         if (!world.Claims.TryAccess(player, selection.Position, EnumBlockAccessFlags.Use)) return false;
@@ -75,12 +125,10 @@ public class BlockBowl : Block
 
     public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos position, IPlayer player, float dropQuantityMultiplier = 1)
     {
-        var drops = new List<ItemStack> { new(world.GetBlock(CodeWithVariant("content", "empty"))) };
-        if (world.BlockAccessor.GetBlockEntity<BlockEntityBowl>(position)?.Food is { } food) drops.Add(food.Clone());
-        return drops.ToArray();
+        return [AsItem(world), .. world.BlockAccessor.GetBlockEntity<BlockEntityBowl>(position)?.Foods.Select(food => food.Clone()) ?? []];
     }
 
-    public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos position) => new(world.GetBlock(CodeWithVariant("content", "empty")));
+    public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos position) => AsItem(world);
 
     public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer player)
     {
@@ -95,26 +143,31 @@ public class BlockBowl : Block
     }
 }
 
-/// <summary>The content of a bowl: up to 8 pieces of one food, or 8 portions of water, which are 2 litres.</summary>
+/// <summary>The content of a bowl. How much fits stands in its block.</summary>
 public class BlockEntityBowl : BlockEntity, IPointOfInterest
 {
-    private const int MaxFood = 8, MaxWater = 8;
-
     private int water;
 
-    public ItemStack? Food { get; private set; }
+    private BlockBowl? Bowl => Block as BlockBowl;
+
+    private int MaxFood => Bowl?.MaxFood ?? 8;
+
+    private int MaxWater => Bowl?.MaxWater ?? 8;
+
+    /// <summary>One stack for each kind of food. A bowl has one, a trough several.</summary>
+    public List<ItemStack> Foods { get; } = new();
 
     public bool HasWater => water > 0;
 
     /// <summary>Where the animals of the game look for places. Ours ask for this class, others do not know the type.</summary>
-    public string Type => "trkscompanionbowl";
+    public virtual string Type => "trkscompanionbowl";
 
     public Vec3d Position => Pos.ToVec3d().Add(0.5, 0.1, 0.5);
 
     public override void Initialize(ICoreAPI api)
     {
         base.Initialize(api);
-        Food?.ResolveBlockOrItem(api.World);
+        Foods.ForEach(food => food.ResolveBlockOrItem(api.World));
         if (api.Side == EnumAppSide.Server) api.ModLoader.GetModSystem<POIRegistry>()!.AddPOI(this);
     }
 
@@ -135,11 +188,13 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
         if (Api?.Side == EnumAppSide.Server) Api.ModLoader.GetModSystem<POIRegistry>()!.RemovePOI(this);
     }
 
+    /// <summary>The first food in it that this kind of animal likes.</summary>
+    public ItemStack? FoodFor(Species species) => Foods.Find(species.Eats);
+
     /// <summary>One piece is eaten.</summary>
-    public void TakeFood()
+    public void TakeFood(ItemStack food)
     {
-        if (Food == null) return;
-        if (--Food.StackSize <= 0) Food = null;
+        if (--food.StackSize <= 0) Foods.Remove(food);
         Changed();
     }
 
@@ -164,16 +219,17 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
 
     private bool FillFood(ItemSlot slot)
     {
-        if (water > 0) return false;
-        if (Food != null && !Food.Equals(Api.World, slot.Itemstack!, GlobalConstants.IgnoredStackAttributes)) return false;
-        int amount = System.Math.Min(slot.StackSize, MaxFood - (Food?.StackSize ?? 0));
+        if (water > 0 && Bowl?.HoldsBoth != true) return false;
+        var same = Foods.Find(food => food.Equals(Api.World, slot.Itemstack!, GlobalConstants.IgnoredStackAttributes));
+        if (same == null && Foods.Count >= (Bowl?.MaxKinds ?? 1)) return false;
+        int amount = System.Math.Min(slot.StackSize, MaxFood - (same?.StackSize ?? 0));
         if (amount <= 0) return false;
         if (Api.Side == EnumAppSide.Client) return true;
 
-        var added = slot.TakeOut(amount);
+        var added = slot.TakeOut(amount)!;
         slot.MarkDirty();
-        if (Food == null) Food = added;
-        else Food.StackSize += added!.StackSize;
+        if (same == null) Foods.Add(added);
+        else same.StackSize += added.StackSize;
         Api.World.PlaySoundAt(new AssetLocation("sounds/player/build"), Pos, 0, null, true, 16);
         Changed();
         return true;
@@ -181,7 +237,7 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
 
     private bool FillWater(IPlayer player, ItemSlot slot, BlockLiquidContainerBase container)
     {
-        if (Food != null || water >= MaxWater || container.GetContent(slot.Itemstack!) is not { } content || !DrinkingWater.IsWater(content)) return false;
+        if ((Foods.Count > 0 && Bowl?.HoldsBoth != true) || water >= MaxWater || container.GetContent(slot.Itemstack!) is not { } content || !DrinkingWater.IsWater(content)) return false;
         if (Api.Side == EnumAppSide.Client) return true;
         if (!DrinkingWater.IsGood(content.Collectible.Code))
         {
@@ -199,11 +255,11 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
 
     private bool Empty(IPlayer player)
     {
-        if (Food == null && water == 0) return false;
+        if (Foods.Count == 0 && water == 0) return false;
         if (Api.Side == EnumAppSide.Client) return true;
-        if (Food != null && !player.InventoryManager.TryGiveItemstack(Food)) Api.World.SpawnItemEntity(Food, Position);
-        Food = null;
-        water = 0;
+        if (Foods.Count == 0) water = 0;
+        foreach (var food in Foods.Where(food => !player.InventoryManager.TryGiveItemstack(food, true) && food.StackSize > 0)) Api.World.SpawnItemEntity(food, Position);
+        Foods.Clear(); // The water stays until the next click if there was food too.
         Changed();
         return true;
     }
@@ -211,7 +267,7 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
     /// <summary>Saves the content and shows the fitting variant of the block.</summary>
     private void Changed()
     {
-        string content = water > 0 ? "water" : Food != null ? "food" : "empty";
+        string content = water > 0 ? Foods.Count > 0 ? "both" : "water" : Foods.Count > 0 ? "food" : "empty";
         if (Block.Variant["content"] != content && Api.World.GetBlock(Block.CodeWithVariant("content", content)) is { } block)
         {
             Api.World.BlockAccessor.ExchangeBlock(block.Id, Pos);
@@ -224,23 +280,64 @@ public class BlockEntityBowl : BlockEntity, IPointOfInterest
     {
         base.ToTreeAttributes(tree);
         tree.SetInt("water", water);
-        if (Food != null) tree.SetItemstack("food", Food);
+        for (int i = 0; i < Foods.Count; i++) tree.SetItemstack(FoodKey(i), Foods[i]);
     }
 
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
     {
         base.FromTreeAttributes(tree, world);
         water = tree.GetInt("water");
-        Food = tree.GetItemstack("food");
-        if (Food?.ResolveBlockOrItem(world) == false) Food = null; // From a mod that is gone.
+        Foods.Clear();
+        for (int i = 0; tree.GetItemstack(FoodKey(i)) is { } food; i++)
+        {
+            if (food.ResolveBlockOrItem(world)) Foods.Add(food); // Otherwise it is from a mod that is gone.
+        }
     }
+
+    /// <summary>Bowls from before there were troughs only have the first one.</summary>
+    private static string FoodKey(int index) => index == 0 ? "food" : "food" + index;
 
     public override void GetBlockInfo(IPlayer player, StringBuilder text)
     {
         base.GetBlockInfo(player, text);
-        if (Food != null) text.AppendLine(CompanionClient.Text("bowl-food", Food.StackSize, MaxFood, Food.GetName()));
-        else text.AppendLine(water > 0 ? CompanionClient.Text("bowl-water", water * DrinkingWater.LitresPerPortion, MaxWater * DrinkingWater.LitresPerPortion) : CompanionClient.Text("bowl-empty"));
+        foreach (var food in Foods) text.AppendLine(CompanionClient.Text("bowl-food", food.StackSize, MaxFood, food.GetName()));
+        if (water > 0) text.AppendLine(CompanionClient.Text("bowl-water", water * DrinkingWater.LitresPerPortion, MaxWater * DrinkingWater.LitresPerPortion));
+        if (Foods.Count == 0 && water == 0) text.AppendLine(CompanionClient.Text("bowl-empty"));
     }
+}
+
+/// <summary>
+/// The trough works like a large bowl. Young animals that were born with players, and the adults they become, eat from it too, the
+/// way animals of the game eat from its troughs. Wild animals do not.
+/// </summary>
+public class BlockEntityCompanionTrough : BlockEntityBowl, IAnimalFoodSource
+{
+    public override string Type => "food";
+
+    private static CompanionBehavior? Guest(Entity entity) => entity.GetBehavior<CompanionBehavior>() is { Data.IsTame: false, IsUsedToPeople: true } guest ? guest : null;
+
+    public bool IsSuitableFor(Entity entity, CreatureDiet diet) => Guest(entity) is { } guest && FoodFor(guest.Species) != null;
+
+    public float ConsumeOnePortion(Entity entity)
+    {
+        if (Guest(entity) is not { } guest || FoodFor(guest.Species) is not { } food) return 0;
+        TakeFood(food);
+        return 1;
+    }
+}
+
+/// <summary>What an hour of sleep brings at a place. Stands in the block of the sleeping place as trksRest.</summary>
+/// <param name="Energy">Points of the energy bar.</param>
+/// <param name="Health">Share of the full health.</param>
+/// <param name="Recovery">How many times longer than the setting says a badly hurt animal needs.</param>
+public record Rest(float Energy, float Health, float Recovery)
+{
+    public static readonly Rest OnGround = new(5, 0.05f, 2.5f);
+
+    private static readonly Rest InBed = new(16, 0.12f, 1);
+
+    public static Rest Of(Block? block)
+        => block?.Attributes?["trksRest"] is { Exists: true } rest ? new(rest["energy"].AsFloat(16), rest["health"].AsFloat(0.12f), rest["recovery"].AsFloat(1)) : InBed;
 }
 
 /// <summary>A sleeping place. A click gives it to a companion.</summary>
@@ -260,6 +357,14 @@ public class BlockCompanionBed : Block
 
     public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer player)
         => [new() { ActionLangCode = "trkscompanions:bed-help", MouseButton = EnumMouseButton.Right }];
+
+    /// <summary>Who looks at it sees whether it stands in a pen and what is missing there.</summary>
+    public override string GetPlacedBlockInfo(IWorldAccessor world, BlockPos pos, IPlayer forPlayer)
+    {
+        var text = new StringBuilder(base.GetPlacedBlockInfo(world, pos, forPlayer));
+        if (text.Length > 0 && text[^1] != '\n') text.AppendLine();
+        return text.AppendLine(Pens.Of(api).At(pos).Describe()).ToString();
+    }
 }
 
 /// <summary>

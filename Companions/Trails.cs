@@ -61,8 +61,8 @@ public sealed class Trails(ICoreServerAPI api)
 
     private readonly bool hasBloodTrail = api.ModLoader.IsModEnabled("bloodtrail");
 
-    private const double NearPlayers = 64, Step = 4;
-    private const int MaxPoints = 80, MaxTrails = 300;
+    private const double NearPlayers = CompanionSenses.FarthestFromPlayers, Step = 4;
+    private const int MaxPoints = 80, MaxTrails = 600;
 
     private readonly Dictionary<long, Trail> all = new();
 
@@ -123,12 +123,12 @@ public sealed class Trails(ICoreServerAPI api)
     {
         var here = companion.entity.Pos.XYZ;
         bool smellsBlood = companion.Has(PerkId.BloodTracker);
-        double radius = companion.Senses.Radius, hours = Hours * (0.5 + companion.Data[Trait.Sense] / 200);
+        double radius = companion.Senses.ScentRange, hours = Hours * (0.5 + companion.Data[Trait.Sense] / 200);
         var starts = new List<TrailStart>();
         foreach (var trail in all.Values)
         {
             bool isBlood = smellsBlood && trail.IsHurt;
-            double reach = isBlood ? radius * 2 : radius, oldest = Now - (isBlood ? HoursIfHurt : hours);
+            double reach = isBlood ? Math.Min(radius * 2, CompanionSenses.FarthestFromPlayers) : radius, oldest = Now - (isBlood ? HoursIfHurt : hours);
             TrailStart? best = null;
             foreach (var point in trail.Points)
             {

@@ -6,6 +6,24 @@
 		output: { type: "block", code: "trkscompanions:bowl-empty", quantity: 1 }
 	},
 	{
+		ingredientPattern: "S_S,SSS",
+		ingredients: { "S": { type: "item", code: "game:stone-*", name: "rock", quantity: 2, allowedVariants: ["andesite", "chalk", "chert", "conglomerate", "limestone", "claystone", "granite", "sandstone", "shale", "basalt", "peridotite", "phyllite", "slate", "bauxite"] } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:stonebowl-{rock}-empty", quantity: 1 }
+	},
+	{
+		ingredientPattern: "P_P,PPP,S_S",
+		ingredients: { "P": { type: "item", code: "game:plank-*", quantity: 2 }, "S": { type: "item", code: "game:stick", quantity: 2 } },
+		width: 3, height: 3,
+		output: { type: "block", code: "trkscompanions:trough-empty-ns", quantity: 1 }
+	},
+	{
+		ingredientPattern: "G_G,GGG",
+		ingredients: { "G": { type: "item", code: "game:drygrass", quantity: 2 } },
+		width: 3, height: 2,
+		output: { type: "block", code: "trkscompanions:haybed", quantity: 1 }
+	},
+	{
 		ingredientPattern: "GGG,PPP",
 		ingredients: { "G": { type: "item", code: "game:drygrass", quantity: 4 }, "P": { type: "item", code: "game:plank-*", quantity: 2 } },
 		width: 3, height: 2,

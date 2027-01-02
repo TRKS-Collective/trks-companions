@@ -70,6 +70,15 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public bool WaitAtTraders { get; set; } = true;
 
+    /// <summary>Companions in a pen with a trough can have young ones. They are not tame.</summary>
+    [SettingGroup("life")]
+    public bool Breeding { get; set; } = true;
+
+    /// <summary>About every so many days in the game a young animal without parents turns up near a companion, which tells its owner. 0 switches it off. Young ones that lost their parents are reported anyway.</summary>
+    [SettingRange(0, 1000)]
+    [SettingGroup("nature")]
+    public double StrayDays { get; set; } = 12;
+
     /// <summary>Players see their own companions on the map and the minimap.</summary>
     [SettingGroup("rules")]
     public bool ShowOnMap { get; set; } = true;
@@ -81,6 +90,11 @@ public class CompanionsConfig
     /// <summary>Companions can search, gather, dig and hunt on order.</summary>
     [SettingGroup("work")]
     public bool Work { get; set; } = true;
+
+    /// <summary>How far companions notice prey and trails, in percent of what is normal for their kind.</summary>
+    [SettingRange(25, 200)]
+    [SettingGroup("work")]
+    public int ScentRange { get; set; } = 100;
 
     /// <summary>Companions bring back a stick that their owner throws.</summary>
     [SettingGroup("work")]

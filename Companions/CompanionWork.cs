@@ -43,7 +43,7 @@ public class CompanionWork
     private const int MaxSeconds = 300, WaitAtFindMs = 60000, MaxRounds = 8, MaxStored = 40, MaxPreys = 3, Spots = 3, FlyingMs = 4000;
     private const double DigRadius = 8, HoursUntilDugAgain = 24;
     private const double MemoryRadius = 100;
-    private const int PreyRadius = 32, MoreOfTheSameRadius = 10;
+    private const int MoreOfTheSameRadius = 10;
 
     /// <summary>What an animal digs up, and how often compared with the others. What the game does not know is left out.</summary>
     private static readonly (string Code, int Most, int Weight)[] Treasures =
@@ -389,7 +389,7 @@ public class CompanionWork
         if (companion.Mind.Target != null) return null;
         if (Prey is not { Alive: true } || rounds >= MaxPreys)
         {
-            Prey = rounds < MaxPreys ? companion.Senses.PreyAround(PreyRadius, onOrder: true).FirstOrDefault(other => !outOfReach.Contains(other.EntityId)) : null;
+            Prey = rounds < MaxPreys ? companion.Senses.PreyAround(companion.Senses.ScentRange, onOrder: true).FirstOrDefault(other => !outOfReach.Contains(other.EntityId)) : null;
             if (Prey == null) return End(rounds > 0 ? "companion-hunt-lost" : "companion-hunt-nothing");
         }
         rounds++;
@@ -452,7 +452,7 @@ public class CompanionWork
 
     // ---- Following a trail ----
 
-    private const int PointsBetweenStops = 4, WaitOnTrailMs = 45000, HopAfterFailures = 4;
+    private const int PointsBetweenStops = 4, WaitOnTrailMs = 90000, HopAfterFailures = 4;
     private const double OwnerIsFar = 18, FarthestHop = 20;
 
     private Trail? trail;

@@ -26,6 +26,14 @@
 		perks: ["naturalForager", "selfPreservation", "curiousPaws", "hiddenTreasures", "resourceMemory", "faithfulCollector"], steals: true, temperaments: { curious: 3, cheeky: 3, playful: 2, independent: 2 }
 	} },
 	{ file: "game:entities/animal/mammal/raccoon-adult", op: "add", path: "/client/behaviors/-", value: { code: "trkscompanion", kind: "raccoon", taming: "easy", alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] } } },
+	// The game has no young raccoons from breeding. With this they can have them like wolves. Only in a pen or if players bred them, see Breeding in the code.
+	{ file: "game:entities/animal/mammal/raccoon-adult", op: "add", path: "/behaviorConfigs/multiply", value: {
+		enabledByType: { "*-female": true, "*": false },
+		spawnEntityCodes: [{ code: "raccoon-{type}-baby-male" }, { code: "raccoon-{type}-baby-female" }],
+		requiresNearbyEntityCode: "raccoon-{type}-adult-male", requiresNearbyEntityRange: 10,
+		spawnQuantityMin: 1, spawnQuantityMax: 5, spawnQuantityChance: 0.4, pregnancyDays: 11, multiplyCooldownDaysMin: 12, multiplyCooldownDaysMax: 24, portionsEatenForMultiply: 6, eatAnyway: true
+	} },
+	{ file: "game:entities/animal/mammal/raccoon-adult", op: "add", path: "/server/behaviors/-", value: { code: "multiply" } },
 	{ file: "game:entities/animal/mammal/raccoon-baby", op: "add", path: "/server/behaviors/-", value: {
 		code: "trkscompanion", kind: "raccoon", taming: "easy", young: true, carry: 2, foodHours: 36, waterHours: 36, portion: 40, maxYears: 16,
 		sleepAnimation: "Sleep", eatAnimation: "Eat", alsoEats: { foodCategories: ["Grain", "Dairy"], foodTags: ["meat", "grain"] },

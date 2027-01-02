@@ -69,8 +69,8 @@ public class Boredom(CompanionBehavior companion, EntityAgent animal)
         Data[Trait.Activity] += (float)(hours * change);
     }
 
-    /// <summary>A guard has something to watch, and whoever roams finds something now and then. Company helps too.</summary>
-    private double Dullness => (Data.Order is CompanionOrder.Guard or CompanionOrder.Roam ? 0.5 : 1) * (companion.Mates(12).Any() ? 0.7 : 1);
+    /// <summary>A guard has something to watch, and whoever roams finds something now and then. Company and a pen of its own help too.</summary>
+    private double Dullness => (Data.Order is CompanionOrder.Guard or CompanionOrder.Roam ? 0.5 : 1) * (companion.Mates(12).Any() ? 0.7 : 1) * (companion.PenAround != null ? 0.5 : 1);
 
     // ---- Pranks ----
 

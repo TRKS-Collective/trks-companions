@@ -100,6 +100,19 @@ public class CompanionData
     /// <summary>A wild animal leaves players alone until then.</summary>
     public double CalmUntil { get => Tree?.GetDouble("calmUntil") ?? 0; set => Set(tree => tree.SetDouble("calmUntil", value)); }
 
+    /// <summary>A companion is its mother, so it knows people from the start. It is not tame, but leaves players alone until one hits it.</summary>
+    public bool WasBornWithPeople { get => Tree?.GetBool("bornWithPeople") ?? false; set => Set(tree => tree.SetBool("bornWithPeople", value)); }
+
+    /// <summary>A young animal without parents, and until when it can be found.</summary>
+    public double StrayUntil { get => Tree?.GetDouble("strayUntil") ?? 0; set => Set(tree => tree.SetDouble("strayUntil", value)); }
+
+    /// <summary>Meals in the pen that count for having young ones, and how many it needs. 0 for males.</summary>
+    public int MealsForYoung { get => Tree?.GetInt("mealsForYoung") ?? 0; set => Set(tree => tree.SetInt("mealsForYoung", value)); }
+    public int MealsNeededForYoung { get => Tree?.GetInt("mealsNeededForYoung") ?? 0; set => Set(tree => tree.SetInt("mealsNeededForYoung", value)); }
+
+    /// <summary>It expects young ones, and its owner knows.</summary>
+    public bool IsExpecting { get => Tree?.GetBool("expecting") ?? false; set => Set(tree => tree.SetBool("expecting", value)); }
+
     /// <summary>When it last got food from a hand.</summary>
     public double LastFed { get => Tree?.GetDouble("lastFed", -1000) ?? -1000; set => Set(tree => tree.SetDouble("lastFed", value)); }
 

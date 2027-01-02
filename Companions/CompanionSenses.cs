@@ -87,6 +87,23 @@ public class CompanionSenses
     /// <summary>From 10 to 32 blocks.</summary>
     public int Radius => 10 + (int)(companion.Data[Trait.Sense] * 0.22);
 
+    /// <summary>Farther away from every player the game lets animals stand still, so nobody could hunt there.</summary>
+    public const int FarthestFromPlayers = 115;
+
+    /// <summary>
+    /// How far it smells and hears animals, their trails and dead ones: much farther than it notices things on the ground. Depends on
+    /// its kind, its sense, the perk PredatorsScent and the setting ScentRange.
+    /// </summary>
+    public int ScentRange
+    {
+        get
+        {
+            double range = companion.Species.Scent * (0.5 + companion.Data[Trait.Sense] / 200) * companion.Module!.Config.ScentRange / 100;
+            if (companion.Has(PerkId.PredatorsScent)) range *= 1.5;
+            return Math.Max(Radius, (int)Math.Min(range, FarthestFromPlayers));
+        }
+    }
+
     /// <summary>The nearest thing of this kind that it did not tell about yet.</summary>
     public Find? Nearest(FindKind kind, int radius)
     {
@@ -97,6 +114,9 @@ public class CompanionSenses
         bool IsNew(FindKind found, Vec3d place) => !known.Exists(old => old.Kind == found && old.Place.DistanceTo(place) < SamePlace);
         // Worms and fish are nearly everywhere, so it only tells about them when it is asked for them.
         bool Wants(FindKind wanted) => (kind == wanted || (kind == FindKind.Anything && wanted is not (FindKind.Worms or FindKind.Fish or FindKind.Carcasses))) && companion.Species.CanSeek(wanted);
+
+        // Asked for animals it smells far into the land. On its own it only tells about those nearby, or it would never stop.
+        if (kind is FindKind.Danger or FindKind.Animals or FindKind.Carcasses) noseRadius = Math.Max(noseRadius, ScentRange);
 
         var finds = new List<Find?>();
         if (Wants(FindKind.Food)) finds.Add(NearestEntity(foodRadius, FindKind.Food, other => other is EntityItem item && IsFood(item) && IsNew(FindKind.Food, other.Pos.XYZ)));
@@ -164,7 +184,7 @@ public class CompanionSenses
         {
             FindKind.Worms when Fits(WormStack(1)) => WormGround(radius, place => isPossible(place) && MayTake(owner, place.AsBlockPos, EnumBlockAccessFlags.Use)),
             FindKind.Fish => FishNearShore(radius, place => isPossible(place) && MayTake(owner, place.AsBlockPos, EnumBlockAccessFlags.Use), fish => Fits(FishStack(fish))),
-            FindKind.Carcasses when like == null => Carcass(radius, dead => companion.Module!.CanBring(dead) && !IsNearPlayer(dead) && isPossible(dead.Pos.XYZ) && MayTake(owner, dead.Pos.AsBlockPos, EnumBlockAccessFlags.Use)),
+            FindKind.Carcasses when like == null => Carcass(Math.Max(radius, ScentRange / 2), dead => companion.Module!.CanBring(dead) && !IsNearPlayer(dead) && isPossible(dead.Pos.XYZ) && MayTake(owner, dead.Pos.AsBlockPos, EnumBlockAccessFlags.Use)),
             _ => null
         };
         return new[] { item, block, other }.Where(find => find != null).MinBy(find => find!.Place.SquareDistanceTo(animal.Pos.XYZ));
@@ -186,7 +206,7 @@ public class CompanionSenses
     public void Remember(Find find) => known.Add((find.Kind, find.Entity?.Pos.XYZ ?? find.Block!.ToVec3d().Add(0.5, 0, 0.5), world.ElapsedMilliseconds + RememberMs));
 
     /// <summary>In hills the prey is often far above or below.</summary>
-    private const float PreyHeight = 24;
+    private static float HeightOf(float radius) => Math.Max(24, radius / 2);
 
     /// <summary>A small wild animal for itself, not bred by players and not on a claim.</summary>
     public Entity? NearestPrey(float radius) => PreyAround(radius, onOrder: false).FirstOrDefault();
@@ -194,10 +214,15 @@ public class CompanionSenses
     /// <summary>The animals it may hunt. Hurt ones come first, dangerous ones last, otherwise the nearest.</summary>
     public IEnumerable<Entity> PreyAround(float radius, bool onOrder)
     {
-        if (companion.Has(PerkId.PredatorsScent)) radius *= 1.5f;
-        return world.GetEntitiesAround(animal.Pos.XYZ, radius, PreyHeight, other => other is EntityAgent { Alive: true } && IsLivingAnimal(other) && companion.Species.Hunts(other.Code, onOrder) && MayHunt(other))
-            .OrderByDescending(other => onOrder && Trails.IsHurt(other)).ThenBy(IsDangerous).ThenBy(other => other.Pos.SquareDistanceTo(animal.Pos));
+        if (!onOrder && companion.Has(PerkId.PredatorsScent)) radius *= 1.5f;
+        return world.GetEntitiesAround(animal.Pos.XYZ, radius, HeightOf(radius), other => other is EntityAgent { Alive: true } && IsLivingAnimal(other) && companion.Species.Hunts(other.Code, onOrder) && MayHunt(other) && IsNearPlayers(other))
+            .OrderBy(other => other.Pos.DistanceTo(animal.Pos) > Close).ThenByDescending(other => onOrder && Trails.IsHurt(other)).ThenBy(IsDangerous).ThenBy(other => other.Pos.SquareDistanceTo(animal.Pos));
     }
+
+    /// <summary>It looks here first, and only then farther away.</summary>
+    private const double Close = 32;
+
+    public bool IsNearPlayers(Entity other) => world.NearestPlayer(other.Pos.X, other.Pos.Y, other.Pos.Z)?.Entity is { } player && player.Pos.HorDistanceTo(other.Pos) < FarthestFromPlayers;
 
     /// <summary>More than this many times its own weight is hard for a companion: elks, moose and musk oxen.</summary>
     private const float HeavyPrey = 2.5f;
@@ -425,14 +450,13 @@ public class CompanionSenses
         return caught;
     }
 
-    /// <summary>A dead animal smells twice as far as everything else.</summary>
     private Find? Carcass(int radius, System.Func<Entity, bool> fits)
-        => world.GetEntitiesAround(animal.Pos.XYZ, radius * 2, PreyHeight, other => ItemCarcass.IsWhole(other) && fits(other)).MinBy(other => other.Pos.SquareDistanceTo(animal.Pos)) is { } dead ? Of(FindKind.Carcasses, dead) : null;
+        => world.GetEntitiesAround(animal.Pos.XYZ, radius, HeightOf(radius), other => ItemCarcass.IsWhole(other) && fits(other)).MinBy(other => other.Pos.SquareDistanceTo(animal.Pos)) is { } dead ? Of(FindKind.Carcasses, dead) : null;
 
     // ---- Looking ----
 
     private Find? NearestEntity(int radius, FindKind kind, ActionConsumable<Entity> matches)
-        => world.GetNearestEntity(animal.Pos.XYZ, radius, Math.Min(radius, 10), matches) is { } entity ? Of(kind, entity) : null;
+        => world.GetNearestEntity(animal.Pos.XYZ, radius, Math.Min(radius, kind is FindKind.Danger or FindKind.Animals ? HeightOf(radius) : 10), matches) is { } entity ? Of(kind, entity) : null;
 
     private static Find Of(FindKind kind, Entity entity) => new(kind, entity, null, entity is EntityItem { Itemstack: { } stack } ? Find.NameKeyOf(stack.Collectible) : Find.NameKeyOf(entity));
 

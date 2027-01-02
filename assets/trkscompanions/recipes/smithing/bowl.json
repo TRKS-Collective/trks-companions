@@ -1,0 +1,22 @@
+{
+	// 56 voxels, so it takes two ingots.
+	ingredient: { type: "item", code: "game:ingot-*", name: "metal", allowedVariants: ["copper", "brass", "tinbronze", "bismuthbronze", "blackbronze", "cupronickel", "silver", "gold", "iron", "lead", "nickel", "tin", "zinc", "bismuth", "chromium", "electrum", "platinum", "titanium", "molybdochalkos", "meteoriciron", "steel"] },
+	pattern: [[
+		"######",
+		"######",
+		"######",
+		"######",
+		"######",
+		"######"
+	], [
+		"######",
+		"#____#",
+		"#____#",
+		"#____#",
+		"#____#",
+		"######"
+	]],
+	name: "Companion bowl",
+	code: "trksmetalbowl-{metal}",
+	output: { type: "block", code: "trkscompanions:metalbowl-{metal}-empty" }
+}

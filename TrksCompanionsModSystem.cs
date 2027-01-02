@@ -41,6 +41,7 @@ public class TrksCompanionsModSystem : ModSystem
         api.RegisterEntityBehaviorClass(CompanionBehavior.Code, typeof(CompanionBehavior));
         api.RegisterBlockClass("TrksBowl", typeof(BlockBowl));
         api.RegisterBlockEntityClass("TrksBowl", typeof(BlockEntityBowl));
+        api.RegisterBlockEntityClass("TrksTrough", typeof(BlockEntityCompanionTrough));
         api.RegisterBlockClass("TrksDung", typeof(BlockDung));
         api.RegisterBlockEntityClass("TrksDung", typeof(BlockEntityDung));
         api.RegisterBlockClass("TrksCompanionBed", typeof(BlockCompanionBed));
@@ -56,6 +57,7 @@ public class TrksCompanionsModSystem : ModSystem
         AiTaskRegistry.Register<CompanionChase>(CompanionChase.Code);
         AiTaskRegistry.Register<CompanionBite>(CompanionBite.Code);
         GrowUpPatch.Start(Mod.Logger);
+        BreedingPatch.Start(Mod.Logger);
     }
 
     public override void AssetsFinalize(ICoreAPI api) => LiveTrapBehavior.AllowAllAnimals(api);
@@ -82,6 +84,7 @@ public class TrksCompanionsModSystem : ModSystem
     {
         Companions?.Dispose();
         GrowUpPatch.Stop();
+        BreedingPatch.Stop();
         LeashPatch.Stop();
         if (client == null) return;
         CarcassPatch.Stop();

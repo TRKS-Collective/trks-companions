@@ -96,6 +96,8 @@ public class CompanionBehavior : EntityBehavior
 
     public Boredom Boredom { get; private set; } = null!; // only on the server
 
+    public Breeding Breeding { get; private set; } = null!; // only on the server
+
     private double Now => entity.World.Calendar.TotalHours;
 
     /// <summary>Its owner is not in the game, so nothing may happen to it. Only on the server.</summary>
@@ -142,6 +144,8 @@ public class CompanionBehavior : EntityBehavior
             ai.TaskManager.OnShouldExecuteTask += Mind.Allows;
         }
         lastGameFood = GameFood;
+        Breeding = new Breeding(this, animal);
+        if (onFirstSpawn) Breeding.LookForMother();
 
         if (!Data.IsTame) return;
         if (Module.WasReleased(Data.Id))
@@ -180,7 +184,7 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>The game replaces a pup with a new, adult animal. Everything goes along.</summary>
     public void GrowInto(Entity adult)
     {
-        if (!Data.IsTame && Data.Taming <= 0) return;
+        if (!Data.IsTame && Data.Taming <= 0 && !Data.WasBornWithPeople && !IsStray) return;
         Data.CopyTo(adult);
         Gear.CopyTo(adult);
         grewUp = true;
@@ -200,13 +204,15 @@ public class CompanionBehavior : EntityBehavior
             StopForbiddenTasks();
             Leash.Check();
             Gear.CloseForFarPlayers();
-            if (Data.IsTame || Data.Taming > 0) KeepInWorld();
+            if (Data.IsTame || Data.Taming > 0 || Data.WasBornWithPeople || IsStray) KeepInWorld();
             if (arriveHomeMs > 0 && entity.World.ElapsedMilliseconds > arriveHomeMs) ArriveHome();
         }
         if ((secondsToNeeds -= dt) <= 0)
         {
             secondsToNeeds = NeedsEverySeconds;
-            if (Data.IsTame && Module.IsOn) UpdateNeeds();
+            if (!Data.IsTame || !Module.IsOn) return;
+            Breeding.Watch();
+            UpdateNeeds();
         }
     }
 
@@ -254,14 +260,15 @@ public class CompanionBehavior : EntityBehavior
 
         UpdateNutrition(hours);
         float needs = (float)(hours * Module!.Config.NeedsSpeed);
-        float found = (GameFood - lastGameFood) * Species.Portion;
-        Data.Digesting += Math.Max(0, found);
+        float found = Math.Max(0, GameFood - lastGameFood) * Species.Portion; // It gets less when it has young ones, that is no hunger.
+        Data.Digesting += found;
         Data[Trait.Food] += found - (float)(needs * 100 / Species.FoodHours);
         lastGameFood = GameFood;
         Data[Trait.Water] -= (float)(needs * 100 / Species.WaterHours);
 
-        bool isAsleep = walk?.IsAsleep == true, isInBed = isAsleep && BedPlace is { } bed && bed.DistanceTo(entity.Pos.XYZ) < 2;
-        if (isAsleep) Data[Trait.Energy] += (float)(hours * (isInBed ? 16 : 7));
+        bool isAsleep = walk?.IsAsleep == true;
+        var rest = IsInBed ? RestInBed : Rest.OnGround;
+        if (isAsleep) Data[Trait.Energy] += (float)(hours * rest.Energy);
         else Data[Trait.Energy] -= (float)(needs * EnergyPerHour * (Work.IsActive ? 1.5 : Data.Order == CompanionOrder.Stay ? 0.5 : 1) * Stamina * Character.Tires);
 
         if (wasAlone)
@@ -293,7 +300,7 @@ public class CompanionBehavior : EntityBehavior
         if (!isAsleep && Data.Digesting >= DungAfter && Module.Config.Dung) LeaveDung();
         if (!isAsleep && !wasAlone) LookAroundAlone();
 
-        if (health != null && isWell && health.Health < health.MaxHealth) health.Health = Math.Min(health.MaxHealth, health.Health + (float)(hours * health.MaxHealth * (isAsleep ? 0.12 : 0.04)));
+        if (health != null && isWell && health.Health < health.MaxHealth) health.Health = Math.Min(health.MaxHealth, health.Health + (float)(hours * health.MaxHealth * (isAsleep ? rest.Health : 0.04)));
         if (Module.Config.DieOfOldAge && AgeInYears > Species.MaxYears) Module.OnOldAge(this);
     }
 
@@ -326,6 +333,8 @@ public class CompanionBehavior : EntityBehavior
         Data[Trait.Food] += portion;
         Data.Digesting += portion;
         UpdateNutrition(0);
+        Breeding.OnMeal();
+        lastGameFood = GameFood;
     }
 
     private void UpdateNutrition(double hours)
@@ -418,7 +427,7 @@ public class CompanionBehavior : EntityBehavior
     {
         // Animals bred by players know people, up to ten generations count.
         int generations = Math.Clamp(entity.WatchedAttributes.GetInt("generation"), 0, 10);
-        return Character.Taming * (1 + generations * 0.1) * (isCrouching ? 1.2 : 1);
+        return Character.Taming * (1 + generations * 0.1) * (isCrouching ? 1.2 : 1) * (Data.WasBornWithPeople || IsStray ? 1.5 : 1);
     }
 
     /// <summary>How fast it gets tired: up to 40 % slower with endurance, up to 25 % slower with good food.</summary>
@@ -488,6 +497,7 @@ public class CompanionBehavior : EntityBehavior
         arriveHomeMs = 0;
         Work.Stop();
         Mind.Forget();
+        Mind.ForgetNoWay();
         Mind.OnOrder();
         Boredom.OnOrder();
         Mind.IsOnTheWay = post != null || order == CompanionOrder.Home;
@@ -502,6 +512,13 @@ public class CompanionBehavior : EntityBehavior
     /// <summary>If a guard stands on a claim, it watches over all of it.</summary>
     public LandClaim? GuardedClaim
         => Data.Order == CompanionOrder.Guard && Data.Post is { } post ? guardedClaim ??= entity.World.Claims.Get(post)?.FirstOrDefault() : null;
+
+    private bool IsInBed => BedPlace is { } bed && bed.DistanceTo(entity.Pos.XYZ) < 2;
+
+    private Rest RestInBed => Rest.Of(entity.World.BlockAccessor.GetBlock(Data.Bed!));
+
+    /// <summary>The pen around its sleeping place, if it is inside. Null if there is none or if something is missing there.</summary>
+    public Pen? PenAround => Data.Bed is { } bed && BedPlace is { } place && place.DistanceTo(entity.Pos.XYZ) < 40 && Pens.Of(entity.Api).At(bed) is { IsComplete: true } pen && pen.Contains(entity.Pos.XYZ) ? pen : null;
 
     /// <summary>Where it sleeps. Null if it has no sleeping place or if that is gone.</summary>
     public Vec3d? BedPlace
@@ -562,8 +579,16 @@ public class CompanionBehavior : EntityBehavior
 
     // ---- Food and water ----
 
-    /// <summary>A wild animal that just ate leaves players alone.</summary>
-    public bool IsCalm => Now < Data.CalmUntil;
+    /// <summary>A wild animal that just ate leaves players alone. Young ones without parents and animals that grew up with players do it anyway.</summary>
+    public bool IsCalm => IsSated || Data.WasBornWithPeople || IsStray;
+
+    /// <summary>It just ate and does not look for more.</summary>
+    public bool IsSated => Now < Data.CalmUntil;
+
+    public bool IsStray => Now < Data.StrayUntil;
+
+    /// <summary>Not wild: a player bred it.</summary>
+    public bool IsUsedToPeople => Data.WasBornWithPeople || entity.WatchedAttributes.GetInt("generation") > 0;
 
     /// <summary>The game counts meals from troughs and bushes here.</summary>
     private float GameFood => entity.WatchedAttributes.GetTreeAttribute("hunger")?.GetFloat("saturation") ?? 0;
@@ -591,11 +616,11 @@ public class CompanionBehavior : EntityBehavior
     public void EatFrom(BlockEntityBowl bowl)
     {
         ItemStack? eaten = null;
-        while (Data[Trait.Food] < 85 && bowl.Food is { } stack && Species.Eats(stack))
+        while (Data[Trait.Food] < 85 && bowl.FoodFor(Species) is { } stack)
         {
             eaten = stack.Clone();
             Eat(stack);
-            bowl.TakeFood();
+            bowl.TakeFood(stack);
         }
         PlayEat(eaten);
     }
@@ -662,7 +687,9 @@ public class CompanionBehavior : EntityBehavior
         if (!Data.IsTame)
         {
             if (source.GetCauseEntity() is not EntityPlayer) return damage;
-            Data.CalmUntil = 0; // Whoever hits it loses its patience, and some of its trust.
+            // Whoever hits it loses its patience, and some of its trust.
+            Data.CalmUntil = Data.StrayUntil = 0;
+            Data.WasBornWithPeople = false;
             if (Data.Taming > 0) Data.Taming = Math.Max(0, Data.Taming - LostByHitting);
             return damage;
         }
@@ -696,16 +723,19 @@ public class CompanionBehavior : EntityBehavior
         Mind.Forget();
     }
 
+    /// <summary>How long it is out of action when it gets badly hurt: shortest in a good sleeping place, longest without any.</summary>
+    public double RecoveryHours => Module!.Config.RecoveryHours * (BedPlace != null ? RestInBed : Rest.OnGround).Recovery;
+
     private void BecomeBadlyHurt()
     {
         health!.Health = 1;
-        Data.HurtUntil = Now + Math.Max(0.1, Module!.Config.RecoveryHours);
+        Data.HurtUntil = Now + Math.Max(0.1, RecoveryHours);
         Data[Trait.Trust] -= 5;
         Work.Stop();
         Mind.Forget();
         ai?.TaskManager.StopTasks();
         LieDown();
-        Module.OnBadlyHurt(this);
+        Module!.OnBadlyHurt(this);
 
         // Its owner carries it home, so to speak. Without a sleeping place it lies where it is.
         entity.World.RegisterCallback(_ =>
@@ -941,13 +971,18 @@ public class CompanionBehavior : EntityBehavior
             if (Data.Carried is { } carried) text.AppendLine(CompanionClient.Text("companion-info-carries", carried.StackSize, carried.GetName()));
             if (Data[Trait.Activity] < Boredom.BoredBelow) text.AppendLine(CompanionClient.Text("companion-info-bored"));
             if (Data.IsWaitingAsleep) text.AppendLine(CompanionClient.Text("companion-info-asleep", Data.OwnerName));
+            if (Data.IsExpecting) text.AppendLine(CompanionClient.Text("companion-info-expecting"));
+            else if (Data.MealsNeededForYoung > 0 && PenAround != null) text.AppendLine(CompanionClient.Text("companion-info-meals", Data.MealsForYoung, Data.MealsNeededForYoung));
             if (Data.IsBadlyHurt) text.AppendLine(CompanionClient.Text("companion-info-hurt", Math.Ceiling(Data.HurtUntil - Now)));
         }
         else if (entity.Api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.IsOnForPlayer == true)
         {
             text.AppendLine(CompanionClient.Text("companion-info-level", CompanionClient.Text("companion-taming-" + Species.Taming.ToString().ToLowerInvariant())));
+            if (IsStray) text.AppendLine(CompanionClient.Text("companion-info-stray"));
+            if (Data.WasBornWithPeople) text.AppendLine(CompanionClient.Text("companion-info-bornhere"));
             if (Data.Taming > 0) text.AppendLine(CompanionClient.Text("companion-info-taming", (int)Data.Taming));
         }
+        if (Data.IsTame && entity.Code.Path is var path && (path.EndsWith("-male") || path.EndsWith("-female"))) text.AppendLine(CompanionClient.Text(path.EndsWith("-female") ? "companion-info-female" : "companion-info-male"));
         if (Data.Temperament != Temperament.Unknown) text.AppendLine(CompanionClient.Text("companion-info-temperament", CompanionClient.Text("companion-temperament-" + Data.Temperament.ToString().ToLowerInvariant())));
     }
 }

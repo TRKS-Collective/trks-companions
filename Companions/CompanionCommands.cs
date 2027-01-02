@@ -20,7 +20,7 @@ public class CompanionCommands
     private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore", "worms", "hives", "eggs", "fish", "carcasses"]; // In the order of FindKind.
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];
 
-    private static readonly string[] AdminWords = ["tame", "teach", "temperament", "activity"];
+    private static readonly string[] AdminWords = ["tame", "teach", "temperament", "activity", "litter", "stray"];
     private static readonly string[] TemperamentWords = Enum.GetValues<Temperament>().Where(one => one != Temperament.Unknown).Select(one => one.ToString().ToLowerInvariant()).ToArray();
 
     private readonly ICoreServerAPI api;
@@ -72,6 +72,19 @@ public class CompanionCommands
                 companions.SetActivity(companion, (int)args[0]);
                 return PlayerText.In(language, "admin-activity-done", companion.Data.Name, args[0]);
             })))
+            .EndSubCommand();
+        admin.BeginSubCommand("litter")
+            .WithDescription(PlayerText.Texts.Local("admin-litter-description"))
+            .HandleWith(args => ToResult(ForNearest(args, (companion, language) => PlayerText.In(language, companion.Breeding.GiveBirthNow() ? "admin-litter-done" : "admin-litter-none", companion.Data.Name))))
+            .EndSubCommand();
+        admin.BeginSubCommand("stray")
+            .WithDescription(PlayerText.Texts.Local("admin-stray-description"))
+            .HandleWith(args =>
+            {
+                string language = PlayerText.LanguageOf(args.Caller);
+                if (args.Caller.Player is not IServerPlayer player) return TextCommandResult.Error(PlayerText.In(language, "debug-needs-player"));
+                return companions.Strays.Appear(player, anyClimate: true) ? TextCommandResult.Success(PlayerText.In(language, "admin-stray-done")) : TextCommandResult.Error(PlayerText.In(language, "admin-stray-none"));
+            })
             .EndSubCommand();
         AdminCommands.ListSubcommands(admin, area, (language, name) => PlayerText.In(language, $"admin-{name}-description"));
     }

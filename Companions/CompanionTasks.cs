@@ -4,6 +4,7 @@ using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
 namespace TrksCompanions;
@@ -49,12 +50,19 @@ public class CompanionWalk : AiTaskBase
 
     private const int ThinkEveryMs = 500, MaxWalkSeconds = 45;
 
+    /// <summary>The game finds no way to places far away, so it goes there in stages. It tries these one after the other: degrees beside the straight line, and how many blocks.</summary>
+    private const double LongestWay = 40;
+
+    private static readonly (int Degrees, double Length)[] Stages = [(0, 26), (35, 26), (-35, 26), (70, 26), (-70, 26), (0, 13), (60, 13), (-60, 13)];
+    private Vec3d? stage;
+    private int stageTries;
+
     private readonly CompanionBehavior companion;
     private Goal? goal;
     private Vec3d walkingTo = new();
     private double walked, stayed;
     private int tries;
-    private bool isThere, noWay;
+    private bool isThere, noWay, waitsForTurn;
     private long nextThoughtMs;
 
     public CompanionWalk(CompanionBehavior companion, EntityAgent entity) : base(entity, JsonObject.FromJson("{ code: '" + Code + "', priority: 1.9 }"), JsonObject.FromJson("{}"))
@@ -80,6 +88,8 @@ public class CompanionWalk : AiTaskBase
         walked = stayed = 0;
         tries = 0;
         isThere = noWay = false;
+        stage = null;
+        stageTries = 0;
         Walk(goal!.Place()!);
     }
 
@@ -101,14 +111,32 @@ public class CompanionWalk : AiTaskBase
             return true;
         }
 
+        if (waitsForTurn)
+        {
+            Walk(place);
+            return true;
+        }
         walked += dt;
+        if (stage != null && entity.Pos.DistanceTo(stage) < 4)
+        {
+            // On to the next stage.
+            walked = stageTries = tries = 0;
+            Walk(place);
+            return true;
+        }
         if (walked > MaxWalkSeconds) noWay = true;
+        if (noWay && stage != null && ++stageTries < Stages.Length)
+        {
+            walked = 0;
+            Walk(place);
+            return true;
+        }
         if (noWay && ++tries > 2)
         {
             goal.Failed?.Invoke();
             return false;
         }
-        if (noWay || walkingTo.SquareDistanceTo(place) > 4 || !pathTraverser.Active) Walk(place);
+        if (noWay || walkingTo.SquareDistanceTo(place) > (stage == null ? 4 : 150) || !pathTraverser.Active) Walk(place);
         return true;
     }
 
@@ -136,10 +164,56 @@ public class CompanionWalk : AiTaskBase
 
     private void Walk(Vec3d place)
     {
+        // Waits for its turn, its old way goes on until then.
+        waitsForTurn = !Searches(world.Api).MayBegin(pathTraverser, world.ElapsedMilliseconds);
+        if (waitsForTurn) return;
         noWay = false;
         walkingTo = place.Clone();
+        stage = entity.Pos.DistanceTo(place) > LongestWay && stageTries < Stages.Length ? StageTowards(place) : null;
         var gait = companion.GaitFor(goal!.Fast || entity.Pos.DistanceTo(place) > 8);
-        pathTraverser.NavigateTo_Async(place.Clone(), gait?.MoveSpeed ?? 0.02f, (float)goal.Reach * 0.8f, () => { }, () => noWay = true, () => noWay = true, 6000, 1, null, gait);
+        pathTraverser.NavigateTo_Async((stage ?? place).Clone(), gait?.MoveSpeed ?? 0.02f, stage != null ? 2.5f : (float)goal.Reach * 0.8f, () => { }, () => noWay = true, () => noWay = true, 6000, 1, null, gait);
+    }
+
+    private static WaySearches Searches(ICoreAPI api) => ObjectCacheUtil.GetOrCreate(api, "trkscompanions-waysearches", () => new WaySearches());
+
+    /// <summary>
+    /// The game searches one way at a time in the background. Everything that has to wait it searches at once in the next tick, which
+    /// stops the whole server for a moment. So companions ask for their ways one after the other.
+    /// </summary>
+    private sealed class WaySearches
+    {
+        private const int LongestSearchMs = 1000;
+        private PathTraverserBase? searching;
+        private long sinceMs;
+
+        public bool MayBegin(PathTraverserBase traverser, long now)
+        {
+            if (searching is { Ready: false } && searching != traverser && now - sinceMs < LongestSearchMs) return false;
+            (searching, sinceMs) = (traverser, now);
+            return true;
+        }
+    }
+
+    /// <summary>A place on the surface on the way there, or null if there is only water or nothing loaded.</summary>
+    private Vec3d? StageTowards(Vec3d place)
+    {
+        for (; stageTries < Stages.Length; stageTries++)
+        {
+            if (GroundTowards(entity, place, Stages[stageTries].Degrees, Stages[stageTries].Length) is { } ground) return ground;
+        }
+        return null;
+    }
+
+    /// <summary>A place on dry ground so many blocks away in the direction of the goal.</summary>
+    public static Vec3d? GroundTowards(Entity animal, Vec3d goal, int degrees, double length)
+    {
+        double angle = Math.Atan2(goal.Z - animal.Pos.Z, goal.X - animal.Pos.X) + degrees * GameMath.DEG2RAD;
+        var ground = new Vec3d(animal.Pos.X + Math.Cos(angle) * length, animal.Pos.Y, animal.Pos.Z + Math.Sin(angle) * length).AsBlockPos;
+        var blocks = animal.World.BlockAccessor;
+        if (blocks.GetChunkAtBlockPos(ground) == null) return null;
+        ground.Y = blocks.GetTerrainMapheightAt(ground) + 1;
+        for (int i = 0; i < 4 && blocks.GetBlock(ground).GetCollisionBoxes(blocks, ground) is { Length: > 0 }; i++) ground.Y++;
+        return blocks.GetBlock(ground, BlockLayersAccess.Fluid).IsLiquid() ? null : ground.ToVec3d().Add(0.5, 0, 0.5);
     }
 
     private void Arrive()
@@ -172,7 +246,7 @@ public class CompanionChase : AiTaskSeekEntity
         moveSpeed = gait.MoveSpeed;
     }
 
-    public override bool ShouldExecute() => companion.Mind.Target != null && base.ShouldExecute();
+    public override bool ShouldExecute() => companion.Mind.IsNearEnoughToChase && base.ShouldExecute();
 
     /// <summary>Gives up as soon as CompanionMind does, for example because the prey ran too far away.</summary>
     public override bool ContinueExecute(float dt) => targetEntity != null && targetEntity == companion.Mind.Target && base.ContinueExecute(dt);

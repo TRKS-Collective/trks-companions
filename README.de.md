@@ -49,7 +49,7 @@ Alle auf dem Server brauchen TRKS Companions und TRKS Core, in denselben Version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Ausrüstung und Blöcke</h3>
-      <p>Napf, Schlafplatz, Tierfutter, Lebendfalle, Halsbänder, Tragetasche und ein Tierrucksack.</p>
+      <p>Näpfe aus vielen Materialien, Trog, Schlafplätze, Tierfutter, Lebendfalle, Halsbänder, Tragetasche und ein Tierrucksack.</p>
     </td>
   </tr>
   <tr>
@@ -89,7 +89,7 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 |---|---|
 | Folgen | Bleibt bei dir, warnt dich vor Gefahr und hilft dir im Kampf. Gehst du zu einem Händler, wartet es draußen auf dich. |
 | Bleib | Wartet, bewegt sich dabei aber ein wenig. |
-| Komm her | Kommt zu dir und wartet dort. |
+| Komm her | Kommt zu dir und wartet dort. Ist eine Tür zu, wartet es davor, sagt dir Bescheid und kommt herein, sobald sie offen ist. |
 | Geh dorthin | Geht zu der Stelle, auf die du schaust. |
 | Bewachen | Bewacht den Ort oder das ganze Grundstück, auf dem es steht. |
 | Frei bewegen | Streift dort umher, wo es gerade ist, bis etwa 16 Blöcke weit. Gehst du weiter weg, kommt es dir nach und streift in deiner Nähe weiter. |
@@ -110,7 +110,7 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 | Fährte folgen | Nimmt die Spur eines wilden Tieres auf und führt dich hin, auch zu einem verletzten. Das geht ab 20 % Spürsinn. |
 | Aufhören | Kehrt zu seinem letzten Befehl zurück. |
 
-Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
+Ein Gefährte trägt immer nur eine Sorte auf einmal, im Maul: ein Wolf bis zu 16 Stück, ein Waschbär bis zu 4. Trägt ein Wolf eine Tasche, legt er beim Sammeln die Funde zuerst hinein. Von Grundstücken, auf denen du nichts nehmen darfst, nimmt er nichts. Mit mehr Spürsinn bemerkt er Dinge aus größerer Entfernung, 10 bis 32 Blöcke. Wilde Tiere, ihre Fährten und tote Tiere wittert er viel weiter: ein Wolf 57 bis 114 Blöcke, ein Waschbär 35 bis 70. Das gilt beim Jagen, beim Folgen einer Fährte und wenn er auf deinen Befehl nach Tieren oder Gefahr sucht. Zuerst nimmt er immer, was in der Nähe ist. Ab und zu bemerkt er auch von selbst etwas und sagt es dir im Chat.
 
 **Gezielt suchen.** Im Rad „Arbeiten“ stellst du unter „Sucht nach“ ein, was dein Gefährte finden soll. Jede Art kann etwas anderes:
 
@@ -190,9 +190,21 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 
 **Dung.** Alle Tiere hinterlassen etwa einmal am Tag Dung auf freiem Boden, Gefährten auch nach dem Fressen. Wilde Tiere lassen Grundstücke sauber. Ein Wolf mit dem Perk Spurenkenner verrät dir, von welchem Tier er ist, solange er noch liegt. Heb ihn auf und benutz ihn auf einem Feld, er ist ein schwacher Dünger. Einzelner Dung verrottet nach 3 Tagen. Auf Komposterde und gestapelt hält er sich. Mit gedrückter Umschalttaste und der rechten Maustaste stapelst du Dung auf dem Boden, bis zu 32 Stück an einer Stelle.
 
+**Gehege.** Stell einen Schlafplatz und einen Trog auf und zieh einen Zaun oder Wände darum, mindestens zwei Blöcke hoch. Mit Dach wird es ein Stall. Wer den Schlafplatz ansieht, liest, ob das Gehege fertig ist, wie viele Tiere hineinpassen und was noch fehlt. Ein Tor muss zu sein, und neben dem Zaun darf innen kein Block stehen, über den ein Tier hinausklettern könnte. Ein Gehege kann bis zu 576 Felder groß sein, das sind 24 mal 24. Jedes Tier braucht 8 Felder. Mit dem Befehl „Nach Hause“ bleibt dein Gefährte darin, und er langweilt sich dort nur halb so schnell.
+
+**Nachwuchs.** In einem fertigen Gehege können ein erwachsenes Weibchen und ein Männchen derselben Art Junge bekommen. Ob dein Gefährte ein Weibchen ist, siehst du, wenn du ihn ansiehst.
+
+1. Beide müssen Platz haben und satt sein. Jede Mahlzeit im Gehege zählt: Eine Wölfin braucht 8, eine Waschbärin 6.
+2. Beim ersten Mal dauert es dann noch bis zu 6 Tage, bis sie trächtig wird. Du bekommst eine Nachricht.
+3. Nach etwa 13 Tagen kommen die Welpen zur Welt, bei Waschbären nach etwa 11.
+
+Die Jungen sind nicht von selbst deine Gefährten. Sie laufen nicht vor dir weg und greifen dich nicht an, solange du sie nicht schlägst, fressen aus dem Trog und werden leichter zahm. Nach 14 Tagen sind sie erwachsen. Geschwister und ihre Eltern bekommen miteinander keinen Nachwuchs.
+
+**Verlassene Jungtiere.** Manchmal bemerkt dein Gefährte ein Jungtier ohne Eltern und sagt dir, wo es ist. Bring ihm Futter, dann kannst du es aufnehmen. Es läuft drei Tage lang nicht vor dir weg und wird leichter zahm als andere. Etwa alle 12 Tage taucht eines in deiner Nähe auf, dort wo seine Art lebt.
+
 **Mit der Mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** Der Napf nimmt auch ihr Wasser: abgekochtes, Regen-, destilliertes und Brunnenwasser. Salziges, verunreinigtes oder vergiftetes Wasser trinken die Tiere nicht.
 
-**Schwer verletzt statt tot.** Ein Gefährte stirbt nicht im Kampf. Er ist schwer verletzt, kommt zu seinem Schlafplatz und erholt sich dort innerhalb eines Spieltags. Du bekommst eine Nachricht. Admins können das ändern.
+**Schwer verletzt statt tot.** Ein Gefährte stirbt nicht im Kampf. Er ist schwer verletzt, kommt zu seinem Schlafplatz und erholt sich dort innerhalb eines Spieltags, im Heubett in zwei Tagen, ohne Schlafplatz in zweieinhalb. Du bekommst eine Nachricht. Admins können das ändern.
 
 **Teleportieren.** Gefährten, die dir folgen und höchstens 15 Blöcke entfernt sind, kommen mit. Die anderen bleiben, wo sie sind, und du bekommst eine Nachricht.
 
@@ -200,7 +212,12 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 
 | Neu | Rezept | Wofür |
 |---|---|---|
-| Napf | 4 Bretter, 1 Stock | Futter oder Wasser, auch für zwei Tiere. Füll ihn mit Futter oder einem Eimer Wasser. |
+| Napf | 4 Bretter, 1 Stock | 8 Futter oder 2 Liter Wasser. Füll ihn mit Futter oder einem Eimer Wasser. |
+| Napf aus Ton | aus Ton formen, dann brennen | 12 Futter oder 3 Liter Wasser. |
+| Napf aus Stein | 10 Steine einer Sorte | 16 Futter oder 4 Liter Wasser. |
+| Napf aus Metall | 2 Barren, auf dem Amboss schmieden | 24 Futter oder 6 Liter Wasser. |
+| Futtertrog | 10 Bretter, 4 Stöcke | Für mehrere Tiere: vier Sorten Futter mit je 16 Stück, dazu 10 Liter Wasser. Gehört in jedes Gehege. |
+| Heubett | 10 trockenes Gras | Ein billiger Schlafplatz. Dein Gefährte erholt sich darin halb so schnell wie im Schlafplatz aus Holz, aber besser als auf dem Boden. |
 | Schlafplatz | 12 trockenes Gras, 6 Bretter | Klick ihn mit der rechten Maustaste an, um ihn deinem Gefährten zu geben. |
 | Halsband | 1 Leder, 2 Flachsschnüre | Für jedes Tier. Das Leder gibt die Farbe: natur, schwarz, blau, rot oder grün. |
 | Kleine Tragetasche | 4 Leder, 2 Flachsschnüre | Drei Plätze für mittelgroße Tiere wie den Wolf. |
@@ -234,6 +251,8 @@ Alle gehen auch als `/trks-companions {Wort}`, zum Beispiel `/trks-companions fo
 | `/op-trks companions teach {0-100}` | Admins | Setzt alle Fähigkeiten des Gefährten, den du ansiehst, auf diesen Wert, zum Ausprobieren. |
 | `/op-trks companions activity {0-100}` | Admins | Setzt die Beschäftigung des Gefährten, den du ansiehst. Bei 0 langweilt er sich sofort, zum Ausprobieren. |
 | `/op-trks companions temperament {Temperament}` | Admins | Gibt ihm ein anderes Temperament, zum Ausprobieren. |
+| `/op-trks companions litter` | Admins | Das erwachsene Weibchen, das du ansiehst, bekommt sofort Nachwuchs, zum Ausprobieren. |
+| `/op-trks companions stray` | Admins | Lässt in der Nähe ein verlassenes Jungtier auftauchen, zum Ausprobieren. |
 | `/op-trks reload companions` | Admins | Liest die Einstellungsdatei ohne Neustart neu ein. |
 | `/help companions`, `/trks-companions` | Alle | Listet die Befehle auf, die du benutzen darfst. |
 
@@ -250,13 +269,13 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | Einstellung | Standard | Bedeutung |
 |---|---|---|
 | `Enabled` | `true` | Spieler können Wölfe und Waschbären zähmen. Aus: gezähmte Tiere bleiben friedlich und warten. |
-| `MaxPerPlayer` | `2` | So viele Gefährten kann ein Spieler haben. |
+| `MaxPerPlayer` | `2` | So viele Gefährten kann ein Spieler haben, 0 bis 20. Auf unserem Testserver liefen 20 Gefährten, die gleichzeitig folgen, und 200, die frei umherlaufen, flüssig. Bei vielen Spielern bleib bei 2. |
 | `TamingSpeed` | `1` | Wie schnell Tiere zahm werden, 2 ist doppelt so schnell. |
 | `NeedsSpeed` | `1` | Wie schnell Gefährten hungrig, durstig und müde werden, 0 schaltet es aus. |
 | `LearningSpeed` | `1` | Wie schnell Gefährten lernen, 2 ist doppelt so schnell. |
 | `OfflineProtection` | `true` | Ist der Besitzer nicht im Spiel, schläft sein Gefährte auf seinem Schlafplatz (bis 100 Blöcke entfernt, sonst wo es gerade ist), braucht nichts und kann nicht verletzt werden. Andere können den Schlafplatz nicht abbauen. |
 | `CanDie` | `false` | Gefährten können im Kampf sterben. Aus: sie sind nur schwer verletzt. |
-| `RecoveryHours` | `24` | Stunden (Spielzeit), die sich ein schwer verletzter Gefährte erholt. |
+| `RecoveryHours` | `24` | Stunden (Spielzeit), die sich ein schwer verletzter Gefährte auf einem Schlafplatz aus Holz erholt. Im Heubett dauert es doppelt so lange, ohne Schlafplatz zweieinhalbmal. |
 | `DieOfOldAge` | `false` | Gefährten sterben, wenn sie das höchste Alter ihrer Art erreichen. |
 | `PlayersCanHurt` | `false` | Spieler können Gefährten verletzen. |
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
@@ -264,12 +283,15 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `Boredom` | `true` | Gefährten ohne Beschäftigung langweilen sich, machen Unsinn und hören schlechter. |
 | `RoamAlong` | `true` | Gefährten, die sich frei bewegen, kommen näher, wenn ihr Besitzer weggeht. |
 | `WaitAtTraders` | `true` | Gefährten, die folgen, warten draußen, solange ihr Besitzer bei einem Händler ist. |
+| `Breeding` | `true` | Gefährten in einem fertigen Gehege können Nachwuchs bekommen. |
+| `StrayDays` | `12` | Etwa alle so viele Spieltage taucht ein verlassenes Jungtier in der Nähe eines Gefährten auf, 0 schaltet es aus. |
 | `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |
 | `ShowTrapsOnMap` | `true` | Spieler sehen ihre aufgestellten Lebendfallen auf der Karte und der Minimap. |
 | `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben, jagen und Fährten folgen. |
 | `Play` | `true` | Gefährten bringen einen geworfenen Stock zurück. |
 | `FindAlone` | `true` | Gefährten bemerken ab und zu von selbst etwas und sagen es im Chat. |
 | `FindOres` | `true` | Gefährten wittern auch Erz, das ein paar Blöcke tief liegt. |
+| `ScentRange` | `100` | Wie weit Gefährten Beute und Fährten wittern, in Prozent des Normalen für ihre Art, 25 bis 200. Weiter als 115 Blöcke geht es nie, dahinter stehen im Spiel alle Tiere still. |
 | `Dung` | `true` | Gefährten hinterlassen Dung, einen Dünger. |
 | `AnimalDung` | `true` | Alle Tiere hinterlassen etwa einmal am Tag Dung, nicht nur Gefährten. |
 | `CarryWeight` | `150` | So schwer darf ein totes Tier sein, damit man es tragen kann, in kg. 0 schaltet es aus. |

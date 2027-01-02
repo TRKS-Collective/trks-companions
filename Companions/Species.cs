@@ -65,6 +65,9 @@ public class Species
 
     public AnimalSize Size { get; }
 
+    /// <summary>How far it notices animals and their trails with the best sense, in blocks.</summary>
+    public int Scent { get; }
+
     /// <summary>What it hunts on its own, as in "hare-*".</summary>
     public string[] Prey { get; }
 
@@ -110,6 +113,7 @@ public class Species
         var hunting = HuntingOf(api, Kind);
         Prey = hunting["prey"].AsArray<string>([])!;
         OrderedPrey = hunting["orderedPrey"].AsArray<string>([])!;
+        Scent = hunting["scent"].AsInt();
         Seeks = hunting["seeks"].AsArray<string>([])!.Select(name => GearInfo.ParseOr(name, FindKind.Anything)).Where(kind => kind.IsSpecial()).ToArray();
         diet = animal?["creatureDiet"].AsObject<CreatureDiet>() ?? new CreatureDiet();
         alsoEats = config["alsoEats"].AsObject<CreatureDiet>() ?? new CreatureDiet();

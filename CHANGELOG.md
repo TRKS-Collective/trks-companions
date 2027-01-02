@@ -11,11 +11,12 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: companions can work. "Work" in the menu opens a second wheel: search, gather, dig, hunt, follow a trail. They search for food, animals, danger, resin or ore and lead you there, and bring what they gather, dig up or hunt, if it is not too heavy. Wolves hunt every wild animal, wounded ones first, raccoons hunt hares and chickens. A wolf carries 16 pieces, a raccoon 4. Now and then they also notice something on their own and tell you in the chat.
 - New: choose what your companion looks for, each kind in its own way. Raccoons dig up worms and grubs, fetch honeycomb from wild beehives without breaking them, collect eggs and catch fish near the shore. Wolves find dead animals from far away. Choose it in the "Work" wheel, then "Search" or "Gather".
 - New: companions need food, water and sleep, and they learn. Trust, obedience, strength, endurance, agility, sense and more grow with what you do together. Each skill has six levels, from Untrained to Master. Sparkles and a message show when your companion reaches a new one.
-- New: wild animals leave a trail that only companions can smell. Yours follows it and leads you there, also to an animal that got away wounded.
+- New: wild animals leave a trail that only companions can smell. Yours follows it and leads you there, also to an animal that got away wounded. They smell prey and trails from far away, a wolf from more than 100 blocks once its sense is trained.
 - New: carry dead animals home before you butcher them. Shift and the right mouse button with an empty hand pick one up. Small ones fit into the inventory, big ones only into your hand or a place for bags.
 - New: every companion has its own temperament, one of eight: loyal, curious, playful, cautious, brave, social, independent or cheeky. Each one has a good and a bad side.
 - New: perks, special abilities of each kind. Wolves smell farther, tell which animal a trail or dung is from, follow wounded animals, hunt together, warn you early and protect you. Raccoons gather better, dig up treasures, remember good places and know when to run. Some are inborn, most are learned. The window has a new tab for them, or type `/companion character`.
 - New: you see your companions on the map and the minimap, also where you last saw them. Live traps you placed have an icon too, and it shows when an animal is inside. You can hide them on the map, and admins can switch them off.
+- New: if you call your companion and a door is closed, it waits in front of it, tells you, and comes in as soon as the door is open.
 - New: a hungry raccoon or a cheeky companion takes food from open shelves or from the ground. Chests and claims of others are safe, and trust and obedience help against it.
 - New: companions with nothing to do get bored after about a day. Then they race around, dig pointless holes, snatch a piece of what you drop and listen less. Nothing gets damaged. Play, petting, walks and work help. Admins can switch this off.
 - New: a companion that roams freely comes after you when you walk away. How soon depends on its trust, temperament and perks. Admins can switch this off.
@@ -29,7 +30,12 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: in a fight companions do not die, they are badly hurt and recover at their sleeping place. You get a message when that happens.
 - New: when you leave the game, your companion goes to sleep at its sleeping place. It does not get hungry and nothing can hurt it until you are back. Then it goes on with its last order. Other players cannot break its sleeping place. Admins can switch this off.
 - New: a small display at the edge of the screen shows the health of your companions. Move it with the mouse, change its size and background, make it compact, or hide it.
-- New: bowl for food or water, sleeping place, and a live trap that catches animals without hurting them. You can also carry your companion in it.
+- New: bowls of wood, clay, stone and metal. Metal ones hold the most. The trough feeds several animals at once, with four kinds of food and water.
+- New: a hay bed from dry grass, a cheap first place to sleep. Your companion recovers half as fast in it as on the wooden sleeping place, but better than on the ground.
+- New: pens. Put a fence or walls around a sleeping place and a trough, then your companions have a home of their own. Look at the sleeping place to see what is still missing.
+- New: young ones. Two well-fed companions of the same kind, a female and a male, can have pups in a pen. The pups are not tame, but they trust you more easily. Admins can switch this off.
+- New: your companion tells you when it notices a young animal without parents. Bring it food to take it in. Admins can set how often this happens.
+- New: sleeping place, and a live trap that catches animals without hurting them. You can also carry your companion in it.
 - New: hold a bucket of water out to your companion and it drinks. It also drinks from a bucket that stands nearby.
 - New: four kinds of pet food. Power food and complete food make your companion healthier, calmer, tougher and faster, as long as it gets them regularly.
 - New: companions leave dung outside after eating, and all other animals about once a day. Admins can switch that off. It is a weak fertilizer for your fields, and you can pile it up on the ground. Single dung rots after three days, but not on compost soil.

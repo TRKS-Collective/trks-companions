@@ -49,7 +49,7 @@ Everybody on the server needs TRKS Companions and TRKS Core, in the same version
     </td>
     <td width="50%" valign="top">
       <h3><img src="docs/icons/home.svg" width="24" height="24" align="top" alt=""> Gear and blocks</h3>
-      <p>Bowl, sleeping place, pet food, live trap, collars, a bag and a pet backpack.</p>
+      <p>Bowls of many materials, a trough, sleeping places, pet food, live trap, collars, a bag and a pet backpack.</p>
     </td>
   </tr>
   <tr>
@@ -89,7 +89,7 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 |---|---|
 | Follow | Stays near you, warns you of danger and helps you in a fight. When you visit a trader, it waits for you outside. |
 | Stay | Waits, but moves around a little. |
-| Come | Comes to you and waits there. |
+| Come | Comes to you and waits there. If a door is closed, it waits in front of it, tells you, and comes in as soon as the door is open. |
 | Go there | Goes to the place you look at. |
 | Guard | Guards the place, or the whole claim it stands on. |
 | Move freely | Lives freely around the place where it is, up to about 16 blocks. When you walk farther away, it comes after you and roams near you. |
@@ -110,7 +110,7 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 | Follow a trail | Picks up the trail of a wild animal and leads you there, also to a hurt one. Needs 20 % sense. |
 | Stop working | Goes back to its last order. |
 
-A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. Now and then it also notices something on its own and tells you in the chat.
+A companion carries one kind of thing at a time, in its mouth: a wolf up to 16 pieces, a raccoon up to 4. A wolf that wears a bag puts what it gathers in there first. It takes nothing from claims where you may not. With more sense it notices things from farther away, 10 to 32 blocks. It smells wild animals, their trails and dead animals much farther away: a wolf 57 to 114 blocks, a raccoon 35 to 70. That counts for hunting, following a trail, and when it searches for animals or danger on your order. It always takes what is near first. Now and then it also notices something on its own and tells you in the chat.
 
 **Looking for something.** In the wheel "Work" you choose under "Looks for" what your companion should find. Each kind can do something else:
 
@@ -190,9 +190,21 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 
 **Dung.** All animals leave dung on open ground about once a day, companions also after eating. Wild animals keep claims clean. A wolf with the perk Scent Recognition tells you which animal it is from, as long as it still lies there. Pick it up and use it on farmland, it is a weak fertilizer. Single dung rots after 3 days. On compost soil and piled up it lasts. With Shift and the right mouse button you pile dung up on the ground, up to 32 in one place.
 
+**Pens.** Put up a sleeping place and a trough and build a fence around them, or walls that are at least two blocks high. With a roof it becomes a stable. Look at the sleeping place to read whether the pen is ready, how many animals fit in and what is still missing. A gate has to be closed, and no block may stand inside next to the fence where an animal could climb out. A pen can have up to 576 spaces, that is 24 by 24. Each animal needs 8 of them. With the order "Go home" your companion stays inside, and it gets bored only half as fast there.
+
+**Young ones.** In a finished pen a grown female and a male of the same kind can have young ones. Look at your companion to see whether it is a female.
+
+1. Both need room and have to be well fed. Every meal in the pen counts: a female wolf needs 8, a female raccoon 6.
+2. The first time it then takes up to 6 days until she is pregnant. You get a message.
+3. The pups are born after about 13 days, those of raccoons after about 11.
+
+The young ones are not your companions by themselves. They do not run from you and do not attack you as long as you do not hit them, they eat from the trough and are easier to tame. After 14 days they are grown up. Siblings and their parents do not have young ones with each other.
+
+**Young animals without parents.** Sometimes your companion notices a young animal without parents and tells you where it is. Bring it food, then you can take it in. It does not run from you for three days and is easier to tame than others. About every 12 days one turns up near you, where its kind lives.
+
 **With the mod [Hydrate or Diedrate](https://mods.vintagestory.at/hydrateordiedrate).** The bowl also takes its water: boiled, rain, distilled and well water. Animals do not drink salty, tainted or poisoned water.
 
-**Badly hurt instead of dead.** A companion does not die in a fight. It is badly hurt, gets to its sleeping place and recovers there within a day of the game. You get a message. Admins can change that.
+**Badly hurt instead of dead.** A companion does not die in a fight. It is badly hurt, gets to its sleeping place and recovers there within a day of the game, in a hay bed within two days, without a sleeping place within two and a half. You get a message. Admins can change that.
 
 **Teleports.** Companions that follow you and are within 15 blocks come along. The others stay where they are, and you get a message.
 
@@ -200,7 +212,12 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 
 | New thing | Recipe | What it is for |
 |---|---|---|
-| Bowl | 4 planks, 1 stick | Food or water, also for two animals. Fill it with food or a bucket of water. |
+| Bowl | 4 planks, 1 stick | 8 pieces of food or 2 liters of water. Fill it with food or a bucket of water. |
+| Clay bowl | form it from clay, then fire it | 12 pieces of food or 3 liters of water. |
+| Stone bowl | 10 stones of one kind | 16 pieces of food or 4 liters of water. |
+| Metal bowl | 2 ingots, smith it on the anvil | 24 pieces of food or 6 liters of water. |
+| Trough | 10 planks, 4 sticks | For several animals: four kinds of food with 16 pieces each, and 10 liters of water. Belongs in every pen. |
+| Hay bed | 10 dry grass | A cheap sleeping place. Your companion recovers half as fast in it as on the wooden one, but better than on the ground. |
 | Sleeping place | 12 dry grass, 6 planks | Click it with the right mouse button to give it to your companion. |
 | Collar | 1 leather, 2 flax twine | For every animal. The leather gives the color: plain, black, blue, red or green. |
 | Small bag | 4 leather, 2 flax twine | Three places for medium animals such as the wolf. |
@@ -234,6 +251,8 @@ All of them also work as `/trks-companions {word}`, for example `/trks-companion
 | `/op-trks companions teach {0-100}` | Admins | Sets all skills of the companion you look at to this value, for trying things out. |
 | `/op-trks companions activity {0-100}` | Admins | Sets the activity of the companion you look at. At 0 it is bored at once, for trying things out. |
 | `/op-trks companions temperament {temperament}` | Admins | Gives it another temperament, for trying things out. |
+| `/op-trks companions litter` | Admins | The grown female you look at has young ones right away, for trying things out. |
+| `/op-trks companions stray` | Admins | Lets a young animal without parents turn up nearby, for trying things out. |
 | `/op-trks reload companions` | Admins | Reads the settings file again without a restart. |
 | `/help companions`, `/trks-companions` | Everyone | Lists the commands you may use. |
 
@@ -250,13 +269,13 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | Setting | Default | Meaning |
 |---|---|---|
 | `Enabled` | `true` | Players can tame wolves and raccoons. Off: tame animals stay peaceful and wait. |
-| `MaxPerPlayer` | `2` | How many companions a player can have. |
+| `MaxPerPlayer` | `2` | How many companions a player can have, 0 to 20. On our test server, 20 companions that follow at the same time ran smoothly, and so did 200 that roam. With many players, keep it at 2. |
 | `TamingSpeed` | `1` | How fast animals become tame, 2 is twice as fast. |
 | `NeedsSpeed` | `1` | How fast companions get hungry, thirsty and tired, 0 switches it off. |
 | `LearningSpeed` | `1` | How fast companions learn, 2 is twice as fast. |
 | `OfflineProtection` | `true` | While its owner is not in the game, a companion sleeps at its sleeping place (up to 100 blocks away, otherwise where it is), needs nothing and cannot be hurt. Others cannot break the sleeping place. |
 | `CanDie` | `false` | Companions can die in a fight. Off: they are only badly hurt. |
-| `RecoveryHours` | `24` | Hours (game time) a badly hurt companion needs to recover. |
+| `RecoveryHours` | `24` | Hours (game time) a badly hurt companion needs to recover on a wooden sleeping place. Twice as long in a hay bed, two and a half times without a sleeping place. |
 | `DieOfOldAge` | `false` | Companions die when they reach the highest age of their kind. |
 | `PlayersCanHurt` | `false` | Players can hurt companions. |
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
@@ -264,12 +283,15 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `Boredom` | `true` | Companions with nothing to do get bored, play pranks and listen less. |
 | `RoamAlong` | `true` | Companions that roam freely come nearer when their owner walks away. |
 | `WaitAtTraders` | `true` | Companions that follow wait outside while their owner is at a trader. |
+| `Breeding` | `true` | Companions in a finished pen can have young ones. |
+| `StrayDays` | `12` | About every so many game days a young animal without parents turns up near a companion, 0 switches it off. |
 | `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |
 | `ShowTrapsOnMap` | `true` | Players see the live traps they placed on the map and the minimap. |
 | `Work` | `true` | Companions can search, gather, dig, hunt and follow trails on order. |
 | `Play` | `true` | Companions bring back a thrown stick. |
 | `FindAlone` | `true` | Companions sometimes notice something on their own and say so in the chat. |
 | `FindOres` | `true` | Companions also smell ore that lies a few blocks deep. |
+| `ScentRange` | `100` | How far companions smell prey and trails, in percent of what is normal for their kind, 25 to 200. It never goes beyond 115 blocks, because farther away the game lets all animals stand still. |
 | `Dung` | `true` | Companions leave dung, a fertilizer. |
 | `AnimalDung` | `true` | All animals leave dung about once a day, not only companions. |
 | `CarryWeight` | `150` | How heavy a dead animal may be to be carried, in kg. 0 switches it off. |

@@ -28,7 +28,7 @@ public class CompanionMind
     private const double CatchUpFrom = 40, CatchUpTo = 100;
 
     private const double LureRadius = 9, BowlRadius = 24, WaterRadius = 10, BedRadius = 40;
-    private const double AlertRadius = 14, HuntingDistance = 45, OrderedHuntingDistance = 70;
+    private const double AlertRadius = 14, HuntingDistance = 45, OrderedHuntingDistance = 150;
 
     /// <summary>Some tasks of the game fit for a companion too. All others, such as hunting players or fleeing from them, are blocked.</summary>
     private static readonly string[] HarmlessTasks = ["idle", "lookaround", "getoutofwater", "followleadholder"];
@@ -90,6 +90,7 @@ public class CompanionMind
         if (Data.IsBadlyHurt || Data.IsWaitingAsleep || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
         if (FleeGoal() is { } flees) return flees;
         if (EnjoyGoal() is { } enjoys) return enjoys;
+        if (ApproachGoal() is { } approaches) return approaches;
         if (companion.Leash.Middle != null)
         {
             return companion.Leash.Goal() ?? WithinLeash(DeliverGoal()) ?? WithinLeash(DrinkGoal()) ?? WithinLeash(EatGoal()) ?? WithinLeash(SleepGoal()) ?? WithinLeash(StrollGoal());
@@ -130,7 +131,7 @@ public class CompanionMind
     /// <summary>A wild animal comes for food that lies on the ground.</summary>
     private Goal? LureGoal()
     {
-        if (companion.IsCalm || FoodOnGround(LureRadius) is not { } food) return null;
+        if (companion.IsSated || FoodOnGround(LureRadius) is not { } food) return null;
         return new Goal(() => food.Alive ? food.Pos.XYZ : null, 1.4)
         {
             Animation = companion.Species.EatAnimation,
@@ -149,10 +150,15 @@ public class CompanionMind
             companion.JumpTo(owner.Pos.XYZ);
             return null;
         }
+        if (IsBlocked(ToOwner)) return GoAsNearAsPossible();
         return new Goal(() => IsFollowing && owner.Alive ? owner.Pos.XYZ : null, companion.Character.FollowDistance * 0.625)
         {
             Fast = distance > 7,
-            Failed = () => { if (animal.Pos.DistanceTo(owner.Pos) > 12 && owner.OnGround) companion.JumpTo(owner.Pos.XYZ); }
+            Failed = () =>
+            {
+                if (animal.Pos.DistanceTo(owner.Pos) > 12 && owner.OnGround) companion.JumpTo(owner.Pos.XYZ);
+                else OnNoWay(ToOwner, owner.Pos.XYZ); // Its owner is up a ladder, flies or closed a door.
+            }
         };
     }
 
@@ -181,8 +187,10 @@ public class CompanionMind
         if (distance <= (IsOnTheWay ? waitingAt != null ? 1.2 : 2.5 : isComingBack ? StrollRadius * 0.6 : StrollRadius + 4))
         {
             IsOnTheWay = isComingBack = false;
+            if (blockedWay == ToPost) blockedWay = null;
             return null;
         }
+        if (IsBlocked(ToPost) && blockedGoal.SquareDistanceTo(post) < 4) return GoAsNearAsPossible();
 
         // Once it turned around it goes well inside, even if something interrupts it.
         isComingBack = true;
@@ -194,18 +202,71 @@ public class CompanionMind
             Vec3d direction = post.SubCopy(animal.Pos.XYZ).Normalize();
             var step = animal.Pos.XYZ.Add(direction.X * 20, 0, direction.Z * 20);
             step.Y = world.BlockAccessor.GetRainMapHeightAt((int)step.X, (int)step.Z) + 1;
-            return new Goal(() => step, 3) { Fast = true };
+            return new Goal(() => step, 3) { Fast = true, Failed = () => OnNoWay(ToPost, post) };
         }
         return new Goal(() => IsFollowing ? null : post, waitingAt != null ? 1 : 2) { Fast = true, Failed = () =>
         {
-            IsOnTheWay = false;
-
             // Nobody sent it there, so it stays where it is for a while.
-            if (Data.Order != CompanionOrder.Roam || !cameAlong) return;
-            Data.Post = animal.Pos.AsBlockPos;
-            Wait("nearer", 30);
+            if (Data.Order == CompanionOrder.Roam && cameAlong)
+            {
+                IsOnTheWay = false;
+                Data.Post = animal.Pos.AsBlockPos;
+                Wait("nearer", 30);
+                return;
+            }
+            bool isNew = blockedWay != ToPost;
+            OnNoWay(ToPost, post);
+            if (isNew && blockedWay == ToPost && IsOnTheWay && waitingAt == null) Module.Report(companion, "companion-notice-noway");
         } };
     }
+
+    // ---- No way ----
+
+    private const string ToOwner = "owner", ToPost = "post", ToPrey = "prey";
+
+    private const int TryAgainSoonMs = 1000, TryAgainMs = 5000, TryAgainLaterMs = 20000, TriesInShortTime = 24;
+
+    // Where it cannot get to at the moment, for example because a door is closed, and the nearest place it can reach.
+    private string? blockedWay;
+    private Vec3d blockedGoal = new();
+    private Vec3d? nearestPlace;
+    private long blockedUntilMs;
+    private int triesInVain;
+
+    /// <summary>After an order everything is tried anew.</summary>
+    public void ForgetNoWay() => blockedWay = null;
+
+    /// <summary>It just found no way there. Searching costs much time, so it waits a little before it tries again.</summary>
+    private bool IsBlocked(string way) => blockedWay == way && world.ElapsedMilliseconds < blockedUntilMs;
+
+    private void OnNoWay(string way, Vec3d goal)
+    {
+        if (blockedWay != way || blockedGoal.SquareDistanceTo(goal) > 9) triesInVain = 0;
+        blockedWay = way;
+        blockedGoal = goal.Clone();
+
+        // While its owner walks on it simply tries again. The search is only worth its time for a goal that stays where it is, and for one animal after the other.
+        var pens = Pens.Of(world.Api);
+        if (way == ToPrey || (way == ToOwner && Owner is EntityAgent { Controls.TriesToMove: true }) || !pens.HasTime)
+        {
+            nearestPlace = null;
+            blockedUntilMs = world.ElapsedMilliseconds + (way == ToPrey ? TryAgainMs : TryAgainSoonMs);
+            return;
+        }
+        nearestPlace = pens.NearestTo(animal.Pos.XYZ, goal);
+        if (nearestPlace?.DistanceTo(goal) < 1.5)
+        {
+            // There is a way, it is only too long to search or too narrow: wolves are a little too wide for an open door.
+            companion.JumpTo(nearestPlace);
+            blockedWay = null;
+            return;
+        }
+        blockedUntilMs = world.ElapsedMilliseconds + (++triesInVain <= TriesInShortTime ? TryAgainMs : TryAgainLaterMs);
+    }
+
+    /// <summary>In front of the closed door, below the roof or wherever else it does not get on.</summary>
+    private Goal? GoAsNearAsPossible()
+        => nearestPlace is not { } place || animal.Pos.DistanceTo(place) < 2.5 ? null : new Goal(() => place, 2.3) { Fast = true, Failed = () => nearestPlace = null };
 
     private Goal? DrinkGoal()
     {
@@ -246,7 +307,7 @@ public class CompanionMind
                 Failed = () => Wait("food", 60)
             };
         }
-        if (companion.NearestBowl(BowlRadius, bowl => companion.Species.Eats(bowl.Food)) is not { } bowl)
+        if (companion.NearestBowl(BowlRadius, bowl => bowl.FoodFor(companion.Species) != null) is not { } bowl)
         {
             Wait("food", 20);
             return ForageGoal();
@@ -304,7 +365,7 @@ public class CompanionMind
     /// <summary>Animals are never quite still: they walk around a little, and companions visit each other.</summary>
     private Goal? StrollGoal()
     {
-        if (world.ElapsedMilliseconds < nextStrollMs || Place() is not { } middle) return null;
+        if (world.ElapsedMilliseconds < nextStrollMs || Place() is not { } middle || IsBlocked(ToPost)) return null;
         bool isFree = Data.Order is CompanionOrder.Roam or CompanionOrder.Home && companion.Leash.Middle == null;
         nextStrollMs = world.ElapsedMilliseconds + (isFree ? 2000 + random.Next(6000) : 4000 + random.Next(9000));
         if (IsFollowing && companion.Leash.Middle == null && (Owner == null || !IsOwnerResting(Owner))) return null;
@@ -312,6 +373,13 @@ public class CompanionMind
         if (companion.Mates(12).FirstOrDefault(other => other.entity.Pos.DistanceTo(animal.Pos) > 3) is { } mate && random.NextDouble() < 0.2 + Data[Trait.Social] / 200 + companion.Character.Visits)
         {
             return new Goal(() => mate.entity.Alive ? mate.entity.Pos.XYZ : null, 1.8) { Animation = "sit", Seconds = 4, StopIf = OwnerLeaves, Done = () => companion.Visit(mate) };
+        }
+
+        // In a pen it walks around in there and does not try to get through the fence.
+        if (isFree && companion.PenAround is { } pen)
+        {
+            var spot = pen.Places[random.Next(pen.Places.Count)];
+            return new Goal(() => spot, 0.8) { Fast = random.NextDouble() < 0.2 };
         }
 
         double angle = random.NextDouble() * Math.PI * 2, distance = Math.Sqrt(random.NextDouble()) * StrollRadius;
@@ -728,11 +796,31 @@ public class CompanionMind
         KeepPlace();
         preyAt = prey.Pos.XYZ;
         preyAtMs = world.ElapsedMilliseconds;
+        nearestToPrey = prey.Pos.DistanceTo(animal.Pos);
         if (prey.GetBehavior<EntityBehaviorTaskAI>() is { } ai) ai.TaskManager.OnShouldExecuteTask += _ => Target != prey || world.ElapsedMilliseconds > preyRestsUntilMs;
     }
 
-    private const int StuckMs = 6000, MaxHops = 2;
-    private const double FarthestHop = 45;
+    /// <summary>The chase of the game only finds short ways. Up to this distance the hunter walks there like anywhere else.</summary>
+    private const double ChaseWithin = 12;
+
+    public bool IsNearEnoughToChase => Target is { } target && (!isHunting || animal.Pos.DistanceTo(target.Pos) < ChaseWithin);
+
+    private Goal? ApproachGoal()
+    {
+        if (!isHunting || Target is not { } prey || animal.Pos.DistanceTo(prey.Pos) < ChaseWithin) return null;
+        if (IsBlocked(ToPrey)) return GoAsNearAsPossible();
+        return new Goal(() => Target == prey && prey.Alive ? prey.Pos.XYZ : null, ChaseWithin * 0.5)
+        {
+            Fast = true,
+            StopIf = () => animal.Pos.DistanceTo(prey.Pos) < ChaseWithin * 0.75,
+            Failed = () => OnNoWay(ToPrey, prey.Pos.XYZ)
+        };
+    }
+
+    private const int StuckMs = 5000, MaxHops = 3;
+
+    /// <summary>If the prey is farther away it only gets over the obstacle and then runs on.</summary>
+    private const double HopLength = 30;
 
     // Where it last got on with the hunt.
     private Vec3d huntedFrom = new();
@@ -743,6 +831,7 @@ public class CompanionMind
     private const int CircleMs = 15000;
     private Vec3d preyAt = new();
     private long preyAtMs;
+    private double nearestToPrey;
 
     private void KeepPlace()
     {
@@ -758,8 +847,17 @@ public class CompanionMind
     {
         double distance = prey.Pos.DistanceTo(animal.Pos);
         if (distance < 4 || animal.Pos.XYZ.DistanceTo(huntedFrom) > 1.5) KeepPlace();
-        if (distance < 2 || prey.Pos.XYZ.DistanceTo(preyAt) > 3)
+
+        // It runs out of the part of the world that is alive.
+        if (distance > ChaseWithin && !companion.Senses.IsNearPlayers(prey))
         {
+            Target = null;
+            companion.Work.CannotReach(prey);
+            return true;
+        }
+        if (distance < 2 || distance < nearestToPrey - 3 || prey.Pos.XYZ.DistanceTo(preyAt) > 3)
+        {
+            nearestToPrey = distance;
             preyAt = prey.Pos.XYZ;
             preyAtMs = world.ElapsedMilliseconds;
         }
@@ -767,9 +865,11 @@ public class CompanionMind
         if (!circles && world.ElapsedMilliseconds - huntedFromMs < StuckMs) return false;
         KeepPlace();
         preyAtMs = world.ElapsedMilliseconds;
-        if (companion.Work.Kind == WorkKind.Hunt && hops++ < MaxHops && distance < FarthestHop && prey.OnGround && !prey.Swimming)
+        if (companion.Work.Kind == WorkKind.Hunt && hops++ < MaxHops && prey.OnGround && !prey.Swimming
+            && (distance < HopLength ? prey.Pos.XYZ : CompanionWalk.GroundTowards(animal, prey.Pos.XYZ, 0, HopLength)) is { } place)
         {
-            companion.JumpTo(prey.Pos.XYZ);
+            companion.JumpTo(place);
+            ForgetNoWay();
             return false;
         }
         Target = null;
@@ -780,7 +880,7 @@ public class CompanionMind
     /// <summary>Hares and deer run faster than wolves. A hunt only succeeds because the prey gets tired and stops now and then, sooner if it is hurt.</summary>
     private void TirePrey(Entity prey)
     {
-        if (world.ElapsedMilliseconds < preyRestsUntilMs || prey.Pos.DistanceTo(animal.Pos) > (companion.Work.Kind == WorkKind.Hunt ? 45 : 24) || random.NextDouble() > 0.3 + Data[Trait.Agility] * 0.003 + (Trails.IsHurt(prey) ? 0.3 : 0)) return;
+        if (world.ElapsedMilliseconds < preyRestsUntilMs || prey.Pos.DistanceTo(animal.Pos) > (companion.Work.Kind == WorkKind.Hunt ? 60 : 24) || random.NextDouble() > 0.3 + Data[Trait.Agility] * 0.003 + (Trails.IsHurt(prey) ? 0.3 : 0)) return;
         preyRestsUntilMs = world.ElapsedMilliseconds + 3500;
         prey.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager.StopTasks();
     }
