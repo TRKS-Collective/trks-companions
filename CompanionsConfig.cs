@@ -58,6 +58,18 @@ public class CompanionsConfig
     [SettingGroup("life")]
     public bool StealFood { get; set; } = true;
 
+    /// <summary>Companions without anything to do get bored, play pranks and listen less.</summary>
+    [SettingGroup("life")]
+    public bool Boredom { get; set; } = true;
+
+    /// <summary>Companions that roam freely come nearer when their owner walks away. How soon depends on trust, temperament and perks.</summary>
+    [SettingGroup("life")]
+    public bool RoamAlong { get; set; } = true;
+
+    /// <summary>Companions that follow wait outside while their owner is at a trader.</summary>
+    [SettingGroup("life")]
+    public bool WaitAtTraders { get; set; } = true;
+
     /// <summary>Players see their own companions on the map and the minimap.</summary>
     [SettingGroup("rules")]
     public bool ShowOnMap { get; set; } = true;

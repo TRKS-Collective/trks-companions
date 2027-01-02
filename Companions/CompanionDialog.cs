@@ -17,7 +17,7 @@ public class CompanionDialog : UiWindow
     private const string NeedsTopic = "needs", SkillsTopic = "skills", CharacterTopic = "character", SettingsTopic = "settings";
     public const string GearTopic = "gear";
 
-    private static readonly Trait[] Needs = [Trait.Food, Trait.Water, Trait.Energy, Trait.Stability, Trait.Nutrition];
+    private static readonly Trait[] Needs = [Trait.Food, Trait.Water, Trait.Energy, Trait.Stability, Trait.Nutrition, Trait.Activity];
 
     private readonly CompanionHud hud;
     private readonly Action<CompanionRequest> send;
@@ -180,7 +180,7 @@ public class CompanionDialog : UiWindow
     /// <summary>What it needs now. Little is bad, so the bars go from green to red.</summary>
     private void BuildNeeds(UiPage page, double y, CompanionInfo info)
     {
-        const double height = 52;
+        const double height = 46;
         foreach (var (key, value) in Needs.Select(trait => (trait.ToString().ToLowerInvariant(), info[trait])).Prepend(("health", info.Health)))
         {
             BuildBar(page, y, height, key, $"{value} %", value / 100.0, UiLook.HealthColor(value / 100.0));

@@ -132,6 +132,12 @@ public class CompanionInfo
     /// <summary>What its kind can look for besides what every companion finds.</summary>
     [ProtoMember(26)] public List<FindKind> Seeks { get; set; } = new();
 
+    /// <summary>It follows, but waits outside while its owner is at a trader.</summary>
+    [ProtoMember(27)] public bool WaitsOutside { get; set; }
+
+    /// <summary>It is bored.</summary>
+    [ProtoMember(28)] public bool IsBored { get; set; }
+
     /// <summary>All it can look for.</summary>
     public IEnumerable<FindKind> CanFind => Enum.GetValues<FindKind>().Where(kind => !kind.IsSpecial() || Seeks.Contains(kind));
 

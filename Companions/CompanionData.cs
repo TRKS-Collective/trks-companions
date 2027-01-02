@@ -44,7 +44,9 @@ public enum Trait
     Endurance,
     Agility,
     /// <summary>How far it notices things.</summary>
-    Sense
+    Sense,
+    /// <summary>How much it had to do lately. Little means that it is bored, see Boredom.cs.</summary>
+    Activity
 }
 
 /// <summary>
@@ -175,7 +177,7 @@ public class CompanionData
 
     public float this[Trait trait]
     {
-        get => Tree?.GetFloat(trait.ToString()) ?? 0;
+        get => Tree?.GetFloat(trait.ToString(), trait == Trait.Activity ? 100 : 0) ?? 0; // Animals from before there was boredom start content.
         set
         {
             // The attributes go to all players nearby, so tiny changes are only kept, not sent.

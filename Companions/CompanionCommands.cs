@@ -20,7 +20,7 @@ public class CompanionCommands
     private static readonly string[] FindWords = ["anything", "food", "animals", "danger", "resin", "ore", "worms", "hives", "eggs", "fish", "carcasses"]; // In the order of FindKind.
     private static readonly string[] SharingWords = ["nobody", "guild", "everybody"];
 
-    private static readonly string[] AdminWords = ["tame", "teach", "temperament"];
+    private static readonly string[] AdminWords = ["tame", "teach", "temperament", "activity"];
     private static readonly string[] TemperamentWords = Enum.GetValues<Temperament>().Where(one => one != Temperament.Unknown).Select(one => one.ToString().ToLowerInvariant()).ToArray();
 
     private readonly ICoreServerAPI api;
@@ -62,6 +62,15 @@ public class CompanionCommands
             {
                 companion.Data.Temperament = Enum.Parse<Temperament>((string)args[0], ignoreCase: true);
                 return PlayerText.In(language, "admin-temperament-done", companion.Data.Name, PlayerText.In(language, "companion-temperament-" + args[0]));
+            })))
+            .EndSubCommand();
+        admin.BeginSubCommand("activity")
+            .WithDescription(PlayerText.Texts.Local("admin-activity-description"))
+            .WithArgs(api.ChatCommands.Parsers.IntRange("points", 0, 100))
+            .HandleWith(args => ToResult(ForNearest(args, (companion, language) =>
+            {
+                companions.SetActivity(companion, (int)args[0]);
+                return PlayerText.In(language, "admin-activity-done", companion.Data.Name, args[0]);
             })))
             .EndSubCommand();
         AdminCommands.ListSubcommands(admin, area, (language, name) => PlayerText.In(language, $"admin-{name}-description"));
@@ -173,6 +182,7 @@ public class CompanionCommands
         { Place: CompanionPlace.InPack } => "pack",
         { Place: CompanionPlace.Away } => "away",
         { Work: not WorkKind.None } => "work-" + info.Work.ToString().ToLowerInvariant(),
+        { WaitsOutside: true } => "outside",
         _ => info.Order.ToString().ToLowerInvariant()
     };
 

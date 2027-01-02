@@ -1,7 +1,7 @@
 {
   "help-description": "Zeigt alle Befehle von TRKS Companions",
   "help-keys": "4 auf dem Ziffernblock öffnet das Menü für deine Gefährten.",
-  "help-op-companions": "Für Admins, zum Ausprobieren: tame zähmt ein Tier sofort, teach setzt alle Fähigkeiten, temperament ändert das Temperament",
+  "help-op-companions": "Für Admins, zum Ausprobieren: tame zähmt ein Tier sofort, teach setzt alle Fähigkeiten, activity die Beschäftigung, temperament ändert das Temperament",
   "syntax-op-companions": "tame",
   "debug-nobody": "Gerade ist kein Admin im Spiel.",
   "debug-needs-player": "Dieser Test geht nur im Spiel, nicht in der Server-Konsole.",
@@ -23,6 +23,7 @@
   "companion-hunt-description": "Jagt ein wildes Tier für dich",
   "companion-track-description": "Folgt der Fährte eines wilden Tieres",
   "companion-stop-description": "Hört mit der Arbeit auf",
+  "companion-character-description": "Zeigt Temperament und besondere Fähigkeiten",
   "companion-name-description": "Gibt ihm einen neuen Namen",
   "companion-share-description": "Legt fest, auf wen es noch hört",
   "companion-release-description": "Lässt es für immer frei",
@@ -559,5 +560,20 @@
   "setting-StealFood": "Hungrige Gefährten nehmen manchmal Essen aus offenen Regalen und vom Boden",
   "name-StealFood": "Essen stibitzen",
   "setting-ShowOnMap": "Spieler sehen ihre Gefährten auf der Karte",
-  "name-ShowOnMap": "Auf der Karte"
+  "name-ShowOnMap": "Auf der Karte",
+  "companion-state-outside": "wartet draußen",
+  "companion-trait-activity": "Beschäftigung",
+  "companion-trait-activity-hint": "Spiel mit ihm, streichle es, geh mit ihm los oder gib ihm Arbeit. Ohne Beschäftigung langweilt es sich nach etwa einem Tag, macht Unsinn und hört schlechter.",
+  "companion-info-bored": "Langweilt sich",
+  "companion-notice-outside": "{0} wartet draußen, bis du vom Händler zurückkommst.",
+  "companion-notice-bored": "{0} ist langweilig und macht Unsinn. Spiel mit ihm, geh mit ihm los oder gib ihm Arbeit.",
+  "companion-snatched": "{0} ist langweilig und schnappt sich etwas von dir: {1}. Klick es an, dann gibt es dir das zurück, oder hol es dort, wo es liegen bleibt.",
+  "setting-Boredom": "Gefährten ohne Beschäftigung langweilen sich, machen Unsinn und hören schlechter. Dabei geht nichts kaputt",
+  "name-Boredom": "Langeweile",
+  "setting-RoamAlong": "Gefährten, die sich frei bewegen, kommen näher, wenn ihr Besitzer weggeht. Mit mehr Vertrauen früher",
+  "name-RoamAlong": "Beim Umherstreifen nachkommen",
+  "setting-WaitAtTraders": "Gefährten, die folgen, warten draußen, solange ihr Besitzer bei einem Händler ist",
+  "name-WaitAtTraders": "Beim Händler draußen warten",
+  "admin-activity-description": "Setzt die Beschäftigung des Gefährten, den du anschaust, auf einen Wert von 0 bis 100. Bei 0 langweilt er sich sofort",
+  "admin-activity-done": "Die Beschäftigung von {0} steht jetzt auf {1} %."
 }

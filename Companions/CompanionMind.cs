@@ -75,9 +75,10 @@ public class CompanionMind
     private CompanionModule Module => companion.Module!;
 
     /// <summary>The owner, if they are in the game and alive.</summary>
-    private EntityPlayer? Owner => companion.Owner is { Entity: { Alive: true } entity } && entity.Pos.Dimension == animal.Pos.Dimension ? entity : null;
+    public EntityPlayer? Owner => companion.Owner is { Entity: { Alive: true } entity } && entity.Pos.Dimension == animal.Pos.Dimension ? entity : null;
 
-    private bool IsFollowing => Data.Order == CompanionOrder.Follow;
+    /// <summary>Not while it waits for its owner outside, see "At a trader".</summary>
+    private bool IsFollowing => Data.Order == CompanionOrder.Follow && waitingAt == null;
 
     // ---- Where to go ----
 
@@ -100,7 +101,7 @@ public class CompanionMind
             var work = companion.Work.NextGoal() ?? DeliverGoal();
             if (work != null || companion.Work.IsActive) return work;
         }
-        return DeliverGoal() ?? PreyGoal() ?? FollowGoal() ?? BackToPostGoal() ?? DrinkGoal() ?? EatGoal() ?? TheftGoal() ?? SleepGoal() ?? StrollGoal();
+        return DeliverGoal() ?? PreyGoal() ?? FollowGoal() ?? BackToPostGoal() ?? DrinkGoal() ?? EatGoal() ?? TheftGoal() ?? SleepGoal() ?? companion.Boredom.NextGoal() ?? StrollGoal();
     }
 
     // ---- On the leash ----
@@ -158,7 +159,7 @@ public class CompanionMind
     /// <summary>Brings its owner what it has in its mouth.</summary>
     public Goal? DeliverGoal()
     {
-        if (Data.Carried == null || Owner is not { } owner || animal.Pos.DistanceTo(owner.Pos) > (companion.Has(PerkId.FaithfulCollector) ? CatchUpTo : CompanionModule.HearingDistance)) return null;
+        if (Data.Carried == null || waitingAt != null || companion.Boredom.HidesSomething || Owner is not { } owner || animal.Pos.DistanceTo(owner.Pos) > (companion.Has(PerkId.FaithfulCollector) ? CatchUpTo : CompanionModule.HearingDistance)) return null;
         return new Goal(() => owner.Alive ? owner.Pos.XYZ : null, 2.5) 
         {
             Fast = true,
@@ -177,7 +178,7 @@ public class CompanionMind
     {
         if (IsFollowing || Place() is not { } post) return null;
         double distance = animal.Pos.DistanceTo(post);
-        if (distance <= (IsOnTheWay ? 2.5 : isComingBack ? StrollRadius * 0.6 : StrollRadius + 4))
+        if (distance <= (IsOnTheWay ? waitingAt != null ? 1.2 : 2.5 : isComingBack ? StrollRadius * 0.6 : StrollRadius + 4))
         {
             IsOnTheWay = isComingBack = false;
             return null;
@@ -195,7 +196,15 @@ public class CompanionMind
             step.Y = world.BlockAccessor.GetRainMapHeightAt((int)step.X, (int)step.Z) + 1;
             return new Goal(() => step, 3) { Fast = true };
         }
-        return new Goal(() => IsFollowing ? null : post, 2) { Fast = true, Failed = () => IsOnTheWay = false };
+        return new Goal(() => IsFollowing ? null : post, waitingAt != null ? 1 : 2) { Fast = true, Failed = () =>
+        {
+            IsOnTheWay = false;
+
+            // Nobody sent it there, so it stays where it is for a while.
+            if (Data.Order != CompanionOrder.Roam || !cameAlong) return;
+            Data.Post = animal.Pos.AsBlockPos;
+            Wait("nearer", 30);
+        } };
     }
 
     private Goal? DrinkGoal()
@@ -314,11 +323,12 @@ public class CompanionMind
         for (int step = 0; step < 4 && !IsSolid(ground.DownCopy()); step++) ground.Down();
         for (int step = 0; step < 4 && IsSolid(ground); step++) ground.Up();
         if (!IsSolid(ground.DownCopy()) || world.BlockAccessor.GetBlock(ground, BlockLayersAccess.Fluid).IsLiquid()) return null;
+        if (waitingAt != null && Module.TraderAt(ground) != null) return null;
         return new Goal(() => new Vec3d(ground.X + 0.5, ground.InternalY, ground.Z + 0.5), 0.8) { Fast = isFree && random.NextDouble() < 0.2, StopIf = OwnerLeaves };
     }
 
     /// <summary>How far it strolls from the middle of its area.</summary>
-    private double StrollRadius => companion.Leash.Middle != null ? 2.5 : Data.Order switch
+    public double StrollRadius => companion.Leash.Middle != null || waitingAt != null ? 2.5 : Data.Order switch
     {
         CompanionOrder.Follow => 5,
         CompanionOrder.Stay => 2.5,
@@ -328,21 +338,114 @@ public class CompanionMind
     };
 
     /// <summary>The middle of the area it lives in at the moment.</summary>
-    private Vec3d? Place() => companion.Leash.Middle ?? Data.Order switch
+    public Vec3d? Place() => companion.Leash.Middle ?? waitingAt ?? Data.Order switch
     {
         CompanionOrder.Follow => Owner is { } owner && owner.Pos.DistanceTo(animal.Pos) < CatchUpTo ? owner.Pos.XYZ : null,
         CompanionOrder.Home => companion.BedPlace ?? Middle(Data.Post),
         _ => Middle(Data.Post)
     };
 
+    // ---- At a trader ----
+
+    private const int FarthestWayOut = 48;
+
+    // Where it waits, and where it last was outside. Null while nobody is at a trader.
+    private Vec3d? waitingAt, lastOutside;
+
+    /// <summary>It still has the order to follow, but its owner is at a trader and it waits outside.</summary>
+    public bool IsWaitingOutside => waitingAt != null;
+
+    /// <summary>Once per second. Animals have no business at a trader, and they would get lost on stairs and in cellars there.</summary>
+    private void WatchForTraders()
+    {
+        bool mayWait = Module.IsOn && Module.Config.WaitAtTraders && Data.IsTame && Data.Order == CompanionOrder.Follow && companion.Leash.Middle == null && !companion.IsJumping;
+        if (!mayWait || Owner is not { } owner || Module.TraderAt(owner.Pos.AsBlockPos) == null)
+        {
+            if (waitingAt != null) companion.StopWalking();
+            waitingAt = null;
+            bool isOutside = mayWait && Module.TraderAt(animal.Pos.AsBlockPos) == null;
+            if (isOutside && animal.OnGround) lastOutside = animal.Pos.XYZ;
+            return;
+        }
+        if (waitingAt != null) return;
+
+        // It was at the heels of its owner, so it may be a few steps inside already.
+        waitingAt = Module.TraderAt(animal.Pos.AsBlockPos) == null ? animal.Pos.XYZ
+            : lastOutside != null && lastOutside.DistanceTo(animal.Pos.XYZ) < FarthestWayOut ? lastOutside : WayOut() ?? animal.Pos.XYZ;
+        IsOnTheWay = true;
+        companion.StopWalking();
+        Module.TellWaitsOutside(companion);
+    }
+
+    /// <summary>The nearest free ground that does not belong to the trader.</summary>
+    private Vec3d? WayOut()
+    {
+        for (int distance = 3; distance <= FarthestWayOut; distance += 3)
+        {
+            for (int direction = 0; direction < 8; direction++)
+            {
+                double angle = direction * Math.PI / 4;
+                var place = animal.Pos.XYZ.Add(Math.Cos(angle) * distance, 0, Math.Sin(angle) * distance).AsBlockPos;
+                if (world.BlockAccessor.GetChunkAtBlockPos(place) == null) continue;
+                place.Y = world.BlockAccessor.GetRainMapHeightAt(place.X, place.Z) + 1; // Out of a cellar it is best to go up.
+                if (IsFreeGround(place) && Module.TraderAt(place) == null) return Middle(place);
+            }
+        }
+        return null;
+    }
+
+    // ---- Roaming, but not out of sight ----
+
+    /// <summary>Who does not trust anybody yet has no reason to come along.</summary>
+    private const float TrustToComeAlong = 20;
+
+    // It moved its area by itself, nobody sent it there.
+    private bool cameAlong;
+
+    /// <summary>How far its owner may be from the middle of its area until it moves the area. 42 blocks with little trust, 20 with full trust, less if it is loyal or has a perk for it, more if it likes to be alone.</summary>
+    public double ComfortableDistance
+        => Math.Max(10, (45 - 0.25 * Data[Trait.Trust]) * (0.5 + 0.5 * companion.Character.FollowDistance / FollowDistance) * (companion.Has(PerkId.ProtectiveBond) || companion.Has(PerkId.FaithfulCollector) ? 0.75 : 1));
+
+    /// <summary>It notices up to this distance where its owner went: 60 blocks, 100 with the best nose, and 20 more for a predator. Beyond it stays where it is.</summary>
+    public double NoticesOwnerWithin => 60 + 0.4 * Data[Trait.Sense] + (companion.Has(PerkId.PredatorsScent) ? 20 : 0);
+
+    /// <summary>Once per second: an animal that roams freely moves its area along with its owner.</summary>
+    private void ComeNearer()
+    {
+        if (!Module.Config.RoamAlong || Data.Order != CompanionOrder.Roam || companion.Leash.Middle != null || companion.Work.IsActive || Target != null || Data[Trait.Trust] < TrustToComeAlong || !IsTimeFor("nearer")) return;
+        if (Owner is not { } owner || owner.Controls.IsFlying || Middle(Data.Post) is not { } middle) return;
+        double distance = owner.Pos.DistanceTo(middle), comfortable = ComfortableDistance;
+        if (distance <= comfortable || animal.Pos.DistanceTo(owner.Pos) > NoticesOwnerWithin || Module.TraderAt(owner.Pos.AsBlockPos) != null) return;
+
+        // Half of that distance away, on this side. In a cave or a house there may be no ground, then where its owner stands. In the air or in a boat it waits for the next second.
+        var place = owner.Pos.XYZ.Add(middle.SubCopy(owner.Pos.XYZ).Normalize() * (comfortable / 2)).AsBlockPos;
+        place.Y = owner.Pos.AsBlockPos.Y;
+        for (int step = 0; step < 6 && !IsSolid(place.DownCopy()); step++) place.Down();
+        for (int step = 0; step < 6 && IsSolid(place); step++) place.Up();
+        if (!IsFreeGround(place)) place = owner.Pos.AsBlockPos;
+        if (!IsFreeGround(place)) return;
+        Wait("nearer", 8);
+        Data.Post = place;
+        cameAlong = true;
+    }
+
+    /// <summary>Its owner said something new.</summary>
+    public void OnOrder()
+    {
+        waitingAt = null;
+        cameAlong = false;
+    }
+
     private static Vec3d? Middle(BlockPos? place) => place == null ? null : new Vec3d(place.X + 0.5, place.InternalY, place.Z + 0.5);
 
     private bool IsOwnerResting(EntityPlayer owner) => !owner.Controls.TriesToMove && !owner.Controls.IsFlying;
 
     /// <summary>Eating, drinking and sleeping wait while the owner is on the move.</summary>
-    private bool MayLookAfterItself => !IsFollowing || companion.Leash.IsTied || Owner is not { } owner || IsOwnerResting(owner);
+    public bool MayLookAfterItself => !IsFollowing || companion.Leash.IsTied || Owner is not { } owner || IsOwnerResting(owner);
 
-    private bool OwnerLeaves() => IsFollowing && !companion.Leash.IsTied && Owner is { } owner && animal.Pos.DistanceTo(owner.Pos) > 10;
+    public bool OwnerLeaves() => IsFollowing && !companion.Leash.IsTied && Owner is { } owner && animal.Pos.DistanceTo(owner.Pos) > 10;
+
+    private bool IsFreeGround(BlockPos place) => IsSolid(place.DownCopy()) && !IsSolid(place) && !world.BlockAccessor.GetBlock(place, BlockLayersAccess.Fluid).IsLiquid();
 
     private bool IsSolid(BlockPos place) => world.BlockAccessor.GetBlock(place).SideSolid[BlockFacing.UP.Index];
 
@@ -428,7 +531,7 @@ public class CompanionMind
     /// <summary>A hungry animal without manners helps itself to food that lies open, one piece at a time. Chests and everything closed are safe.</summary>
     private Goal? TheftGoal()
     {
-        double boldness = companion.Character.Steals;
+        double boldness = companion.Character.Steals + (companion.Boredom.IsBored ? Boredom.Steals : 0);
         if (!Module.Config.StealFood || companion.Species.IsYoung || (!companion.Species.Steals && boldness <= 0) || Data.Order == CompanionOrder.Guard || !MayLookAfterItself) return null;
         if (Data[Trait.Food] > (boldness > 0 ? 80 : 45) || world.Calendar.TotalHours - Data.LastTheft < HoursBetweenThefts || !IsTimeFor("theft")) return null;
         Wait("theft", 60);
@@ -491,8 +594,11 @@ public class CompanionMind
         if (!Module.IsOn || !Data.IsTame || Data.IsBadlyHurt || Data.IsWaitingAsleep)
         {
             Target = null;
+            waitingAt = null;
             return;
         }
+        WatchForTraders();
+        ComeNearer();
 
         bool isStrongEnough = companion.Species.Damage > 0 && companion.HealthShare > GivesUpBelow && Data[Trait.Energy] > 5;
         if (Target != null && (!Target.Alive || !isStrongEnough || IsTooFar(Target))) Target = null;
@@ -563,7 +669,7 @@ public class CompanionMind
     private bool IsTooFar(Entity other)
     {
         if (companion.Leash.Middle != null) return !IsInReach(other.Pos.XYZ);
-        Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : Middle(Data.Post)) ?? animal.Pos.XYZ;
+        Vec3d middle = (IsFollowing ? Owner?.Pos.XYZ : waitingAt ?? Middle(Data.Post)) ?? animal.Pos.XYZ;
         double allowed = Data.Order == CompanionOrder.Guard ? companion.GuardRadius : AlertRadius;
         return other.Pos.DistanceTo(middle) > (isHunting ? companion.Work.Kind == WorkKind.Hunt ? OrderedHuntingDistance : HuntingDistance : Math.Max(FightRadius + 6, allowed + 12 + companion.Character.AlertRadius)) && !(companion.Has(PerkId.ProtectiveBond) && ProtectsOwner) && !IsOnGuardedClaim(other);
     }

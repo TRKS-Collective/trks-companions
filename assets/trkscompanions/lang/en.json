@@ -1,7 +1,7 @@
 {
   "help-description": "Shows all commands of TRKS Companions",
   "help-keys": "4 on the number pad opens the menu for your companions.",
-  "help-op-companions": "For admins, for trying things out: tame tames an animal right away, teach sets all skills, temperament changes the temperament",
+  "help-op-companions": "For admins, for trying things out: tame tames an animal right away, teach sets all skills, activity how busy it is, temperament changes the temperament",
   "syntax-op-companions": "tame",
   "debug-nobody": "No admin is in the game right now.",
   "debug-needs-player": "This test only works in the game, not in the server console.",
@@ -23,6 +23,7 @@
   "companion-hunt-description": "Hunts a wild animal for you",
   "companion-track-description": "Follows the trail of a wild animal",
   "companion-stop-description": "Stops working",
+  "companion-character-description": "Shows temperament and perks",
   "companion-name-description": "Gives it a new name",
   "companion-share-description": "Decides who else it listens to",
   "companion-release-description": "Lets it go for good",
@@ -559,5 +560,20 @@
   "setting-StealFood": "Hungry companions sometimes take food from open shelves and from the ground",
   "name-StealFood": "Snatch food",
   "setting-ShowOnMap": "Players see their companions on the map",
-  "name-ShowOnMap": "On the map"
+  "name-ShowOnMap": "On the map",
+  "companion-state-outside": "waits outside",
+  "companion-trait-activity": "Activity",
+  "companion-trait-activity-hint": "Play with it, pet it, go for a walk or give it work. With nothing to do it gets bored after about a day, plays pranks and listens less.",
+  "companion-info-bored": "Is bored",
+  "companion-notice-outside": "{0} waits outside until you come back from the trader.",
+  "companion-notice-bored": "{0} is bored and plays pranks. Play with it, go for a walk or give it work.",
+  "companion-snatched": "{0} is bored and snatches something of yours: {1}. Click it to get it back, or pick it up where it is dropped.",
+  "setting-Boredom": "Companions with nothing to do get bored, play pranks and listen less. Nothing gets damaged",
+  "name-Boredom": "Boredom",
+  "setting-RoamAlong": "Companions that roam freely come nearer when their owner walks away. Sooner with more trust",
+  "name-RoamAlong": "Come along while roaming",
+  "setting-WaitAtTraders": "Companions that follow wait outside while their owner is at a trader",
+  "name-WaitAtTraders": "Wait outside at traders",
+  "admin-activity-description": "Sets the activity of the companion you look at to a value from 0 to 100. At 0 it is bored at once",
+  "admin-activity-done": "The activity of {0} is now {1} %."
 }

@@ -286,6 +286,7 @@ public sealed class CompanionModule : IDisposable
         data[Trait.Endurance] = 10;
         data[Trait.Agility] = species.IsYoung ? 20 : 10;
         data[Trait.Sense] = 10;
+        data[Trait.Activity] = 100;
         companion.GiveTemperament();
         data.RememberLevels(onlyMissing: false);
         companion.CheckPerks(isQuiet: true);
@@ -315,6 +316,7 @@ public sealed class CompanionModule : IDisposable
         data.LastPetted = Now;
         companion.Learn(Trait.Trust, 2);
         companion.Learn(Trait.Social, 1);
+        companion.Boredom.Enjoys(15);
         data[Trait.Stability] += 5;
         return (true, player.Translate("companion-petted", data.Name, (int)data[Trait.Trust]));
     }
@@ -345,6 +347,14 @@ public sealed class CompanionModule : IDisposable
         if (companion.Owner is not { ConnectionState: EnumClientState.Playing } owner) return;
         api.World.PlaySoundFor(new AssetLocation("sounds/tutorialstepsuccess"), owner, false, 32, 0.6f);
         Show(owner, owner.Translate("companion-notice-perk", companion.Data.Name, owner.Translate("companion-perk-" + perk.Key), owner.Translate($"companion-perk-{perk.Key}-hint")));
+    }
+
+    /// <summary>For admins who want to try things out: how much it had to do lately, 0 makes it bored at once.</summary>
+    public void SetActivity(CompanionBehavior companion, int points)
+    {
+        companion.Data[Trait.Activity] = points;
+        companion.Boredom.ActSoon();
+        Remember(companion, CompanionPlace.Near);
     }
 
     /// <summary>For admins who want to try things out: sets everything it learns to this value.</summary>
@@ -474,6 +484,7 @@ public sealed class CompanionModule : IDisposable
         api.World.SpawnItemEntity(stick, new Vec3d((here.X + 2 * owner.X) / 3, owner.Y + 0.25, (here.Z + 2 * owner.Z) / 3), new Vec3d());
         companion.Work.Stop();
         data[Trait.Energy] -= 1.5f;
+        companion.Boredom.Enjoys(35);
         if (Now - data.LastPlayed < HoursBetweenGames) return;
         data.LastPlayed = Now;
         companion.ShowAround(CompanionBehavior.HeartPacket);
@@ -879,6 +890,24 @@ public sealed class CompanionModule : IDisposable
         Tell(companion.Data, "companion-notice-behind", companion.Data.Name);
     }
 
+    // ---- At a trader ----
+
+    private const int TraderNoticeMs = 120000;
+    private readonly Dictionary<string, long> nextTraderNoticeMs = new();
+
+    /// <summary>The ground that the world made for a trader, if this place is on it. Claims of players do not count, whatever they are called.</summary>
+    public LandClaim? TraderAt(BlockPos place)
+        => api.World.Claims.Get(place)?.FirstOrDefault(claim => string.IsNullOrEmpty(claim.OwnedByPlayerUid) && claim.OwnedByPlayerGroupUid == 0 && claim.LastKnownOwnerName?.Contains("trader", StringComparison.OrdinalIgnoreCase) == true);
+
+    /// <summary>Says why it does not come along, but not each time somebody walks around at the edge.</summary>
+    public void TellWaitsOutside(CompanionBehavior companion)
+    {
+        long now = api.World.ElapsedMilliseconds;
+        if (now < nextTraderNoticeMs.GetValueOrDefault(companion.Data.Id)) return;
+        nextTraderNoticeMs[companion.Data.Id] = now + TraderNoticeMs;
+        if (companion.Owner is { ConnectionState: EnumClientState.Playing } owner) Say(owner, true, owner.Translate("companion-notice-outside", companion.Data.Name));
+    }
+
     // ---- Traps on the map ----
 
     /// <summary>Somebody set up a live trap.</summary>
@@ -960,6 +989,8 @@ public sealed class CompanionModule : IDisposable
             Age = (int)(companion.AgeInYears * 10),
             Work = companion.Work.Kind,
             LooksFor = data.LooksFor,
+            WaitsOutside = companion.Mind.IsWaitingOutside,
+            IsBored = companion.Boredom.IsBored,
             CanHunt = companion.Species.CanHunt,
             Seeks = companion.Species.Seeks.ToList(),
             EntityId = companion.entity.EntityId,
@@ -1050,6 +1081,8 @@ public sealed class CompanionModule : IDisposable
             Sample("perk", player.Translate("companion-perk-guardiansvigil"), player.Translate("companion-perk-guardiansvigil-hint"));
             Sample("level", player.Translate("companion-trait-trust"), player.Translate("companion-level-3"));
             Sample("behind");
+            Sample("outside");
+            Sample("bored");
             string ore = Lang.GetMatchingL(player.LanguageCode, "game:block-ore-medium-nativecopper-granite");
             Show(player, DebugCommand.Mark + player.Translate("companion-find", "Alva", ore, 12, player.Translate("companion-direction-ne")));
         }

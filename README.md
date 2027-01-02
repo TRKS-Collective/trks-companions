@@ -87,12 +87,12 @@ A live trap makes it easier: put food in, wait, carry the animal home and tame i
 
 | Order | What it does |
 |---|---|
-| Follow | Stays near you, warns you of danger and helps you in a fight. |
+| Follow | Stays near you, warns you of danger and helps you in a fight. When you visit a trader, it waits for you outside. |
 | Stay | Waits, but moves around a little. |
 | Come | Comes to you and waits there. |
 | Go there | Goes to the place you look at. |
 | Guard | Guards the place, or the whole claim it stands on. |
-| Move freely | Lives freely around the place where it is, up to about 16 blocks. |
+| Move freely | Lives freely around the place where it is, up to about 16 blocks. When you walk farther away, it comes after you and roams near you. |
 | Go home | Lives freely around its sleeping place. |
 | Pet | Makes it happy and builds trust. The right mouse button with an empty hand does the same. Hearts show that it worked. |
 | Onto your back | Puts it into your pet backpack. After that the order is called "Put down". |
@@ -147,6 +147,10 @@ Every companion finds food, animals, danger, resin and ore. What stands under "L
 **On the map.** A paw on the map and the minimap shows where your companions are. A red edge means badly hurt, a pale paw means it was last seen there. Only you see your companions. You can hide them in the tab "Companions" of the map. Live traps you placed have an icon too, with a green edge as soon as an animal sits inside. It goes away with the trap. You hide it in the tab "Traps", admins switch it off for everybody with `ShowTrapsOnMap`.
 
 **What it needs.** Food, water and sleep. While you are away with `/afk` of TRKS Essentials (from 0.8.0 on), everything stays as it is. It eats and drinks from a bowl nearby, also drinks from buckets that stand around, and sleeps at its sleeping place. You can also feed it by hand and let it drink from a bucket. Hungry companions sometimes hunt small animals on their own and eat them on the spot. The more it trusts you, the longer it stays calm in temporally unstable places.
+
+**Coming along while roaming.** A companion with full trust comes after you once you are about 20 blocks away, with little trust only after about 40, and below 20 % trust not at all. Loyal animals come sooner, independent ones later, and the perks "Protective Bond" and "Faithful Collector" help too. The better its sense, the farther it notices where you go: 60 to 100 blocks.
+
+**Boredom.** A companion with nothing to do gets bored after about a day (game time), playful and curious animals sooner, independent ones later. Then it races around, digs pointless holes or snatches a piece of what you drop and puts it down a few steps away. It also listens less. Nothing gets damaged. Work, fetching sticks, petting, a second companion and walks together help. Guards do not play pranks. The companions window shows how busy it is.
 
 **Skills.** What it does often, it learns: obedience, strength, attention and more. That goes fast at first and slower later. The companions window tells you for every skill how to train it and what it is good for. The levels are Untrained, Beginner (from 20 %), Experienced (40 %), Skilled (60 %), Advanced (80 %) and Master (95 %). When your companion reaches a new level, you see sparkles around it and get a message.
 
@@ -228,6 +232,7 @@ All of them also work as `/trks-companions {word}`, for example `/trks-companion
 | `/op-trks companions` | Admins | Lists the settings. With `{setting} {value}` behind it, it changes one. |
 | `/op-trks companions tame` | Admins | Makes the wolf or raccoon you look at your companion at once, for trying it out. |
 | `/op-trks companions teach {0-100}` | Admins | Sets all skills of the companion you look at to this value, for trying things out. |
+| `/op-trks companions activity {0-100}` | Admins | Sets the activity of the companion you look at. At 0 it is bored at once, for trying things out. |
 | `/op-trks companions temperament {temperament}` | Admins | Gives it another temperament, for trying things out. |
 | `/op-trks reload companions` | Admins | Reads the settings file again without a restart. |
 | `/help companions`, `/trks-companions` | Everyone | Lists the commands you may use. |
@@ -256,6 +261,9 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `PlayersCanHurt` | `false` | Players can hurt companions. |
 | `HuntAlone` | `true` | Hungry companions sometimes hunt small wild animals on their own. |
 | `StealFood` | `true` | Hungry companions sometimes take food from open shelves and from the ground. |
+| `Boredom` | `true` | Companions with nothing to do get bored, play pranks and listen less. |
+| `RoamAlong` | `true` | Companions that roam freely come nearer when their owner walks away. |
+| `WaitAtTraders` | `true` | Companions that follow wait outside while their owner is at a trader. |
 | `ShowOnMap` | `true` | Players see their companions on the map and the minimap. |
 | `ShowTrapsOnMap` | `true` | Players see the live traps they placed on the map and the minimap. |
 | `Work` | `true` | Companions can search, gather, dig, hunt and follow trails on order. |

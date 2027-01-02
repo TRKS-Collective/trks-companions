@@ -28,13 +28,13 @@ public sealed record Character
     private static readonly Dictionary<Temperament, Character> All = new()
     {
         [Temperament.Loyal] = new() { Taming = 1.15, FollowDistance = 3, StrollRadius = 0.6, FindsAlone = 0.6, Learns = Trait.Trust },
-        [Temperament.Curious] = new() { Taming = 1.1, StrollRadius = 1.2, FindsAlone = 2, Refuses = 0.04, Learns = Trait.Sense },
-        [Temperament.Playful] = new() { Taming = 1.1, Visits = 0.25, Tires = 1.15, Learns = Trait.Agility, GainsFromGames = 2 },
-        [Temperament.Cautious] = new() { Taming = 0.8, AlertRadius = 6, GivesUpBelow = 0.5, Dodges = 0.05 },
+        [Temperament.Curious] = new() { Taming = 1.1, StrollRadius = 1.2, FindsAlone = 2, Refuses = 0.04, Bores = 1.3, Learns = Trait.Sense },
+        [Temperament.Playful] = new() { Taming = 1.1, Visits = 0.25, Tires = 1.15, Bores = 1.4, Learns = Trait.Agility, GainsFromGames = 2 },
+        [Temperament.Cautious] = new() { Taming = 0.8, AlertRadius = 6, GivesUpBelow = 0.5, Dodges = 0.05, Bores = 0.8 },
         [Temperament.Brave] = new() { Taming = 0.9, GivesUpBelow = 0.15, Damage = 1.1f, Learns = Trait.Strength, LearnsSlowly = Trait.Obedience },
         [Temperament.Social] = new() { Taming = 1.15, Visits = 0.35, LearnsAlone = 0.75, Learns = Trait.Social },
-        [Temperament.Independent] = new() { Taming = 0.8, FollowDistance = 6, StrollRadius = 1.5, Tires = 0.85, LearnsSlowly = Trait.Trust },
-        [Temperament.Cheeky] = new() { Refuses = 0.08, Steals = 0.3, DigLuck = 0.12 }
+        [Temperament.Independent] = new() { Taming = 0.8, FollowDistance = 6, StrollRadius = 1.5, Tires = 0.85, Bores = 0.6, LearnsSlowly = Trait.Trust },
+        [Temperament.Cheeky] = new() { Refuses = 0.08, Steals = 0.3, Bores = 1.2, DigLuck = 0.12 }
     };
 
     /// <summary>1.2 means that each meal counts 20 % more while it is being tamed.</summary>
@@ -64,6 +64,9 @@ public sealed record Character
 
     /// <summary>How fast it gets tired, compared with others.</summary>
     public double Tires { get; private init; } = 1;
+
+    /// <summary>How fast it gets bored without anything to do, compared with others.</summary>
+    public double Bores { get; private init; } = 1;
 
     /// <summary>How much more often it does not listen.</summary>
     public double Refuses { get; private init; }

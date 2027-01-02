@@ -87,12 +87,12 @@ Mit einer Lebendfalle geht es leichter: Futter hineinlegen, warten, das Tier nac
 
 | Befehl | Was er bewirkt |
 |---|---|
-| Folgen | Bleibt bei dir, warnt dich vor Gefahr und hilft dir im Kampf. |
+| Folgen | Bleibt bei dir, warnt dich vor Gefahr und hilft dir im Kampf. Gehst du zu einem Händler, wartet es draußen auf dich. |
 | Bleib | Wartet, bewegt sich dabei aber ein wenig. |
 | Komm her | Kommt zu dir und wartet dort. |
 | Geh dorthin | Geht zu der Stelle, auf die du schaust. |
 | Bewachen | Bewacht den Ort oder das ganze Grundstück, auf dem es steht. |
-| Frei bewegen | Streift dort umher, wo es gerade ist, bis etwa 16 Blöcke weit. |
+| Frei bewegen | Streift dort umher, wo es gerade ist, bis etwa 16 Blöcke weit. Gehst du weiter weg, kommt es dir nach und streift in deiner Nähe weiter. |
 | Nach Hause | Lebt frei rund um seinen Schlafplatz. |
 | Streicheln | Macht es glücklich und stärkt das Vertrauen. Das geht auch mit der rechten Maustaste und leerer Hand. Herzen zeigen, dass es gewirkt hat. |
 | Auf den Rücken | Setzt es in deinen Tierrucksack. Danach heißt der Befehl „Absetzen“. |
@@ -147,6 +147,10 @@ Nahrung, Tiere, Gefahren, Harz und Erze findet jeder Gefährte. Die Dinge unter 
 **Auf der Karte.** Auf der Karte und der Minimap zeigt eine Pfote, wo deine Gefährten sind. Ein roter Rand heißt schwer verletzt, eine blasse Pfote heißt: Hier wurde er zuletzt gesehen. Nur du siehst deine Gefährten. Auf der Karte kannst du sie im Tab „Gefährten“ ausblenden. Auch deine aufgestellten Lebendfallen haben ein Symbol, mit grünem Rand, sobald ein Tier darin sitzt. Ist die Falle weg, verschwindet es. Du blendest es im Tab „Fallen“ aus, Admins schalten es mit `ShowTrapsOnMap` für alle ab.
 
 **Was es braucht.** Futter, Wasser und Schlaf. Bist du mit `/afk` aus TRKS Essentials (ab 0.8.0) abwesend, bleibt alles, wie es ist. Es frisst und trinkt aus einem Napf in der Nähe, trinkt auch aus abgestellten Eimern und schläft an seinem Schlafplatz. Du kannst es auch aus der Hand füttern und aus einem Eimer trinken lassen. Hungrige Gefährten jagen manchmal selbst kleine Tiere und fressen sie an Ort und Stelle. Je mehr es dir vertraut, desto länger bleibt es an zeitlich instabilen Orten ruhig.
+
+**Nachkommen beim freien Bewegen.** Ein Gefährte mit vollem Vertrauen kommt dir schon nach etwa 20 Blöcken nach, mit wenig Vertrauen erst nach etwa 40, und unter 20 % Vertrauen gar nicht. Loyale Tiere kommen früher, unabhängige später, und auch „Beschützer“ und „Treuer Sammler“ helfen. Je besser sein Spürsinn, desto weiter merkt er, wohin du gehst: 60 bis 100 Blöcke.
+
+**Langeweile.** Ein Gefährte ohne Beschäftigung langweilt sich nach etwa einem Tag (Spielzeit), verspielte und neugierige Tiere früher, unabhängige später. Dann rennt er wild umher, gräbt sinnlose Löcher oder schnappt sich ein Stück von dem, was du fallen lässt, und legt es ein paar Schritte weiter ab. Er hört auch schlechter. Kaputt geht dabei nichts. Dagegen helfen Arbeit, Stöckchen holen, Streicheln, ein zweiter Gefährte und gemeinsame Wege. Wachen machen keinen Unsinn. Wie beschäftigt er ist, steht im Gefährtenfenster.
 
 **Fähigkeiten.** Was es oft macht, lernt es: Gehorsam, Stärke, Wachsamkeit und mehr. Am Anfang geht das schnell, später langsamer. Im Gefährtenfenster steht zu jeder Fähigkeit, wie du sie trainierst und was sie bringt. Die Stufen heißen Ungeübt, Anfänger (ab 20 %), Erfahren (40 %), Geübt (60 %), Fortgeschritten (80 %) und Meisterhaft (95 %). Erreicht dein Gefährte eine neue Stufe, siehst du Funken an ihm und bekommst eine Nachricht.
 
@@ -228,6 +232,7 @@ Alle gehen auch als `/trks-companions {Wort}`, zum Beispiel `/trks-companions fo
 | `/op-trks companions` | Admins | Listet die Einstellungen auf. Mit `{Einstellung} {Wert}` dahinter ändert er eine. |
 | `/op-trks companions tame` | Admins | Macht den Wolf oder Waschbären, den du ansiehst, sofort zu deinem Gefährten, zum Ausprobieren. |
 | `/op-trks companions teach {0-100}` | Admins | Setzt alle Fähigkeiten des Gefährten, den du ansiehst, auf diesen Wert, zum Ausprobieren. |
+| `/op-trks companions activity {0-100}` | Admins | Setzt die Beschäftigung des Gefährten, den du ansiehst. Bei 0 langweilt er sich sofort, zum Ausprobieren. |
 | `/op-trks companions temperament {Temperament}` | Admins | Gibt ihm ein anderes Temperament, zum Ausprobieren. |
 | `/op-trks reload companions` | Admins | Liest die Einstellungsdatei ohne Neustart neu ein. |
 | `/help companions`, `/trks-companions` | Alle | Listet die Befehle auf, die du benutzen darfst. |
@@ -256,6 +261,9 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `PlayersCanHurt` | `false` | Spieler können Gefährten verletzen. |
 | `HuntAlone` | `true` | Hungrige Gefährten jagen manchmal selbst kleine Wildtiere. |
 | `StealFood` | `true` | Hungrige Gefährten nehmen sich manchmal Essen aus offenen Regalen und vom Boden. |
+| `Boredom` | `true` | Gefährten ohne Beschäftigung langweilen sich, machen Unsinn und hören schlechter. |
+| `RoamAlong` | `true` | Gefährten, die sich frei bewegen, kommen näher, wenn ihr Besitzer weggeht. |
+| `WaitAtTraders` | `true` | Gefährten, die folgen, warten draußen, solange ihr Besitzer bei einem Händler ist. |
 | `ShowOnMap` | `true` | Spieler sehen ihre Gefährten auf der Karte und der Minimap. |
 | `ShowTrapsOnMap` | `true` | Spieler sehen ihre aufgestellten Lebendfallen auf der Karte und der Minimap. |
 | `Work` | `true` | Gefährten können auf Befehl suchen, sammeln, graben, jagen und Fährten folgen. |

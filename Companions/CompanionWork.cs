@@ -339,7 +339,9 @@ public class CompanionWork
         if (thing is { Kind: FindKind.Worms, Block: { } ground }) ShowDigging(ground);
     }
 
-    private void ShowDigging(BlockPos ground)
+    private void ShowDigging(BlockPos ground) => ShowDigging(world, ground);
+
+    public static void ShowDigging(IWorldAccessor world, BlockPos ground)
     {
         world.PlaySoundAt(new AssetLocation("sounds/block/dirt"), ground, 0, null, true, 16);
         world.SpawnCubeParticles(ground, ground.ToVec3d().Add(0.5, 1, 0.5), 0.4f, 12, 0.6f);

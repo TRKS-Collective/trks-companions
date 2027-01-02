@@ -94,6 +94,8 @@ public class CompanionBehavior : EntityBehavior
 
     public CompanionLeash Leash { get; private set; } = null!; // only on the server
 
+    public Boredom Boredom { get; private set; } = null!; // only on the server
+
     private double Now => entity.World.Calendar.TotalHours;
 
     /// <summary>Its owner is not in the game, so nothing may happen to it. Only on the server.</summary>
@@ -122,6 +124,7 @@ public class CompanionBehavior : EntityBehavior
         Senses = new CompanionSenses(this, animal);
         Work = new CompanionWork(this, animal);
         Leash = new CompanionLeash(this, animal);
+        Boredom = new Boredom(this, animal);
         nextOwnFindMs = entity.World.ElapsedMilliseconds + entity.World.Rand.Next(OwnFindEveryMs);
         health = entity.GetBehavior<EntityBehaviorHealth>();
         if (health != null) health.onDamaged += OnDamaged;
@@ -281,6 +284,7 @@ public class CompanionBehavior : EntityBehavior
         // Running keeps it fit. The distance counts since the last time, which is some seconds.
         double distance = lastPlace?.DistanceTo(entity.Pos.XYZ) ?? 0;
         lastPlace = entity.Pos.XYZ;
+        if (!wasAlone && !isAsleep) Boredom.Update(needs, isOnTheMove: !IsJumping && distance > 6);
         if (!wasAlone && !IsJumping && distance is > 6 and < 60)
         {
             Learn(Trait.Endurance, 1.5 * together);
@@ -355,7 +359,7 @@ public class CompanionBehavior : EntityBehavior
         Gear.DropAll();
     }
 
-    private void DropCarried()
+    public void DropCarried()
     {
         if (Data.Carried is not { } carried) return;
         Data.Carried = null;
@@ -440,6 +444,7 @@ public class CompanionBehavior : EntityBehavior
         double refuses = (100 - Data[Trait.Obedience]) * 0.003 + Character.Refuses;
         if (Data[Trait.Stability] < 25) refuses += 0.3;
         if (Data[Trait.Energy] < 10) refuses += 0.2;
+        if (Boredom.IsBored) refuses += Boredom.Refuses;
         if (Gear.Collar != null) refuses -= 0.05;
         bool obeys = entity.World.Rand.NextDouble() >= refuses;
 
@@ -458,6 +463,8 @@ public class CompanionBehavior : EntityBehavior
 
     public void Visit(CompanionBehavior mate)
     {
+        Boredom.Enjoys(5);
+        mate.Boredom.Enjoys(5);
         Learn(Trait.Social, 0.5);
         mate.Learn(Trait.Social, 0.5);
     }
@@ -481,6 +488,8 @@ public class CompanionBehavior : EntityBehavior
         arriveHomeMs = 0;
         Work.Stop();
         Mind.Forget();
+        Mind.OnOrder();
+        Boredom.OnOrder();
         Mind.IsOnTheWay = post != null || order == CompanionOrder.Home;
         ai?.TaskManager.StopTask<CompanionWalk>();
         ai?.TaskManager.StopTask<CompanionChase>();
@@ -679,6 +688,7 @@ public class CompanionBehavior : EntityBehavior
         Learn(Trait.Agility, 0.25);
         if (victim.Alive) return;
         Learn(Trait.Strength, 1.5);
+        Boredom.Enjoys(25);
         if (Work.Prey == victim) Work.OnKill(victim);
         else if (Mates(40).FirstOrDefault(mate => mate.Work.Prey == victim) is { } hunter) hunter.Work.OnKill(victim); // It only helped.
         else if (Mind.IsHunting) Mind.GoEat(victim);
@@ -929,6 +939,7 @@ public class CompanionBehavior : EntityBehavior
         {
             text.AppendLine(CompanionClient.Text("companion-info-owner", Data.OwnerName));
             if (Data.Carried is { } carried) text.AppendLine(CompanionClient.Text("companion-info-carries", carried.StackSize, carried.GetName()));
+            if (Data[Trait.Activity] < Boredom.BoredBelow) text.AppendLine(CompanionClient.Text("companion-info-bored"));
             if (Data.IsWaitingAsleep) text.AppendLine(CompanionClient.Text("companion-info-asleep", Data.OwnerName));
             if (Data.IsBadlyHurt) text.AppendLine(CompanionClient.Text("companion-info-hurt", Math.Ceiling(Data.HurtUntil - Now)));
         }

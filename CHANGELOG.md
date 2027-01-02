@@ -17,6 +17,9 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: perks, special abilities of each kind. Wolves smell farther, tell which animal a trail or dung is from, follow wounded animals, hunt together, warn you early and protect you. Raccoons gather better, dig up treasures, remember good places and know when to run. Some are inborn, most are learned. The window has a new tab for them, or type `/companion character`.
 - New: you see your companions on the map and the minimap, also where you last saw them. Live traps you placed have an icon too, and it shows when an animal is inside. You can hide them on the map, and admins can switch them off.
 - New: a hungry raccoon or a cheeky companion takes food from open shelves or from the ground. Chests and claims of others are safe, and trust and obedience help against it.
+- New: companions with nothing to do get bored after about a day. Then they race around, dig pointless holes, snatch a piece of what you drop and listen less. Nothing gets damaged. Play, petting, walks and work help. Admins can switch this off.
+- New: a companion that roams freely comes after you when you walk away. How soon depends on its trust, temperament and perks. Admins can switch this off.
+- New: when you visit a trader, companions that follow you wait outside until you come back. Admins can switch this off.
 - New: pet your companion with the right mouse button. Hearts show that it likes it.
 - New: put a collar on your companion, in five colors. It then listens a little better.
 - New: a small bag with three places for grown wolves. What they gather goes in there first.
