@@ -20,6 +20,11 @@ public class CompanionRecord
     [ProtoMember(4)] public double Y { get; set; }
     [ProtoMember(5)] public double Z { get; set; }
 
+    /// <summary>Its sleeping place, see NameOf. Empty if it has none.</summary>
+    [ProtoMember(6)] public string Bed { get; set; } = "";
+
+    public static string NameOf(BlockPos place) => $"{place.X},{place.InternalY},{place.Z}";
+
     public Vec3d Position => new(X, Y, Z);
 }
 
@@ -34,7 +39,7 @@ public class MissedNotice
 /// <summary>All tame animals of the world, so everybody finds theirs again and the limit counts the ones far away too. Saved in the world.</summary>
 public class CompanionStore
 {
-    private const string Key = "trkscompanions:companions", ReleasedKey = "trkscompanions:companions-released", MissedKey = "trkscompanions:companions-missed";
+    private const string Key = "trkscompanions:companions", ReleasedKey = "trkscompanions:companions-released", MissedKey = "trkscompanions:companions-missed", OwnerHoursKey = "trkscompanions:companions-ownerhours";
 
     // From the test versions, when the companions were a part of TRKS Guilds.
     private const string OldKey = "trksguilds:companions", OldReleasedKey = "trksguilds:companions-released";
@@ -44,6 +49,7 @@ public class CompanionStore
     private Dictionary<string, CompanionRecord> records = new();
     private HashSet<string> released = new();
     private Dictionary<string, List<MissedNotice>> missed = new();
+    private Dictionary<string, double> ownerHours = new();
 
     public CompanionStore(ICoreServerAPI api)
     {
@@ -54,6 +60,7 @@ public class CompanionStore
             records = save.GetData<Dictionary<string, CompanionRecord>?>(Key, null) ?? save.GetData<Dictionary<string, CompanionRecord>?>(OldKey, null) ?? new();
             released = save.GetData<HashSet<string>?>(ReleasedKey, null) ?? save.GetData<HashSet<string>?>(OldReleasedKey, null) ?? new();
             missed = save.GetData<Dictionary<string, List<MissedNotice>>?>(MissedKey, null) ?? new();
+            ownerHours = save.GetData<Dictionary<string, double>?>(OwnerHoursKey, null) ?? new();
         };
         api.Event.GameWorldSave += () =>
         {
@@ -61,10 +68,21 @@ public class CompanionStore
             save.StoreData(Key, SerializerUtil.Serialize(records));
             save.StoreData(ReleasedKey, SerializerUtil.Serialize(released));
             save.StoreData(MissedKey, SerializerUtil.Serialize(missed));
+            save.StoreData(OwnerHoursKey, SerializerUtil.Serialize(ownerHours));
         };
     }
 
     public IEnumerable<CompanionRecord> Of(string ownerUid) => records.Values.Where(record => record.OwnerUid == ownerUid);
+
+    public IEnumerable<CompanionRecord> SleepingAt(BlockPos bed)
+    {
+        string name = CompanionRecord.NameOf(bed);
+        return records.Values.Where(record => record.Bed == name);
+    }
+
+    public double OwnerHours(string uid) => ownerHours.GetValueOrDefault(uid);
+
+    public void AddOwnerHours(string uid, double hours) => ownerHours[uid] = OwnerHours(uid) + hours;
 
     public CompanionRecord? Find(string id) => records.GetValueOrDefault(id);
 

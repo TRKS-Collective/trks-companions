@@ -253,6 +253,11 @@ public class BlockCompanionBed : Block
         return true;
     }
 
+    public override void OnBlockExploded(IWorldAccessor world, BlockPos pos, BlockPos explosionCenter, EnumBlastType blastType, string ignitedByPlayerUid)
+    {
+        if (api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.Companions?.IsSafeFromExplosions(pos) != true) base.OnBlockExploded(world, pos, explosionCenter, blastType, ignitedByPlayerUid);
+    }
+
     public override WorldInteraction[] GetPlacedBlockInteractionHelp(IWorldAccessor world, BlockSelection selection, IPlayer player)
         => [new() { ActionLangCode = "trkscompanions:bed-help", MouseButton = EnumMouseButton.Right }];
 }

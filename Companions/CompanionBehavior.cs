@@ -94,6 +94,9 @@ public class CompanionBehavior : EntityBehavior
 
     private double Now => entity.World.Calendar.TotalHours;
 
+    /// <summary>Its owner is not in the game, so nothing may happen to it. Only on the server.</summary>
+    public bool IsProtected => Module is { IsOn: true, Config.OfflineProtection: true } && Data.IsTame && Owner is not { ConnectionState: EnumClientState.Playing };
+
     private bool IsServer => entity.World.Side == EnumAppSide.Server;
 
     // ---- Start and end ----
@@ -187,6 +190,7 @@ public class CompanionBehavior : EntityBehavior
         if ((secondsToLook -= dt) <= 0)
         {
             secondsToLook = 1;
+            if (Data.IsTame) WaitForOwner();
             Mind.LookAround();
             StopForbiddenTasks();
             Leash.Check();
@@ -222,7 +226,11 @@ public class CompanionBehavior : EntityBehavior
     private void UpdateNeeds()
     {
         // The game does not run places without players, and players sleep through whole nights. The animal looked after itself in the meantime.
-        double hours = Math.Max(0, Now - Data.NeedsAt);
+        double hours = Math.Max(0, Now - Data.NeedsAt), ownerHours = Module!.OwnerHours(Data.OwnerUid);
+
+        // Only the time counts in which its owner was in the game, also if the animal was not in memory.
+        if (Module.Config.OfflineProtection && Data.NeedsOwnerHours >= 0) hours = Math.Clamp(ownerHours - Data.NeedsOwnerHours, 0, hours);
+        Data.NeedsOwnerHours = ownerHours;
         bool wasAlone = hours > 1;
         float foodBefore = Data[Trait.Food], waterBefore = Data[Trait.Water], energyBefore = Data[Trait.Energy];
         Data.NeedsAt = Now;
@@ -231,6 +239,11 @@ public class CompanionBehavior : EntityBehavior
         {
             if (Now >= Data.HurtUntil) Recover();
             else if (!entity.AnimManager.IsAnimationActive(Species.SleepAnimation)) LieDown();
+            return;
+        }
+        if (IsProtected)
+        {
+            lastGameFood = GameFood;
             return;
         }
 
@@ -629,7 +642,7 @@ public class CompanionBehavior : EntityBehavior
         }
 
         // Drowning in mercy is no fun: while it recovers, nothing can hurt it.
-        if (Data.IsBadlyHurt || !Module.IsOn) return 0;
+        if (Data.IsBadlyHurt || !Module.IsOn || IsProtected || Data.IsWaitingAsleep) return 0;
         var attacker = source.GetCauseEntity();
         if (attacker is EntityPlayer player && (player.PlayerUID == Data.OwnerUid || !Module.Config.PlayersCanHurt)) return 0;
         if (attacker?.GetBehavior<CompanionBehavior>()?.Data is { IsTame: true } other && (other.OwnerUid == Data.OwnerUid || !Module.Config.PlayersCanHurt)) return 0;
@@ -674,6 +687,65 @@ public class CompanionBehavior : EntityBehavior
             Leash.Untie();
             JumpTo(bed);
         }, 4000);
+    }
+
+    // ---- While its owner is not in the game ----
+
+    /// <summary>Farther away than this it sleeps where it is, or nobody would find it again on a journey.</summary>
+    private const float FarthestBed = 100;
+
+    /// <summary>A short break in the connection is no reason to go to bed, and its old place may take a moment to load.</summary>
+    private const int SecondsBeforeSleep = 3, SecondsToReturn = 20;
+
+    private int secondsWithoutOwner, secondsSinceReturn;
+
+    /// <summary>Once per second. It works the same after a restart, because all it needs is saved with the animal.</summary>
+    private void WaitForOwner()
+    {
+        if (!IsProtected)
+        {
+            secondsWithoutOwner = 0;
+            if (Data.IsWaitingAsleep) WakeUp();
+            return;
+        }
+        secondsSinceReturn = 0;
+        if (Data.IsBadlyHurt) return; // It lies at its sleeping place already.
+        if (Data.IsWaitingAsleep)
+        {
+            if (!entity.AnimManager.IsAnimationActive(Species.SleepAnimation)) LieDown();
+            return;
+        }
+
+        // While its owner is joining, it is safe but stays awake.
+        if (Owner is { ConnectionState: EnumClientState.Connecting or EnumClientState.Connected } || ++secondsWithoutOwner < SecondsBeforeSleep) return;
+        Work.Stop();
+        Mind.Forget();
+        ai?.TaskManager.StopTasks();
+        Data.IsWaitingAsleep = true;
+        Data.LeftAt = null;
+        LieDown();
+
+        // On a leash it stays where it was tied.
+        if (Data.Bed is not { } bed || Leash.Middle != null || bed.dimension != entity.Pos.Dimension || entity.World.BlockAccessor.GetChunkAtBlockPos(bed) == null) return;
+        if (BedPlace is not { } place || place.DistanceTo(entity.Pos.XYZ) is < 1 or > FarthestBed) return;
+        Data.LeftAt = entity.Pos.AsBlockPos;
+        JumpTo(place);
+    }
+
+    /// <summary>It goes back to where it was and on with its order.</summary>
+    private void WakeUp()
+    {
+        if (entity.Teleporting) return;
+        if (Data.LeftAt is { } place && Data.Order != CompanionOrder.Home && !Data.IsBadlyHurt)
+        {
+            bool isLoaded = entity.World.BlockAccessor.GetChunkAtBlockPos(place) != null;
+            if (!isLoaded && ++secondsSinceReturn < SecondsToReturn) return;
+            if (isLoaded) JumpTo(new Vec3d(place.X + 0.5, place.InternalY + 0.1, place.Z + 0.5));
+        }
+        Data.LeftAt = null;
+        Data.IsWaitingAsleep = false;
+        if (!Data.IsBadlyHurt) entity.AnimManager.StopAnimation(Species.SleepAnimation);
+        Data[Trait.Energy] = Math.Max(Data[Trait.Energy], 80f);
     }
 
     private void LieDown() => entity.AnimManager.StartAnimation(new AnimationMetaData { Code = Species.SleepAnimation, Animation = Species.SleepAnimation, Weight = 10, EaseInSpeed = 4, EaseOutSpeed = 4 }.Init());
@@ -840,6 +912,7 @@ public class CompanionBehavior : EntityBehavior
         {
             text.AppendLine(CompanionClient.Text("companion-info-owner", Data.OwnerName));
             if (Data.Carried is { } carried) text.AppendLine(CompanionClient.Text("companion-info-carries", carried.StackSize, carried.GetName()));
+            if (Data.IsWaitingAsleep) text.AppendLine(CompanionClient.Text("companion-info-asleep", Data.OwnerName));
             if (Data.IsBadlyHurt) text.AppendLine(CompanionClient.Text("companion-info-hurt", Math.Ceiling(Data.HurtUntil - Now)));
         }
         else if (entity.Api.ModLoader.GetModSystem<TrksCompanionsModSystem>()?.IsOnForPlayer == true)

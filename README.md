@@ -233,6 +233,7 @@ Admins can also change settings in the game, without touching the file: `/op-trk
 | `TamingSpeed` | `1` | How fast animals become tame, 2 is twice as fast. |
 | `NeedsSpeed` | `1` | How fast companions get hungry, thirsty and tired, 0 switches it off. |
 | `LearningSpeed` | `1` | How fast companions learn, 2 is twice as fast. |
+| `OfflineProtection` | `true` | While its owner is not in the game, a companion sleeps at its sleeping place (up to 100 blocks away, otherwise where it is), needs nothing and cannot be hurt. Others cannot break the sleeping place. |
 | `CanDie` | `false` | Companions can die in a fight. Off: they are only badly hurt. |
 | `RecoveryHours` | `24` | Hours (game time) a badly hurt companion needs to recover. |
 | `DieOfOldAge` | `false` | Companions die when they reach the highest age of their kind. |

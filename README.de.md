@@ -233,6 +233,7 @@ Admins können Einstellungen auch im Spiel ändern, ohne die Datei anzufassen: `
 | `TamingSpeed` | `1` | Wie schnell Tiere zahm werden, 2 ist doppelt so schnell. |
 | `NeedsSpeed` | `1` | Wie schnell Gefährten hungrig, durstig und müde werden, 0 schaltet es aus. |
 | `LearningSpeed` | `1` | Wie schnell Gefährten lernen, 2 ist doppelt so schnell. |
+| `OfflineProtection` | `true` | Ist der Besitzer nicht im Spiel, schläft sein Gefährte auf seinem Schlafplatz (bis 100 Blöcke entfernt, sonst wo es gerade ist), braucht nichts und kann nicht verletzt werden. Andere können den Schlafplatz nicht abbauen. |
 | `CanDie` | `false` | Gefährten können im Kampf sterben. Aus: sie sind nur schwer verletzt. |
 | `RecoveryHours` | `24` | Stunden (Spielzeit), die sich ein schwer verletzter Gefährte erholt. |
 | `DieOfOldAge` | `false` | Gefährten sterben, wenn sie das höchste Alter ihrer Art erreichen. |

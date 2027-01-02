@@ -38,6 +38,10 @@ public class CompanionsConfig
     [SettingGroup("danger")]
     public double RecoveryHours { get; set; } = 24;
 
+    /// <summary>While its owner is not in the game, a companion sleeps, needs nothing and cannot be hurt. Others cannot break its sleeping place.</summary>
+    [SettingGroup("danger")]
+    public bool OfflineProtection { get; set; } = true;
+
     /// <summary>Companions die when they reach the highest age of their kind in nature.</summary>
     [SettingGroup("danger")]
     public bool DieOfOldAge { get; set; } = false;

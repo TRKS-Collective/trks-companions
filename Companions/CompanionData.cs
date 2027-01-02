@@ -115,6 +115,15 @@ public class CompanionData
     /// <summary>Until when the needs are already worked out.</summary>
     public double NeedsAt { get => Tree?.GetDouble("needsAt") ?? 0; set => Set(tree => tree.SetDouble("needsAt", value)); }
 
+    /// <summary>How long its owner had been in the game at that moment, in hours of the game. -1 if nobody knows.</summary>
+    public double NeedsOwnerHours { get => Tree?.GetDouble("needsOwnerHours", -1) ?? -1; set => Set(tree => tree.SetDouble("needsOwnerHours", value)); }
+
+    /// <summary>It sleeps until its owner comes back into the game.</summary>
+    public bool IsWaitingAsleep { get => Tree?.GetBool("waitingAsleep") ?? false; set => Set(tree => tree.SetBool("waitingAsleep", value)); }
+
+    /// <summary>Where it was before it was brought to its sleeping place. Null if it sleeps where it was.</summary>
+    public BlockPos? LeftAt { get => GetPlace("leftAt"); set => SetPlace("leftAt", value); }
+
     /// <summary>What it ate last, because variety does it good.</summary>
     public string LastMeal { get => Tree?.GetString("lastMeal") ?? ""; set => Set(tree => tree.SetString("lastMeal", value)); }
 

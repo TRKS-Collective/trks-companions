@@ -83,6 +83,7 @@ public sealed class CompanionModule : IDisposable
         DebugCommand.Add(api, PlayerText.Texts, "companion-trails", "debug-companion-trails", ShowTrails);
         DebugCommand.Add(api, PlayerText.Texts, "companion-effects", "debug-companion-effects", ShowSampleEffects);
         api.Event.OnPlayerInteractEntity += OnPlayerHits;
+        api.Event.BreakBlock += OnBreakBlock;
         api.Event.PlayerNowPlaying += TellMissed;
         api.Event.PlayerDisconnect += Forget;
         api.Event.RegisterEventBusListener(OnTeleport, filterByEventName: SafeTeleport.TeleportingEvent);
@@ -96,6 +97,7 @@ public sealed class CompanionModule : IDisposable
     public void Dispose()
     {
         api.Event.OnPlayerInteractEntity -= OnPlayerHits;
+        api.Event.BreakBlock -= OnBreakBlock;
         api.Event.PlayerNowPlaying -= TellMissed;
         api.Event.PlayerDisconnect -= Forget;
         api.Event.OnPlayerInteractEntity -= OnPlayerLifts;
@@ -159,7 +161,7 @@ public sealed class CompanionModule : IDisposable
         info.Place = place;
         var position = companion.entity.Pos;
         if (place != CompanionPlace.Near) (info.X, info.Z) = ((int)position.X, (int)position.Z);
-        store.Set(new() { OwnerUid = companion.Data.OwnerUid, Info = info, X = position.X, Y = position.Y, Z = position.Z });
+        store.Set(new() { OwnerUid = companion.Data.OwnerUid, Info = info, X = position.X, Y = position.Y, Z = position.Z, Bed = companion.BedPlace != null ? CompanionRecord.NameOf(companion.Data.Bed!) : "" });
     }
 
     /// <summary>A player holds water out to the animal. What it drinks is as much as from a bowl.</summary>
@@ -522,6 +524,7 @@ public sealed class CompanionModule : IDisposable
         Answer Say(bool success, string key) => (success, player.Translate(key, data.Name));
 
         if (data.IsBadlyHurt) return Say(false, "companion-hurt");
+        if (data.IsWaitingAsleep) return (false, player.Translate("companion-asleep", data.Name, data.OwnerName));
         if (request.Action == CompanionAction.Pet) return Pet(player, companion);
         if (companion.entity.Pos.Dimension != player.Entity.Pos.Dimension || companion.entity.Pos.DistanceTo(player.Entity.Pos) > HearingDistance) return Say(false, "companion-toofar");
         if (request.Action == CompanionAction.Home && companion.BedPlace == null) return Say(false, "companion-nobed");
@@ -748,7 +751,42 @@ public sealed class CompanionModule : IDisposable
             return;
         }
         next.Data.Bed = place.Copy();
+        Remember(next, CompanionPlace.Near);
         api.SendIngameDiscovery(player, "companion-bed", player.Translate("companion-bed-chosen", next.Data.Name));
+    }
+
+    /// <summary>Somebody sleeps there, and this player is not one of the owners. Gives the name of the owner.</summary>
+    /// <param name="player">Null for explosions.</param>
+    private string? WhoseBed(BlockPos place, IServerPlayer? player)
+    {
+        if (!IsOn || !Config.OfflineProtection || api.World.BlockAccessor.GetBlock(place) is not BlockCompanionBed) return null;
+        var sleepers = store.SleepingAt(place).ToList();
+        return sleepers.Count == 0 || sleepers.Exists(record => record.OwnerUid == player?.PlayerUID) ? null : sleepers[0].Info.OwnerName;
+    }
+
+    public bool IsSafeFromExplosions(BlockPos place) => WhoseBed(place, null) != null;
+
+    /// <summary>Other players cannot break the sleeping place of a companion, nor the ground below it, because then it would fall. Admins can.</summary>
+    private void OnBreakBlock(IServerPlayer player, BlockSelection selection, ref float dropQuantityMultiplier, ref EnumHandling handling)
+    {
+        if (player == null || selection == null || (WhoseBed(selection.Position, player) ?? WhoseBed(selection.Position.UpCopy(), player)) is not { } owner || player.HasPrivilege(Privilege.controlserver)) return;
+        handling = EnumHandling.PreventSubsequent;
+        api.World.BlockAccessor.MarkBlockDirty(selection.Position);
+        Refuse(player, "companion-bed-protected", owner);
+    }
+
+    // ---- Who is in the game ----
+
+    private double lastRefresh = -1;
+
+    /// <summary>How long a player has been in the game since we count it, in hours of the game.</summary>
+    public double OwnerHours(string uid) => store.OwnerHours(uid);
+
+    private void CountOwnerHours()
+    {
+        double passed = lastRefresh < 0 ? 0 : Math.Max(0, Now - lastRefresh);
+        lastRefresh = Now;
+        foreach (var player in api.World.AllOnlinePlayers.OfType<IServerPlayer>().Where(player => player.ConnectionState == EnumClientState.Playing)) store.AddOwnerHours(player.PlayerUID, passed);
     }
 
     // ---- Fights ----
@@ -829,6 +867,7 @@ public sealed class CompanionModule : IDisposable
 
     private void Refresh()
     {
+        CountOwnerHours();
         foreach (var companion in loaded.Values.ToList())
         {
             // It lost its owner, for example because they rode away.

@@ -23,6 +23,7 @@ First version. It needs [TRKS Core](https://github.com/TRKS-Collective/trks-core
 - New: a pet backpack to carry a small or medium companion on your back. Everybody can see it there.
 - New: throw a stick and your companion brings it back.
 - New: in a fight companions do not die, they are badly hurt and recover at their sleeping place. You get a message when that happens.
+- New: when you leave the game, your companion goes to sleep at its sleeping place. It does not get hungry and nothing can hurt it until you are back. Then it goes on with its last order. Other players cannot break its sleeping place. Admins can switch this off.
 - New: a small display at the edge of the screen shows the health of your companions. Move it with the mouse, change its size and background, make it compact, or hide it.
 - New: bowl for food or water, sleeping place, and a live trap that catches animals without hurting them. You can also carry your companion in it.
 - New: hold a bucket of water out to your companion and it drinks. It also drinks from a bucket that stands nearby.

@@ -86,7 +86,7 @@ public class CompanionMind
     {
         if (!Module.IsOn) return null;
         if (!Data.IsTame) return LureGoal();
-        if (Data.IsBadlyHurt || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
+        if (Data.IsBadlyHurt || Data.IsWaitingAsleep || companion.Gear.IsOpen) return null; // It holds still while its owner looks into the bag.
         if (FleeGoal() is { } flees) return flees;
         if (EnjoyGoal() is { } enjoys) return enjoys;
         if (companion.Leash.Middle != null)
@@ -468,7 +468,7 @@ public class CompanionMind
     /// <summary>Once per second.</summary>
     public void LookAround()
     {
-        if (!Module.IsOn || !Data.IsTame || Data.IsBadlyHurt)
+        if (!Module.IsOn || !Data.IsTame || Data.IsBadlyHurt || Data.IsWaitingAsleep)
         {
             Target = null;
             return;
@@ -656,7 +656,7 @@ public class CompanionMind
             // Wild animals live as always, but a calm one leaves players alone.
             return !Module.IsOn || !LeavesPlayersAlone(task) || task is not AiTaskBaseTargetable { TargetEntity: EntityPlayer };
         }
-        if (Data.IsBadlyHurt) return false;
+        if (Data.IsBadlyHurt || Data.IsWaitingAsleep) return false;
 
         string code = AiTaskRegistry.TaskCodes.GetValueOrDefault(task.GetType()) ?? "";
 
